@@ -1,0 +1,4 @@
+feedparser
+notion-client
+python-dotenv
+python-dateutil
