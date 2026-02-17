@@ -5,6 +5,8 @@ from notion_client import Client
 from dotenv import load_dotenv
 from dateutil import parser
 from datetime import datetime, timedelta
+from bs4 import BeautifulSoup
+import google.generativeai as genai
 
 # Load environment variables
 load_dotenv()
@@ -12,14 +14,63 @@ load_dotenv()
 NOTION_API_KEY = os.getenv("NOTION_API_KEY")
 TAG_DATABASE_ID = os.getenv("NOTION_TAG_DATABASE_ID")
 NEWS_DATABASE_ID = os.getenv("NOTION_NEWS_DATABASE_ID")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 notion = Client(auth=NOTION_API_KEY)
+
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+    # Using Gemini 3 Flash Preview as requested
+    model = genai.GenerativeModel('gemini-3-flash-preview')
 
 TRUSTED_SOURCES = [
     "日本経済新聞", "NHK", "朝日新聞", "読売新聞", "毎日新聞", "産経新聞",
     "ロイター", "Bloomberg", "時事通信", "共同通信", "TBS NEWS DIG", "FNNプライムオンライン",
-    "テレビ朝日", "日テレNEWS"
+    "テレビ朝日", "日テレNEWS", "PR TIMES"
 ]
+
+def get_summary(entry):
+    """Generate a summary using Gemini API based on the RSS entry description/content."""
+    if not GEMINI_API_KEY:
+        # Fallback to simple extraction if no API key
+        if not hasattr(entry, "description"):
+            return ""
+        try:
+            soup = BeautifulSoup(entry.description, "html.parser")
+            text = soup.get_text(separator=" ", strip=True)
+            if len(text) > 300:
+                return text[:297] + "..."
+            return text
+        except:
+            return ""
+
+    content = ""
+    if hasattr(entry, "description"):
+        content = entry.description
+    
+    # Clean HTML quickly to save tokens
+    try:
+        soup = BeautifulSoup(content, "html.parser")
+        content = soup.get_text(separator=" ", strip=True)
+    except:
+        pass
+
+    if not content or len(content) < 20:
+        return ""
+
+    try:
+        prompt = f"""
+        以下のニュース記事の抜粋を読んで、300文字程度の日本語で要約してください。
+        重要な事実（誰が、何を、どうした）を簡潔にまとめてください。
+        
+        記事タイトル: {entry.title}
+        記事抜粋: {content}
+        """
+        response = model.generate_content(prompt)
+        return response.text.strip()
+    except Exception as e:
+        print(f"Error generating summary with Gemini: {e}")
+        return content[:300] # Fallback to raw content
 
 def get_tags():
     """Fetch active tags from the Notion Tag Database."""
@@ -112,6 +163,7 @@ def add_news_to_notion(entry, tag_id, tag_name, source_name):
     title = entry.title
     link = entry.link
     published = entry.published
+    summary = get_summary(entry)
     
     # Convert published date to ISO 8601 format with timezone
     try:
@@ -126,39 +178,52 @@ def add_news_to_notion(entry, tag_id, tag_name, source_name):
 
     print(f"Adding news: {title} (Tag: {tag_name}, Source: {source_name})")
     try:
+        properties = {
+            "Title": {
+                "title": [
+                    {
+                        "text": {
+                            "content": title
+                        }
+                    }
+                ]
+            },
+            "URL": {
+                "url": link
+            },
+            "PublishedAt": {
+                "date": {
+                    "start": published_iso
+                }
+            },
+            "Source": {
+                "select": {
+                    "name": source_name
+                }
+            },
+            "Related Tag": {
+                "relation": [
+                    {
+                        "id": tag_id
+                    }
+                ]
+            }
+        }
+        
+        if summary:
+            properties["Summary"] = {
+                "rich_text": [
+                    {
+                        "text": {
+                            "content": summary
+                        }
+                    }
+                ]
+            }
+
         notion.pages.create(
             parent={"database_id": NEWS_DATABASE_ID},
-            properties={
-                "Title": {
-                    "title": [
-                        {
-                            "text": {
-                                "content": title
-                            }
-                        }
-                    ]
-                },
-                "URL": {
-                    "url": link
-                },
-                "PublishedAt": {
-                    "date": {
-                        "start": published_iso
-                    }
-                },
-                "Source": {
-                    "select": {
-                        "name": source_name
-                    }
-                },
-                "Related Tag": {
-                    "relation": [
-                        {
-                            "id": tag_id
-                        }
-                    ]
-                }
-            }
+            properties=properties
         )
     except Exception as e:
         print(f"Error adding to Notion: {e}")
@@ -206,7 +271,7 @@ def main():
 
         for entry in recent_and_trusted_entries:
             add_news_to_notion(entry, tag["id"], tag["name"], entry.custom_source_name)
-            time.sleep(0.5) # Be nice to the API
+            time.sleep(5) # Be nice to the API and respect standard rate limits (15 RPM)
 
     print("Process completed.")
 
