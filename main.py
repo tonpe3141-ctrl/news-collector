@@ -237,7 +237,7 @@ def main():
     
     # Timezone-aware current time
     now = datetime.now().astimezone()
-    time_limit = now - timedelta(hours=6)
+    time_limit = now - timedelta(hours=12)
     
     for tag in tags:
         print(f"Searching news for: {tag['name']}...")
@@ -267,7 +267,7 @@ def main():
             except Exception as e:
                 print(f"Error processing entry {entry.title}: {e}")
 
-        print(f"Found {len(recent_and_trusted_entries)} articles (last 6h, major media).")
+        print(f"Found {len(recent_and_trusted_entries)} articles (last 12h, major media).")
 
         for entry in recent_and_trusted_entries:
             add_news_to_notion(entry, tag["id"], tag["name"], entry.custom_source_name)
