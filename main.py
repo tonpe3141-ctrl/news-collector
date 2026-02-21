@@ -1,5 +1,6 @@
 import os
 import time
+import json
 import feedparser
 from notion_client import Client
 from dotenv import load_dotenv
@@ -29,48 +30,83 @@ TRUSTED_SOURCES = [
     "テレビ朝日", "日テレNEWS", "PR TIMES"
 ]
 
-def get_summary(entry):
-    """Generate a summary using Gemini API based on the RSS entry description/content."""
-    if not GEMINI_API_KEY:
-        # Fallback to simple extraction if no API key
-        if not hasattr(entry, "description"):
-            return ""
-        try:
-            soup = BeautifulSoup(entry.description, "html.parser")
-            text = soup.get_text(separator=" ", strip=True)
-            if len(text) > 300:
-                return text[:297] + "..."
-            return text
-        except:
-            return ""
-
-    content = ""
-    if hasattr(entry, "description"):
-        content = entry.description
-    
-    # Clean HTML quickly to save tokens
+def extract_description(entry):
+    """Extract clean text from RSS entry description."""
+    if not hasattr(entry, "description"):
+        return ""
     try:
-        soup = BeautifulSoup(content, "html.parser")
-        content = soup.get_text(separator=" ", strip=True)
+        soup = BeautifulSoup(entry.description, "html.parser")
+        return soup.get_text(separator=" ", strip=True)
     except:
-        pass
-
-    if not content or len(content) < 20:
         return ""
 
+def get_batch_summaries(entries):
+    """Generate summaries for multiple entries in a single Gemini API call."""
+    if not entries:
+        return {}
+
+    # Prepare article data
+    articles = {}
+    for i, entry in enumerate(entries):
+        content = extract_description(entry)
+        if not content or len(content) < 20:
+            content = entry.title
+        articles[str(i)] = {"title": entry.title, "content": content}
+
+    if not GEMINI_API_KEY:
+        # Fallback: use raw descriptions
+        print("No GEMINI_API_KEY: using raw descriptions as summaries.")
+        result = {}
+        for key, val in articles.items():
+            text = val["content"]
+            result[key] = text[:300] if len(text) > 300 else text
+        return result
+
+    # Build batch prompt
+    article_list = ""
+    for key, val in articles.items():
+        article_list += f"\n---\n記事{key}:\nタイトル: {val['title']}\n抜粋: {val['content']}\n"
+
+    prompt = f"""以下の{len(articles)}件のニュース記事それぞれについて、300文字程度の日本語で要約してください。
+重要な事実（誰が、何を、どうした）を簡潔にまとめてください。
+
+必ず以下のJSON形式で返してください。他のテキストは含めないでください。
+{{
+  "0": "記事0の要約",
+  "1": "記事1の要約"
+}}
+
+記事一覧:
+{article_list}
+"""
+
     try:
-        prompt = f"""
-        以下のニュース記事の抜粋を読んで、300文字程度の日本語で要約してください。
-        重要な事実（誰が、何を、どうした）を簡潔にまとめてください。
-        
-        記事タイトル: {entry.title}
-        記事抜粋: {content}
-        """
+        print(f"Generating summaries for {len(articles)} articles in 1 API call...")
         response = model.generate_content(prompt)
-        return response.text.strip()
+        response_text = response.text.strip()
+
+        # Clean markdown code block if present
+        if response_text.startswith("```"):
+            lines = response_text.split("\n")
+            response_text = "\n".join(lines[1:-1])
+
+        summaries = json.loads(response_text)
+        print(f"Successfully generated {len(summaries)} summaries.")
+        return summaries
+    except json.JSONDecodeError as e:
+        print(f"Error parsing JSON from Gemini: {e}")
+        print(f"Raw response: {response_text[:500]}")
+        # Fallback: return raw descriptions
+        result = {}
+        for key, val in articles.items():
+            result[key] = val["content"][:300]
+        return result
     except Exception as e:
-        print(f"Error generating summary with Gemini: {e}")
-        return content[:300] # Fallback to raw content
+        print(f"Error generating batch summaries with Gemini: {e}")
+        result = {}
+        for key, val in articles.items():
+            result[key] = val["content"][:300]
+        return result
 
 def get_tags():
     """Fetch active tags from the Notion Tag Database."""
@@ -158,12 +194,11 @@ def news_exists(url):
     )
     return len(results["results"]) > 0
 
-def add_news_to_notion(entry, tag_id, tag_name, source_name):
+def add_news_to_notion(entry, tag_id, tag_name, source_name, summary=""):
     """Add a news entry to the Notion News Database."""
     title = entry.title
     link = entry.link
     published = entry.published
-    summary = get_summary(entry)
     
     # Convert published date to ISO 8601 format with timezone
     try:
@@ -239,12 +274,15 @@ def main():
     now = datetime.now().astimezone()
     time_limit = now - timedelta(hours=12)
     
+    # Phase 1: Collect all new entries across all tags
+    all_new_entries = []  # list of (entry, tag_id, tag_name, source_name)
+    
     for tag in tags:
         print(f"Searching news for: {tag['name']}...")
         entries = get_news(tag['name'])
         
         # Filter for recent news AND trusted sources
-        recent_and_trusted_entries = []
+        count = 0
         for entry in entries:
             try:
                 # 1. Date Check
@@ -260,18 +298,33 @@ def main():
                 if not source_name:
                     continue
 
-                # Store source_name in entry for later use
-                entry.custom_source_name = source_name
-                recent_and_trusted_entries.append(entry)
+                # 3. Duplicate Check (avoid sending duplicates to Gemini)
+                if news_exists(entry.link):
+                    print(f"Skipping duplicate: {entry.title}")
+                    continue
+
+                all_new_entries.append((entry, tag["id"], tag["name"], source_name))
+                count += 1
 
             except Exception as e:
                 print(f"Error processing entry {entry.title}: {e}")
 
-        print(f"Found {len(recent_and_trusted_entries)} articles (last 12h, major media).")
+        print(f"Found {count} new articles (last 12h, major media).")
 
-        for entry in recent_and_trusted_entries:
-            add_news_to_notion(entry, tag["id"], tag["name"], entry.custom_source_name)
-            time.sleep(5) # Be nice to the API and respect standard rate limits (15 RPM)
+    if not all_new_entries:
+        print("No new articles to process.")
+        print("Process completed.")
+        return
+
+    # Phase 2: Batch summarize all entries in 1 API call
+    entries_only = [item[0] for item in all_new_entries]
+    summaries = get_batch_summaries(entries_only)
+
+    # Phase 3: Save each entry to Notion with its individual summary
+    for i, (entry, tag_id, tag_name, source_name) in enumerate(all_new_entries):
+        summary = summaries.get(str(i), "")
+        add_news_to_notion(entry, tag_id, tag_name, source_name, summary)
+        time.sleep(0.5)  # Only Notion API now, no Gemini delay needed
 
     print("Process completed.")
 
