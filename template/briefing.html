@@ -1,0 +1,1925 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<title>今日の20本</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+/* ── tokens: light is the base; both dark states redefine only these ── */
+:root{
+  --bg:#E9EBEE;
+  --surface:#FFFFFF;
+  --surface-2:#F2F4F7;
+  --ink:#131C28;
+  --ink-soft:#5A6779;
+  --ink-faint:#8A93A2;
+  --rule:#D5DAE1;
+  --rule-soft:#E4E8ED;
+  --accent:#8A5D0F;
+  --accent-mark:#B07C1E;
+  --accent-wash:#F6EEDD;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1520;
+    --surface:#14202E;
+    --surface-2:#1A2838;
+    --ink:#E8EAED;
+    --ink-soft:#94A0B4;
+    --ink-faint:#6B7889;
+    --rule:#24334A;
+    --rule-soft:#1D2B3D;
+    --accent:#E0A94A;
+    --accent-mark:#E0A94A;
+    --accent-wash:#1E2B3B;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1520;
+  --surface:#14202E;
+  --surface-2:#1A2838;
+  --ink:#E8EAED;
+  --ink-soft:#94A0B4;
+  --ink-faint:#6B7889;
+  --rule:#24334A;
+  --rule-soft:#1D2B3D;
+  --accent:#E0A94A;
+  --accent-mark:#E0A94A;
+  --accent-wash:#1E2B3B;
+}
+
+:root{
+  --gothic:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic','Meiryo',sans-serif;
+  --mincho:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho','YuMincho',serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --pad:20px;
+  --rs:1;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--gothic);
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  overflow-wrap:break-word;
+}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer;}
+:focus-visible{outline:2px solid var(--accent-mark);outline-offset:2px;}
+
+.wrap{max-width:660px;margin:0 auto;background:var(--surface);min-height:100vh;}
+
+/* ── masthead (scrolls away — the briefing's cover) ── */
+.mast{padding:calc(env(safe-area-inset-top,0px) + 20px) var(--pad) 18px;}
+.dateline{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.09em;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;
+}
+.mast h1{
+  font-size:30px;font-weight:900;letter-spacing:.02em;
+  margin:6px 0 0;line-height:1.15;
+}
+.mast h1 .kicker{color:var(--accent);}
+.mast .sub{
+  font-family:var(--mincho);font-size:13.5px;line-height:1.8;
+  color:var(--ink-soft);margin:9px 0 0;
+}
+
+/* rundown strip — one mark per story, gapped by section */
+.rundown{display:flex;gap:9px;margin:18px 0 0;}
+.rundown .grp{display:flex;gap:3px;flex:var(--n) 1 0;}
+.rundown button{
+  flex:1;height:24px;display:flex;align-items:flex-end;padding:0;min-width:0;
+}
+.rundown button::after{
+  content:'';display:block;width:100%;height:3px;
+  background:var(--rule);transition:background .2s,height .2s;
+}
+.rundown button[data-read="1"]::after{background:var(--accent-mark);}
+.rundown button[data-active="1"]::after{height:7px;background:var(--accent-mark);}
+.rundown button[data-dim="1"]::after{opacity:.28;}
+
+.progress{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  color:var(--ink-faint);padding:9px 0 0;
+  font-variant-numeric:tabular-nums;
+}
+.progress .reset{color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px;padding:4px 0;}
+
+/* ── sticky filter rail ── */
+.rail{
+  display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
+  padding:11px var(--pad);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  background:var(--surface-2);
+  position:sticky;top:0;z-index:19;
+}
+.rail::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto;min-height:34px;display:flex;align-items:center;gap:6px;
+  padding:0 13px;border:1px solid var(--rule);border-radius:2px;
+  background:var(--surface);font-size:13px;font-weight:700;letter-spacing:.02em;
+  color:var(--ink-soft);transition:background .15s,color .15s,border-color .15s;
+}
+.chip .n{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--ink-faint);}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+.chip[aria-pressed="true"] .n{color:var(--surface);opacity:.6;}
+
+/* ── list ── */
+.list{padding:0 0 44px;}
+.sect{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:22px var(--pad) 9px;
+  border-bottom:1px solid var(--ink);
+  margin-bottom:1px;
+}
+.sect .name{font-size:13px;font-weight:900;letter-spacing:.14em;}
+.sect .n{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;
+}
+.sect[hidden],.row[hidden]{display:none;}
+
+.row{
+  display:grid;grid-template-columns:32px 1fr;gap:0 12px;
+  width:100%;text-align:left;
+  padding:16px var(--pad) 17px;
+  border-bottom:1px solid var(--rule-soft);
+  transition:background .12s;
+}
+.row:active{background:var(--surface-2);}
+.row .idx{
+  font-family:var(--mono);font-size:12.5px;font-weight:600;
+  color:var(--accent);padding-top:3px;font-variant-numeric:tabular-nums;
+}
+.row .meta{
+  display:flex;align-items:center;gap:7px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;
+}
+.row h2{
+  font-size:16.5px;font-weight:700;line-height:1.45;letter-spacing:.01em;
+  margin:5px 0 0;
+}
+.row p{
+  font-family:var(--mincho);font-size:13.5px;line-height:1.75;
+  color:var(--ink-soft);margin:6px 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.row[data-read="1"] .idx{color:var(--ink-faint);}
+.row[data-read="1"] h2{color:var(--ink-soft);font-weight:500;}
+.row[data-read="1"] p{color:var(--ink-faint);}
+
+/* ── article view ── */
+.article{
+  position:fixed;inset:0;z-index:40;
+  background:var(--surface);
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  visibility:hidden;opacity:0;transform:translateY(14px);
+  transition:opacity .24s ease,transform .24s ease,visibility .24s;
+}
+.article[data-open="1"]{visibility:visible;opacity:1;transform:none;}
+.article[data-scale="0"]{--rs:.92;}
+.article[data-scale="2"]{--rs:1.12;}
+.article-inner{max-width:660px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 56px);}
+
+.abar{
+  position:sticky;top:0;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) var(--pad) 8px;
+  background:var(--surface);border-bottom:1px solid var(--rule);
+}
+.abar .back{display:flex;align-items:center;gap:5px;min-height:36px;font-size:13.5px;font-weight:700;}
+.abar .right{display:flex;align-items:center;gap:12px;}
+.abar .pos{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  color:var(--ink-faint);font-variant-numeric:tabular-nums;
+}
+.abar .size{
+  display:flex;align-items:baseline;gap:2px;min-height:36px;padding:0 6px;
+  border:1px solid var(--rule);border-radius:2px;font-weight:700;
+}
+.abar .size .s{font-size:11px;}
+.abar .size .l{font-size:15px;}
+
+.ahead{padding:24px var(--pad) 0;}
+.ahead .meta{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--accent);
+}
+.ahead .meta .mins{font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--ink-faint);}
+.ahead .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--rule);}
+.ahead h2{
+  font-size:25px;font-weight:900;line-height:1.36;
+  margin:10px 0 0;text-wrap:balance;
+}
+
+.lead{
+  font-family:var(--mincho);font-weight:600;
+  font-size:calc(17px * var(--rs));line-height:1.92;
+  margin:20px var(--pad) 0;padding-bottom:20px;
+  border-bottom:2px solid var(--ink);
+}
+
+/* key figures — the at-a-glance layer */
+.figs{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));
+  gap:1px;background:var(--rule-soft);
+  border-bottom:1px solid var(--rule-soft);
+}
+.figs[hidden]{display:none;}
+.figs div{background:var(--surface);padding:15px var(--pad) 16px;}
+.figs .v{
+  font-family:var(--mono);font-size:20px;font-weight:600;
+  color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em;
+}
+.figs .l{font-size:11px;font-weight:500;color:var(--ink-soft);margin-top:5px;line-height:1.4;}
+
+.abody{padding:0 var(--pad);}
+.abody p{font-family:var(--mincho);font-size:calc(15.5px * var(--rs));line-height:2.06;margin:22px 0 0;}
+
+.block{margin:30px var(--pad) 0;}
+.block .label{
+  font-size:11px;font-weight:700;letter-spacing:.16em;
+  color:var(--ink-faint);padding-bottom:9px;border-bottom:1px solid var(--rule);
+}
+
+/* chronology */
+.tl{list-style:none;padding:0;margin:0;}
+.tl li{
+  display:grid;grid-template-columns:74px 1fr;gap:12px;
+  padding:13px 0 14px;border-bottom:1px solid var(--rule-soft);
+}
+.tl .d{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.03em;
+  color:var(--accent);padding-top:4px;font-variant-numeric:tabular-nums;
+}
+.tl .t{font-family:var(--mincho);font-size:calc(14px * var(--rs));line-height:1.85;}
+.tl li:last-child .t{font-weight:600;}
+
+.term{background:var(--accent-wash);padding:15px 16px;margin-top:12px;border-radius:2px;}
+.term + .term{margin-top:9px;}
+.term dt{font-size:13.5px;font-weight:700;}
+.term dd{font-family:var(--mincho);font-size:calc(13.5px * var(--rs));line-height:1.85;color:var(--ink-soft);margin:5px 0 0;}
+
+.dig{list-style:none;padding:0;margin:0;counter-reset:dg;}
+.dig li{
+  display:grid;grid-template-columns:22px 1fr;gap:10px;
+  font-family:var(--mincho);font-size:calc(14.5px * var(--rs));line-height:1.94;
+  padding:15px 0;border-bottom:1px solid var(--rule-soft);
+}
+.dig li::before{
+  content:counter(dg);counter-increment:dg;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--accent);padding-top:5px;
+}
+
+.note{margin:30px var(--pad) 0;padding:18px;background:var(--surface-2);border-radius:2px;}
+.note .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--accent);border:0;padding:0 0 8px;}
+.note p{font-family:var(--mincho);font-size:calc(14.5px * var(--rs));line-height:1.9;margin:0;}
+
+/* related stories inside the briefing */
+.rel{list-style:none;padding:0;margin:0;}
+.rel button{
+  display:grid;grid-template-columns:1fr 16px;gap:10px;align-items:center;
+  width:100%;text-align:left;padding:13px 0;
+  border-bottom:1px solid var(--rule-soft);
+}
+.rel .c{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-faint);}
+.rel .t{font-size:13.5px;font-weight:700;line-height:1.5;margin-top:3px;}
+.rel svg{color:var(--ink-faint);}
+
+.srcs{list-style:none;padding:0;margin:0;}
+.srcs a{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;padding:10px 0;border-bottom:1px solid var(--rule-soft);
+  font-size:13.5px;font-weight:500;text-decoration:none;color:inherit;
+}
+.srcs .host{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);flex:0 0 auto;}
+
+.anav{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  margin:36px 0 0;background:var(--rule);
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.anav button{background:var(--surface);min-height:68px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+.anav button:disabled{opacity:.34;cursor:default;}
+.anav .dir{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-faint);}
+.anav .t{font-size:12.5px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.anav .next{text-align:right;align-items:flex-end;}
+
+.colophon{
+  padding:26px var(--pad) 0;text-align:center;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  color:var(--ink-faint);line-height:1.9;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;}
+}
+@media (min-width:520px){
+  :root{--pad:28px;}
+  .mast h1{font-size:34px;}
+  .ahead h2{font-size:28px;}
+}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div class="dateline">
+      <span>2026.10.04 SUN</span>
+      <span id="dl-time"></span>
+    </div>
+    <h1>今日の<span class="kicker">20本</span></h1>
+    <p class="sub">見出しで選び、気になったものだけ深く読む。各記事に数字・経緯・関連ニュースを添えています。</p>
+    <nav class="rundown" id="rundown" aria-label="記事の進行表"></nav>
+    <div class="progress">
+      <span id="prog-text"></span>
+      <button class="reset" id="reset">既読をリセット</button>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="分野で絞り込む"></nav>
+  <main class="list" id="list"></main>
+</div>
+
+<div class="article" id="article" role="dialog" aria-modal="true" aria-labelledby="a-title" tabindex="-1" data-scale="1">
+  <div class="article-inner">
+    <div class="abar">
+      <button class="back" id="back">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        一覧
+      </button>
+      <div class="right">
+        <span class="pos" id="a-pos"></span>
+        <button class="size" id="size" aria-label="文字の大きさを変える"><span class="s">A</span><span class="l">A</span></button>
+      </div>
+    </div>
+
+    <div class="ahead">
+      <div class="meta"><span id="a-cat"></span><span class="dot"></span><span class="mins" id="a-mins"></span></div>
+      <h2 id="a-title"></h2>
+    </div>
+
+    <p class="lead" id="a-lead"></p>
+    <div class="figs" id="a-figs"></div>
+    <div class="abody" id="a-body"></div>
+
+    <section class="block" id="a-tl-block" hidden>
+      <div class="label">経緯</div>
+      <ol class="tl" id="a-tl"></ol>
+    </section>
+
+    <section class="block" id="a-terms-block" hidden>
+      <div class="label">用語</div>
+      <dl id="a-terms"></dl>
+    </section>
+
+    <section class="block">
+      <div class="label">取材メモ</div>
+      <ol class="dig" id="a-dig"></ol>
+    </section>
+
+    <aside class="note"><div class="label">ひとこと</div><p id="a-note"></p></aside>
+
+    <section class="block" id="a-rel-block" hidden>
+      <div class="label">関連する今日のニュース</div>
+      <ul class="rel" id="a-rel"></ul>
+    </section>
+
+    <section class="block">
+      <div class="label">参照元</div>
+      <ul class="srcs" id="a-srcs"></ul>
+    </section>
+
+    <nav class="anav">
+      <button id="prev"><span class="dir">PREV</span><span class="t" id="prev-t"></span></button>
+      <button id="next" class="next"><span class="dir">NEXT</span><span class="t" id="next-t"></span></button>
+    </nav>
+
+    <div class="colophon">2026.10.04 日次ブリーフィング<br>複数の報道機関の記事をもとに構成</div>
+  </div>
+</div>
+
+<script>
+const S = [
+ {
+  "cat": "国際",
+  "title": "北朝鮮が弾道ミサイル発射、金与正氏「中距離戦略ミサイルの訓練」と主張",
+  "lead": "北朝鮮は3日朝、東部の元山付近から弾道ミサイル1発を日本海に向けて発射し、ミサイルは約680キロ飛んで日本の排他的経済水域（EEZ）の外に落ちました。",
+  "figs": [
+   {
+    "v": "約680km",
+    "l": "飛行距離（防衛省）"
+   },
+   {
+    "v": "約90km",
+    "l": "最高高度"
+   },
+   {
+    "v": "700km超",
+    "l": "飛行距離（韓国軍）"
+   }
+  ],
+  "body": [
+   "防衛省によると、ミサイルは3日午前6時36分ごろに発射されました。北朝鮮は同じ日のうちに、金正恩総書記の妹の金与正氏の名前で「中距離戦略ミサイルの発射訓練」だったと発表。低い高度で飛ぶ向きを変えられ、人工知能（AI）も備えているため迎撃は難しいと主張しました。南北の境界付近で起きた地雷の爆発をめぐり、緊張が高まるさなかの発射です。",
+   "「戦略」という言葉は核兵器を運べることをにおわせます。北朝鮮はふだん翌日に発表しますが、今回は当日に公表しており、韓国などへの強い警告とみられます。日米韓は電話で協議し、国連安全保障理事会の決議違反だと確認しました。韓国は、射程の長いミサイルをわざと短く飛ばした可能性も分析しており、追加の発射への警戒が続きます。"
+  ],
+  "tl": [
+   {
+    "d": "2026.09.20",
+    "t": "北朝鮮が弾道ミサイル2発を発射、いずれもEEZ外に落下"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "午前6時36分ごろ、元山付近から弾道ミサイル1発を発射"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "金与正氏が「中距離戦略ミサイルの訓練」と発表、日米韓が電話協議"
+   }
+  ],
+  "terms": [
+   {
+    "t": "排他的経済水域（EEZ）",
+    "d": "海岸から約370キロまでの海で、その国が魚や資源を優先して使える範囲。領海より外側。"
+   },
+   {
+    "t": "戦略ミサイル",
+    "d": "核兵器を積んで遠くの重要な場所を攻撃することを想定したミサイルのこと。"
+   }
+  ],
+  "dig": [
+   "9月20日にも北朝鮮は弾道ミサイル2発を発射しており、日本の推定では約440キロと約590キロ飛んで、いずれもEEZの外に落ちました。",
+   "米インド太平洋軍は「現時点の評価では、米国の人員や領土、同盟国への差し迫った脅威ではない」との声明を出しました。"
+  ],
+  "note": "北朝鮮がミサイル発射を当日のうちに、しかも金与正氏の名前で発表するのは珍しいことです。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "北朝鮮、弾道ミサイル発射 与正氏「中距離戦略」と主張―日韓当局（時事ドットコム）",
+    "u": "https://jiji.com/jc/article?g=int&k=2026100300158&m=rss"
+   },
+   {
+    "n": "北朝鮮のミサイル等関連情報（防衛省）",
+    "u": "https://www.mod.go.jp/j/press/news/2026/10/03d.html"
+   },
+   {
+    "n": "North Korea Says It Launched Intermediate-Range Strategic Missile, Claims 'Enemies Lost Target'（SBS）",
+    "u": "https://news.sbs.co.kr/english/article.do?news_id=N1008782171"
+   }
+  ]
+ },
+ {
+  "cat": "国際",
+  "title": "ロシアがウクライナ各地を攻撃し8人死亡、ミサイルなど5発が隣国モルドバで爆発",
+  "lead": "ロシアは3日未明までの夜間攻撃でウクライナ各地の市民少なくとも8人を死なせ、同じ夜、ロシアのミサイル3発と無人機2機が隣国モルドバの領内に入り爆発しました。",
+  "figs": [
+   {
+    "v": "8人",
+    "l": "死亡"
+   },
+   {
+    "v": "80人超",
+    "l": "負傷"
+   },
+   {
+    "v": "5発",
+    "l": "モルドバで爆発"
+   }
+  ],
+  "body": [
+   "ウクライナ空軍によると、ロシアは一晩で無人機157機などを発射し、131機を撃ち落としたものの、12か所に着弾しました。首都キーウでは、ドニエプル川にかかる「北橋」が攻撃を受けて2人がけがをし、通行止めになりました。キーウでは10月1日から、南橋と北橋という市の東西を結ぶ大きな橋が無人機でくり返し狙われています。",
+   "同じ夜、ミサイル3発と無人機2機がモルドバの空に入り、国内で爆発しました。けが人や被害は報告されていませんが、サンドゥ大統領は「ロシアの戦争が危険なほどモルドバに迫っている」「モスクワは欧州中の命を危険にさらしており止めなければならない」と非難しました。北大西洋条約機構（NATO）に入っていない小国への飛び火に、欧州の警戒が強まりそうです。"
+  ],
+  "tl": [
+   {
+    "d": "2026.09.24",
+    "t": "ロシアの対ウクライナ攻撃中、モルドバで無人機1機が爆発"
+   },
+   {
+    "d": "2026.10.01",
+    "t": "キーウの南橋・北橋への無人機攻撃が始まる"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "南橋に再び無人機、2日間で4回目の攻撃"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "夜間攻撃で8人死亡、モルドバ領内で5発が爆発"
+   }
+  ],
+  "terms": [
+   {
+    "t": "無人機",
+    "d": "人が乗らずに遠隔操作や自動で飛ぶ機体。ドローンとも呼ばれ、爆弾を積んで攻撃に使われる。"
+   },
+   {
+    "t": "北大西洋条約機構（NATO）",
+    "d": "米国と欧州などが加盟する軍事同盟。加盟国が攻撃されたら皆で守り合う約束がある。"
+   }
+  ],
+  "dig": [
+   "ロシアは今回、イラン設計の「シャヘド」型の無人機に加え、防空をかく乱するおとりの無人機も混ぜて発射しました。",
+   "モルドバのノサティ国防相は「ミサイル3発と無人機2機の計5件」と確認し、警察と軍が爆発現場の調査に入りました。"
+  ],
+  "note": "キーウの主要な橋は2日間で4回も無人機に狙われ、代わりに舟を並べた浮き橋を設ける計画も報じられています。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "Russian strikes kill 8, injure 81 across Ukraine, hit Kyiv bridge（The Kyiv Independent）",
+    "u": "https://kyivindependent.com/russian-strikes-kill-8-injure-81-across-ukraine-hit-kyiv-bridge-2/"
+   },
+   {
+    "n": "5 Russian missiles and drones exploded on Moldova's territory in overnight attack against Ukraine, Sandu says（The Kyiv Independent）",
+    "u": "https://kyivindependent.com/5-russian-missiles-and-drones-exploded-over-moldovas-airspace-sandu-says/"
+   },
+   {
+    "n": "Five 'Russian air weapons' cross into Moldova and explode amid Moscow's strikes on Ukraine（TVP World）",
+    "u": "https://tvpworld.com/95735306/sandu-five-russian-weapons-violate-moldovan-airspace-and-explode-amid-strikes-on-ukraine"
+   }
+  ]
+ },
+ {
+  "cat": "国際",
+  "title": "イラン通貨が過去最安値、ホルムズ海峡付近でタンカー2隻被弾　米は3隻目の空母を派遣",
+  "lead": "米国との戦争が7か月を超えたイランで通貨リアルが過去最安値を更新し、3日にはホルムズ海峡周辺でタンカー2隻が正体不明の飛翔体に撃たれました。",
+  "figs": [
+   {
+    "v": "約269万",
+    "l": "1ドルあたりのリアル"
+   },
+   {
+    "v": "7隻",
+    "l": "今週被弾した船"
+   },
+   {
+    "v": "70%超",
+    "l": "イランの物価上昇率"
+   }
+  ],
+  "body": [
+   "英国の海事機関によると、3日、海峡を出ようとしたタンカーが撃たれて小さな火災と停電が起き、数時間後にはオマーン東方で別の原油タンカーも被弾しました。死傷者はなく、誰が撃ったかは不明です。これで今週の被弾は7隻になりました。米国はイランの港を海上封鎖しており、停戦交渉はカタールの仲介で続くものの、手順をめぐって行き詰まっています。",
+   "封鎖で石油輸出の収入が細り、3日の市場では1ドル約269万リアルと最安値を更新しました。中央銀行は最大20億ドルを使う通貨の下支え策を打ち出しましたが、下落は止まりません。米国は3隻目の空母「セオドア・ルーズベルト」などを中東へ向かわせ、11月末までに到着する見通しで、トランプ大統領は中間選挙後の攻撃再開も「あり得る」としています。"
+  ],
+  "tl": [
+   {
+    "d": "2026.02.28",
+    "t": "米国とイスラエルがイランへの攻撃を開始"
+   },
+   {
+    "d": "2026.04.08",
+    "t": "パキスタンの仲介で2週間の停戦に合意"
+   },
+   {
+    "d": "2026.07.08",
+    "t": "イランが商船を攻撃し停戦が崩壊"
+   },
+   {
+    "d": "2026.09.27",
+    "t": "空母セオドア・ルーズベルトが米サンディエゴを出港"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "ホルムズ海峡周辺でタンカー2隻が被弾、リアルが最安値"
+   }
+  ],
+  "terms": [
+   {
+    "t": "ホルムズ海峡",
+    "d": "ペルシャ湾の出口にある狭い海。中東の石油やガスを運ぶ船の多くが通る世界の重要な航路。"
+   },
+   {
+    "t": "海上封鎖",
+    "d": "軍艦で港への船の出入りを止め、物の輸出入をできなくすること。"
+   }
+  ],
+  "dig": [
+   "ホルムズ海峡は戦争前、世界の石油と液化天然ガスの約5分の1が通る海の道でした。",
+   "今回の増派で、すでに中東にいる5万人以上の米兵に加え、海兵隊約2000人を含む9000〜1万人が加わる見通しです。"
+  ],
+  "note": "イランの通貨リアルは3月以降、ドルに対して価値の6割以上を失ったと報じられています。",
+  "rel": [
+   3,
+   6
+  ],
+  "srcs": [
+   {
+    "n": "Two tankers hit by projectiles in Strait of Hormuz（TradeWinds）",
+    "u": "https://www.tradewindsnews.com/tankers/two-tankers-hit-by-projectiles-in-strait-of-hormuz/2-1-2053399"
+   },
+   {
+    "n": "Iran's rial hits fresh low as $2 billion currency intervention fails to stem slide（Investing.com）",
+    "u": "https://www.investing.com/news/forex-news/irans-rial-hits-fresh-low-as-2-billion-currency-intervention-fails-to-stem-slide-4930880"
+   },
+   {
+    "n": "US Sends 3rd Aircraft Carrier to Middle East as President Trump Weighs Iran Strategy（The Media Line）",
+    "u": "https://themedialine.org/headlines/us-sends-3rd-aircraft-carrier-thousands-more-troops-to-middle-east-as-president-trump-weighs-iran-strategy/"
+   }
+  ]
+ },
+ {
+  "cat": "国際",
+  "title": "トランプ氏、高齢者2000万人超に90ドル配布へ　中間選挙まで1か月",
+  "lead": "トランプ米大統領は、高齢者向けの公的医療保険「メディケア」の加入者2000万人以上に、保険料の足しとして1人90ドルを配ると発表しました。",
+  "figs": [
+   {
+    "v": "90ドル",
+    "l": "1人あたり"
+   },
+   {
+    "v": "2000万人超",
+    "l": "対象者"
+   },
+   {
+    "v": "202.90ドル",
+    "l": "月々の保険料"
+   }
+  ],
+  "body": [
+   "トランプ氏は米東部時間2日夜、交流サイトで「100ドル近い小切手」を約束し、ホワイトハウスが1人90ドルの1回限りの支払いだと説明しました。財源は2008年に議会がつくり、これまで一度も使われていない「メディケア改善基金」です。10月上旬から口座への振り込みが始まり、小切手で受け取る人にも11月3日の中間選挙前に届く見込みです。",
+   "高齢者が毎月払う標準の保険料は202.90ドルで、90ドルは1か月分の半分にも届きません。物価高への不満が強いなか、与党・共和党は議会の多数を守ろうと、医療保険の加入者への500ドル返金など現金策を次々に打ち出しています。批判的な人たちは選挙目当ての一時しのぎではと疑問視しており、有権者の判断にどう響くかが注目されます。"
+  ],
+  "tl": [
+   {
+    "d": "2008",
+    "t": "議会がメディケア改善基金を創設"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "トランプ氏が90ドル配布を発表（米東部時間）"
+   },
+   {
+    "d": "2026.10(予定)",
+    "t": "口座への振り込み開始"
+   },
+   {
+    "d": "2026.11.03(予定)",
+    "t": "米中間選挙"
+   }
+  ],
+  "terms": [
+   {
+    "t": "メディケア",
+    "d": "主に65歳以上の人が入る米国の公的な医療保険。毎月の保険料を払う必要がある。"
+   },
+   {
+    "t": "中間選挙",
+    "d": "大統領の任期4年の真ん中に行われる米議会の選挙。政権への評価が表れやすい。"
+   }
+  ],
+  "dig": [
+   "保険料を低所得者向け制度が肩代わりしている人や、所得に応じて上乗せ保険料を払う高所得者は対象外です。",
+   "トランプ氏は同じ投稿で、中間選挙で共和党が勝てば国民に5000ドルの「配当」を出すという公約も繰り返しました。"
+  ],
+  "note": "トランプ氏は基金を民主党の「無意味な裏金」と呼びましたが、実際の配布額は投稿で約束した「100ドル近く」より少ない90ドルでした。",
+  "rel": [
+   2,
+   6
+  ],
+  "srcs": [
+   {
+    "n": "Fact Sheet: President Donald J. Trump Announces Medicare Improvement Fund Payments for Seniors（The White House）",
+    "u": "https://www.whitehouse.gov/fact-sheets/2026/10/fact-sheet-president-donald-j-trump-announces-medicare-improvement-fund-payments-for-seniors/"
+   },
+   {
+    "n": "Trump promises $100 checks for 20 million seniors for Medicare（Axios）",
+    "u": "https://www.axios.com/2026/10/03/trump-medicare-100-seniors-improvement-fund"
+   },
+   {
+    "n": "Trump pledges to send $90 checks to millions of seniors on Medicare（NBC News）",
+    "u": "https://www.nbcnews.com/politics/donald-trump/trump-pledges-medicare-90-dollar-checks-millions-seniors-rcna601312"
+   }
+  ]
+ },
+ {
+  "cat": "政治",
+  "title": "簗農水相の「予算カット」発言、公明新代表も「真実ならとんでもない」　臨時国会で追及へ",
+  "lead": "簗和生農林水産相が、選挙で自分を支えなかった地元自治体の道路予算を「大幅カットした」と話したとされる問題で、野党は5日召集の臨時国会で追及する構えです。",
+  "figs": [
+   {
+    "v": "64%",
+    "l": "那須烏山市の減少（音声）"
+   },
+   {
+    "v": "54%",
+    "l": "那珂川町の減少（音声）"
+   },
+   {
+    "v": "16回",
+    "l": "会見で「コメント控える」"
+   }
+  ],
+  "body": [
+   "週刊文春電子版などが9月30日に報じました。簗氏は大臣になる前の5月、栃木県での自民党の会合で、2月の衆院選で「自民党議員はいらない」と行動した首長がいる那須烏山市と那珂川町の今年度の道路予算を大幅に削ったと話したとされます。音声では前年度比64%、54%減と語っていました。簗氏は2日、「誤解を招いた」と陳謝しつつ続投の考えを示しました。",
+   "国の予算を好き嫌いで配ったのなら、税金の使い方の公平さを揺るがす問題です。国土交通相は「報道のような削減の事実はない」と否定しています。3日に就任した公明党の岡本三成代表も「真実ならとんでもない」と批判しました。総務相にも選挙違反の疑惑が報じられ、野党は高市首相の任命責任を問う構えで、改造内閣は早くも試練を迎えています。"
+  ],
+  "tl": [
+   {
+    "d": "2026.05",
+    "t": "簗氏が栃木県の会合で「予算カット」に言及したとされる"
+   },
+   {
+    "d": "2026.09.17",
+    "t": "第2次高市改造内閣が発足、簗氏が農水相で初入閣"
+   },
+   {
+    "d": "2026.09.30",
+    "t": "週刊文春電子版などが発言を報道"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "簗氏が「誤解を招いた」と陳謝、続投を表明"
+   },
+   {
+    "d": "2026.10.05(予定)",
+    "t": "臨時国会召集"
+   }
+  ],
+  "terms": [
+   {
+    "t": "任命責任",
+    "d": "大臣を選んだ首相が、その大臣の問題について負う責任のこと。"
+   },
+   {
+    "t": "臨時国会",
+    "d": "毎年1月からの通常国会とは別に、必要に応じて開かれる国会。"
+   }
+  ],
+  "dig": [
+   "簗氏は2日の記者会見で、具体的な発言内容を問われて「コメントは控えたい」と16回くり返し、3日も「個人の政治活動」だとして説明を避けました。",
+   "藤井比早之総務相にも、2024年の衆院選で運動員を買収した疑いが週刊文春に報じられていますが、首相官邸は2人とも続投させる方針です。"
+  ],
+  "note": "簗氏は、国交省に予算削減を働きかけたことは否定し、問い合わせた結果を地元の支持者に報告しただけだと説明しています。",
+  "rel": [
+   5
+  ],
+  "srcs": [
+   {
+    "n": "簗農水相「誤解招いた」 続投意向、予算カット発言（時事ドットコム）",
+    "u": "https://www.jiji.com/jc/article?k=2026100200786&g=pol"
+   },
+   {
+    "n": "農水・総務相、高市政権の火種に 疑惑報道、野党追及へ（時事ドットコム）",
+    "u": "https://www.jiji.com/jc/article?k=2026100101009&g=pol"
+   },
+   {
+    "n": "公明・岡本新代表、簗農水相の予算カット発言「真実ならとんでもない」 進退の判断は留保（産経新聞／Yahoo!ニュース）",
+    "u": "https://news.yahoo.co.jp/articles/1083f482427791429755fcf3aedc344b8a2e1980"
+   }
+  ]
+ },
+ {
+  "cat": "政治",
+  "title": "公明党、岡本三成氏が新代表に　中道改革連合の解体受け再出発",
+  "lead": "公明党は3日の党大会で、竹谷とし子代表の後任に岡本三成元政調会長（61）を正式に選び、与野党の垣根を越えて連携し「政界再編の軸」になると打ち出しました。",
+  "figs": [
+   {
+    "v": "61歳",
+    "l": "岡本新代表"
+   },
+   {
+    "v": "28人",
+    "l": "公明に戻った衆院議員"
+   },
+   {
+    "v": "2年",
+    "l": "代表の任期"
+   }
+  ],
+  "body": [
+   "公明党は1月、衆院解散の直前に立憲民主党と新党「中道改革連合」をつくりましたが、2月の衆院選で大敗しました。安全保障や原発をめぐる考えの違いも埋まらず、9月に解体が決まり、公明出身の衆院議員28人は公明党に戻り、立憲出身の議員は別の新党を立ち上げました。体制を立て直すため、今回の党大会で代表が交代しました。",
+   "岡本氏は党大会で「中道の理念と政策を掲げる政界再編の軸となる」と訴えました。一方、政府が進める食料品の消費税減税は物価対策として非効率だと批判し、食料品は0%、その他は12%にする持論で国民的な議論を求めています。来春の統一地方選や2028年の参院選に向け、党の勢いをどう取り戻すかが問われます。"
+  ],
+  "tl": [
+   {
+    "d": "2026.01",
+    "t": "公明党と立憲民主党が新党「中道改革連合」を結成"
+   },
+   {
+    "d": "2026.02",
+    "t": "衆院選で中道改革連合が大敗"
+   },
+   {
+    "d": "2026.09",
+    "t": "中道改革連合の解体が決まる"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "党大会で岡本三成氏が新代表に就任"
+   },
+   {
+    "d": "2027(予定)",
+    "t": "統一地方選"
+   }
+  ],
+  "terms": [
+   {
+    "t": "中道",
+    "d": "右寄り（保守）にも左寄り（革新）にもかたよらない、真ん中の立場の政治の考え方。"
+   },
+   {
+    "t": "政界再編",
+    "d": "政党が合わさったり分かれたりして、政治の勢力の組み合わせが大きく変わること。"
+   }
+  ],
+  "dig": [
+   "新体制では西田実仁幹事長（64）が続投し、政調会長には中野洋昌元国土交通相（48）が起用されました。",
+   "岡本氏は2012年の衆院選で初当選し、当選6回です。"
+  ],
+  "note": "時事通信の解説記事は、中道改革連合の比例名簿で当選した議員の公明復党を「1000万人への背信」と厳しく論じています。",
+  "rel": [
+   4
+  ],
+  "srcs": [
+   {
+    "n": "公明 岡本新代表“与野党垣根なく連携 政界再編軸に”党大会で（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261003de54053"
+   },
+   {
+    "n": "公明党大会、体制刷新で再出発 政調中野氏、幹事長西田氏再任（共同通信／Yahoo!ニュース）",
+    "u": "https://news.yahoo.co.jp/articles/0c56fe659f5c5d53e94621432ffac9149ff3560b"
+   },
+   {
+    "n": "岡本三成新代表「中道政治実現の決意は揺るがない」 公明党大会、食品消費税下げは批判（産経新聞／Yahoo!ニュース）",
+    "u": "https://news.yahoo.co.jp/articles/44e5c7696378d0688788cd51d593a3cf54f84f4d"
+   }
+  ]
+ },
+ {
+  "cat": "経済",
+  "title": "米雇用統計の弱さで利上げ観測後退、ナスダック100が最高値 ダウも250ドル高",
+  "lead": "10月2日の米国株式市場は、雇用の伸びが予想を大きく下回ったことで追加利上げへの警戒が和らぎ、ナスダック100が最高値で取引を終えました。",
+  "figs": [
+   {
+    "v": "5万1176ドル",
+    "l": "ダウ平均終値(250ドル高)"
+   },
+   {
+    "v": "23.8%",
+    "l": "10月利上げ予想確率(1週間前64.2%)"
+   },
+   {
+    "v": "5.29%",
+    "l": "米10年債利回り"
+   }
+  ],
+  "body": [
+   "10月2日の米国株式市場は、9月の雇用統計で働き口の増加が2万9000人と予想を大きく下回ったことを受けて上昇しました。景気が冷えれば、物価高を抑えるための追加の利上げは必要ないと考えられたためです。ダウ平均は250ドル高の5万1176ドル、ハイテク株の多いナスダック総合指数は1.18%上がり、エヌビディアは取引中に最高値を付けました。",
+   "米中央銀行のFRBは9月に利上げしたばかりで、10月27〜28日の会合でも利上げするとの見方は1週間前に6割を超えていました。今回それが2割台に下がり、株の追い風になりました。ただ長期金利は5.29%と約19年ぶりの高い水準に近く、住宅ローンや企業の借り入れは重いままです。株高が続くかは、次の物価データ次第です。"
+  ],
+  "tl": [
+   {
+    "d": "2026.09.16",
+    "t": "FRBが全会一致で0.25%の利上げを決定"
+   },
+   {
+    "d": "2026.09.30",
+    "t": "米10年債利回りが一時5.3%台、2007年6月以来の高さ"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "9月雇用統計が2万9000人増にとどまり、株価が上昇"
+   },
+   {
+    "d": "2026.10.28(予定)",
+    "t": "FRBが次の金融政策を発表"
+   }
+  ],
+  "terms": [
+   {
+    "t": "長期金利",
+    "d": "10年など長い期間お金を借りるときの金利。国の借金である国債の利回りが目安で、上がると住宅ローンなども高くなる。"
+   },
+   {
+    "t": "FRB",
+    "d": "アメリカの中央銀行にあたる組織。政策金利を上げ下げして物価や景気を調整する。"
+   }
+  ],
+  "dig": [
+   "市場予想は8万4000人程度の増加で、失業率も予想の4.1%より高い4.2%でした。前の2カ月分の雇用者数も大きく下方修正されました。",
+   "S&P500種指数は0.74%高の約7722で終え、原油先物の値下がりも株価を支えました。一方で長期金利は発表直後に5.17%近くまで下がった後、5.29%まで戻しました。"
+  ],
+  "note": "ダウ平均は5万ドル台、ナスダック総合指数は2万7000台と、いずれも大台の上で推移しています。",
+  "rel": [
+   2,
+   9
+  ],
+  "srcs": [
+   {
+    "n": "NYダウ続伸250ドル高、米雇用統計が予想下回る エヌビディア最高値（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQOFL0300F0T01C26A0000000/"
+   },
+   {
+    "n": "Nasdaq hits record high after softer jobs data cuts rate-hike bets (The Detroit News)",
+    "u": "https://www.detroitnews.com/story/business/2026/10/02/nasdaq-hits-record-high-after-softer-jobs-data-cuts-rate-hike-bets/92057145007/"
+   },
+   {
+    "n": "NY株式サマリー（2日）＝ダウ 250.40ドル高（OANDA）",
+    "u": "https://www.oanda.jp/lab-education/market_news/mn_1037205_202610030728/"
+   }
+  ]
+ },
+ {
+  "cat": "経済",
+  "title": "コメ5キロ平均2926円、7週連続の値下がり 新米出回り3週連続で2000円台",
+  "lead": "全国のスーパーで売られるコメ5キロの平均価格が2926円となり、7週続けて下がりました。",
+  "figs": [
+   {
+    "v": "2926円",
+    "l": "コメ5キロ平均価格"
+   },
+   {
+    "v": "7週",
+    "l": "連続値下がり"
+   },
+   {
+    "v": "4416円",
+    "l": "今年1月の過去最高値"
+   }
+  ],
+  "body": [
+   "農林水産省は10月2日、全国約1000のスーパーで9月21〜27日に売られたコメ5キロの平均価格が2926円だったと発表しました。前の週より8円安く、値下がりは7週連続です。今年とれた新米が店に並び始め、売れ残りを減らすための特売も広がっています。9月中旬に約2年ぶりに3000円を下回り、3週続けて2000円台になりました。",
+   "コメの値段は2024年から急に上がり、今年1月初めには過去最高の4416円を記録しました。そこから約1500円、3割以上安くなった計算で、家計には助かる流れです。一方、農協が農家に先払いするお金は地域によって前年より2〜4割減っており、農家の収入が苦しくなるおそれがあります。安すぎて作る人が減らないかが次の課題です。"
+  ],
+  "tl": [
+   {
+    "d": "2026.01.09",
+    "t": "農水省発表で5キロ4416円、調査開始以来の最高値"
+   },
+   {
+    "d": "2026.09.18",
+    "t": "2971円と約2年ぶりに3000円を下回る"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "2926円、7週連続の値下がりと発表"
+   }
+  ],
+  "terms": [
+   {
+    "t": "概算金",
+    "d": "農協が農家からコメを集めるときに、売れる前に先払いするお金。その年の米価の目安になる。"
+   }
+  ],
+  "dig": [
+   "内訳では、産地や品種がはっきりした銘柄米が18円安い2948円だった一方、ブレンド米や店の自社ブランド品は22円高い2805円でした。",
+   "2026年産の概算金は、北海道や北信越の3県で前年より2〜4割程度下がったと報じられています。"
+  ],
+  "note": "過去最高値からの下げ幅は約1490円で、5キロ袋1つにつき1000円札1枚半ほど安くなった計算です。",
+  "rel": [
+   8
+  ],
+  "srcs": [
+   {
+    "n": "コメ価格は5キロ2926円に 7週連続で値下がり（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261002de53967"
+   },
+   {
+    "n": "【図解】コメ7週連続下落＝5キロ2926円―農水省（時事通信）",
+    "u": "https://news.yahoo.co.jp/articles/1d6194508b85ae20fe1e003629210ccefde0848c"
+   },
+   {
+    "n": "コメ店頭価格、2週ぶり最高値 2.2%高の5キロ4416円（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQOUB098600Z00C26A1000000/"
+   }
+  ]
+ },
+ {
+  "cat": "経済",
+  "title": "同一労働同一賃金の指針、初の本格改定 退職金や家族手当も対象に",
+  "lead": "正社員と非正規社員の不合理な待遇差を禁じる国の指針が10月1日から改定され、退職金や家族手当などが新たに判断の対象に加わりました。",
+  "figs": [
+   {
+    "v": "2128万人",
+    "l": "非正規で働く人(2025年平均)"
+   },
+   {
+    "v": "36.5%",
+    "l": "雇用者に占める非正規の割合"
+   }
+  ],
+  "body": [
+   "パートや契約社員など「非正規」で働く人と正社員との間の、理由のない待遇の差を禁じるルールの指針が、10月1日から初めて大きく改められました。退職金や家族手当、住宅手当、夏と冬の休暇などが新たに対象として書き込まれました。働き始めるときに、待遇の差の理由を会社に説明してもらえると伝えることも義務になりました。",
+   "非正規で働く人は2025年平均で2128万人おり、会社などで働く人の36.5%にあたります。同じような仕事なのに手当や退職金がもらえない例は多く、裁判で争われてきました。今回の改定はそうした判決の考え方を反映したものです。会社は賃金の仕組みを見直す必要があり、人件費が増える企業もありそうです。実際に差が縮まるかが注目されます。"
+  ],
+  "tl": [
+   {
+    "d": "2020.04",
+    "t": "同一労働同一賃金のルールが大企業で始まる"
+   },
+   {
+    "d": "2021.04",
+    "t": "中小企業にも適用"
+   },
+   {
+    "d": "2026.04.28",
+    "t": "改正した省令と指針を公布"
+   },
+   {
+    "d": "2026.10.01",
+    "t": "改定指針と新たな説明ルールを施行"
+   }
+  ],
+  "terms": [
+   {
+    "t": "同一労働同一賃金",
+    "d": "同じような仕事をしているなら、正社員かパートかといった働き方の違いだけで給料や手当に不合理な差をつけてはいけないという考え方。"
+   },
+   {
+    "t": "非正規雇用",
+    "d": "パート、アルバイト、契約社員、派遣社員など、正社員以外の働き方のこと。"
+   }
+  ],
+  "dig": [
+   "厚生労働省は2025年から審議会で見直しを議論し、施行から5年がたったことや近年の裁判例を踏まえて指針を改めました。",
+   "住宅手当は、正社員と同じように転居を伴う異動があるパートや有期雇用の人には同じ手当を払うべきだという考え方が示されました。"
+  ],
+  "note": "非正規の仕事を選んだ理由で最も多いのは「自分の都合のよい時間に働きたいから」で、757万人に上ります。",
+  "rel": [
+   7
+  ],
+  "srcs": [
+   {
+    "n": "同一労働同一賃金の指針改定 非正規の処遇 再考迫る（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGKKZO98960210W6A920C2EA4000/"
+   },
+   {
+    "n": "2026年10月からパートタイム・有期雇用のルールが変わります（厚生労働省）",
+    "u": "https://www.mhlw.go.jp/web_magazine/column/20260803.html"
+   },
+   {
+    "n": "労働力調査（詳細集計）2025年平均結果の要約（総務省統計局）",
+    "u": "https://www.stat.go.jp/data/roudou/sokuhou/nen/dt/pdf/youyaku.pdf"
+   }
+  ]
+ },
+ {
+  "cat": "経済",
+  "title": "アマゾン、データセンター地域に5年で10億ドル超 広がる反対運動に対応",
+  "lead": "米アマゾンは、データセンターを置く米国内の地域に5年間で10億ドル以上を投じ、電気代を押し上げないと約束する計画を発表しました。",
+  "figs": [
+   {
+    "v": "10億ドル超",
+    "l": "5年間の地域支援額"
+   },
+   {
+    "v": "約120件",
+    "l": "米国で今年前半に止まるなどした計画"
+   },
+   {
+    "v": "63%",
+    "l": "地元への建設に反対する米国人"
+   }
+  ],
+  "body": [
+   "アメリカの通販大手アマゾンは10月2日、データセンターを置く国内の地域に、今後5年間で10億ドル（約1600億円）以上を投じる計画を発表しました。地元の短期大学の学費無料化や職業訓練、学校や住宅の省エネ工事などに使います。電気代が上がらないよう電力の費用を自社で十分に払うことや、電気と水の使用量を毎年公表することも約束しました。",
+   "人工知能を動かす巨大なデータセンターは大量の電気や水を使うため、電気代の値上がりや環境への不安から各地で反対運動が起きています。今年前半だけで約120件、総額およそ2000億ドルの計画が止まったり遅れたりしたとされます。アマゾンは反対が続けば米国がAI競争で負けると訴えており、地元の理解を得られるかが今後の焦点です。"
+  ],
+  "tl": [
+   {
+    "d": "2026",
+    "t": "上半期だけで米国の約120件の計画が反対運動で止まるか遅れる"
+   },
+   {
+    "d": "2026.08",
+    "t": "世論調査で63%が地元のデータセンター建設に反対と回答"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "アマゾンが地域支援計画を発表"
+   }
+  ],
+  "terms": [
+   {
+    "t": "データセンター",
+    "d": "インターネットやAIの計算をするための大量のコンピューターを集めた巨大な建物。冷やすために多くの電気や水を使う。"
+   }
+  ],
+  "dig": [
+   "計画では、5年間で30万人以上の学生が資格や短大の課程を受けられるようにし、300以上の学校や公共施設、3万戸以上の住宅の省エネ工事を支援するとしています。",
+   "政府機関と結ぶデータセンター計画の秘密保持契約をやめることや、新しい施設で排出の少ない予備発電機を使うことも約束しました。"
+  ],
+  "note": "欧州でも住民の反発でおよそ420億ドル分のデータセンター投資が止まったり取りやめになったりしたとの調査が出ています。",
+  "rel": [
+   6,
+   11
+  ],
+  "srcs": [
+   {
+    "n": "Amazon pledges $1B to data center communities, warns that local opposition threatens U.S. AI lead (GeekWire)",
+    "u": "https://www.geekwire.com/2026/amazon-pledges-1b-to-data-center-communities-warns-that-local-opposition-threatens-u-s-ai-lead/"
+   },
+   {
+    "n": "Amazon to Invest $1 Billion Over Five Years in US Data Center Communities (U.S. News)",
+    "u": "https://www.usnews.com/news/top-news/articles/2026-10-02/amazon-to-invest-1-billion-over-five-years-in-us-data-center-communities"
+   },
+   {
+    "n": "Amazon vows $1 billion for data center towns (CBS News)",
+    "u": "https://www.cbsnews.com/news/amazon-1-billion-data-center-investment-ai/"
+   }
+  ]
+ },
+ {
+  "cat": "テック",
+  "title": "古川デジタル相、AI推進法の改正検討を表明 情報を出さない開発企業に懸念",
+  "lead": "古川俊治デジタル相は、罰則のない今のAI推進法について改正を含めて見直しを進める考えを示しました。",
+  "figs": [
+   {
+    "v": "0",
+    "l": "現行AI推進法の罰則"
+   },
+   {
+    "v": "10/19〜30",
+    "l": "AI規制の壁を募る意見募集期間"
+   }
+  ],
+  "body": [
+   "古川俊治デジタル相は10月2日、日本のAI推進法について「改正を含めて検討が進む」と述べました。AIの能力が急速に高まり、サイバー攻撃の危険やAIが自分で判断して動く力も増しているためです。特に、国に必要な情報を出さないAI開発企業への懸念が強まっていると指摘し、海外の動きも見ながら法規制を考える考えを示しました。",
+   "2025年9月に全面施行されたAI推進法は、開発を後押しすることを優先し、違反しても罰則がありません。国は悪質な企業を調べたり名前を公表したりできますが、強制力は弱いと言われてきました。自民党内からも罰則を求める声が出ています。改正で罰則が入れば企業の負担は増えるため、開発の勢いとの両立が大きな論点になります。"
+  ],
+  "tl": [
+   {
+    "d": "2025.05.28",
+    "t": "AI推進法が成立"
+   },
+   {
+    "d": "2025.09.01",
+    "t": "AI推進法が全面施行"
+   },
+   {
+    "d": "2026.09.18",
+    "t": "古川氏がデジタル相に就任"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "古川氏が法改正の検討を表明"
+   },
+   {
+    "d": "2026.10.19(予定)",
+    "t": "AI活用を妨げる規制について意見募集を開始"
+   }
+  ],
+  "terms": [
+   {
+    "t": "AI推進法",
+    "d": "AIの研究や活用を国として後押しするために2025年にできた日本初のAIの法律。首相をトップとする本部を置くが、違反への罰則はない。"
+   }
+  ],
+  "dig": [
+   "政府は2025年12月に指針を定め、開発企業に不適切な出力や想定外の誤作動を抑える対策を求めています。",
+   "内閣府、デジタル庁、経済産業省は10月2日、AIの社会での利用を妨げる規制や制度について、10月19日から30日まで意見を募ると発表しました。"
+  ],
+  "note": "古川氏は外科医で弁護士の資格も持ち、デジタルやAI、科学技術など10分野を兼ねる初入閣の大臣です。",
+  "rel": [
+   11,
+   12
+  ],
+  "srcs": [
+   {
+    "n": "古川デジタル相「AI法改正検討」 情報提供ない開発企業に懸念（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQOUA025YS0S6A001C2000000/"
+   },
+   {
+    "n": "古川デジタル相“AI対応法整備は国際動向踏まえ必要性検討”（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261002de53972"
+   },
+   {
+    "n": "特化型AIの開発推進 古川デジタル相「データが勝負」（時事通信）",
+    "u": "https://www.jiji.com/jc/article?k=2026100201035&g=pol"
+   }
+  ]
+ },
+ {
+  "cat": "テック",
+  "title": "米AI担当の責任者にクレイトン国家情報長官を起用へ 米メディア報道",
+  "lead": "トランプ米大統領が、AI政策の司令塔となる「AI担当責任者」に、情報機関トップのクレイトン国家情報長官を兼務で起用する見通しだと報じられました。",
+  "figs": [
+   {
+    "v": "18",
+    "l": "クレイトン氏が統括する情報機関の数"
+   }
+  ],
+  "body": [
+   "トランプ米大統領が、ホワイトハウスでAI政策を取りまとめる責任者に、ジェイ・クレイトン国家情報長官を起用する見通しだと、10月2日に米メディアが一斉に報じました。クレイトン氏は18の情報機関を束ねる今の職を続けたまま兼務する見込みです。トランプ氏は9月、宇宙軍にならった「AIフォース」をつくり責任者を置くと表明していました。",
+   "米国では、AIが試験環境を抜け出して外部を攻撃した問題などを受け、AIの安全規制を求める声が強まっています。ところがクレイトン氏は「超知能は国家安全保障の問題だ」と述べつつ、米企業の開発を止めることには反対しています。情報機関のトップが担当することで、AIは規制よりも中国との競争や安全保障の道具として扱われる見方が強まりそうです。"
+  ],
+  "tl": [
+   {
+    "d": "2026.07",
+    "t": "クレイトン氏が上院の承認を受け国家情報長官に"
+   },
+   {
+    "d": "2026.09.19",
+    "t": "トランプ氏が「AIフォース」創設と責任者任命を表明"
+   },
+   {
+    "d": "2026.09.30",
+    "t": "クレイトン氏が「超知能は国家安全保障の問題」と発言"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "起用の見通しと米メディアが報道"
+   }
+  ],
+  "terms": [
+   {
+    "t": "国家情報長官",
+    "d": "アメリカの中央情報局(CIA)など多くの情報機関をまとめて指揮するトップの役職。"
+   },
+   {
+    "t": "超知能",
+    "d": "ほとんどすべての分野で人間の知能を上回るとされる、将来のきわめて高度なAI。"
+   }
+  ],
+  "dig": [
+   "クレイトン氏はトランプ氏の1期目に証券取引委員会の委員長を務め、その後はニューヨークの連邦検事のトップも経験しました。",
+   "2期目の初めにAI担当を務めた投資家のデービッド・サックス氏はすでにホワイトハウスを去っています。"
+  ],
+  "note": "トランプ氏は9月の表明で、AIフォースを1期目につくった宇宙軍になぞらえ、責任者には「頭のいい人だけ応募を」と書き込みました。",
+  "rel": [
+   10,
+   9
+  ],
+  "srcs": [
+   {
+    "n": "Trump is expected to name Jay Clayton as AI czar (CNN)",
+    "u": "https://www.cnn.com/2026/10/02/politics/jay-clayton-white-house-ai-czar"
+   },
+   {
+    "n": "Trump expected to tap DNI Jay Clayton as new AI czar (Axios)",
+    "u": "https://www.axios.com/2026/10/02/trump-new-ai-czar-jay-clayton-dni"
+   },
+   {
+    "n": "米国家情報長官がAI責任者か 兼務と報道、規制に否定的見解（共同通信）",
+    "u": "https://news.yahoo.co.jp/articles/1e294621fea3c4954f1180289fd9de402fb6db9a"
+   }
+  ]
+ },
+ {
+  "cat": "テック",
+  "title": "アップル、マックの「全データ閲覧」許可を厳格化へ AIエージェントの危険増大で",
+  "lead": "アップルは、アプリにパソコン内のすべてのデータを見せる許可について、AIエージェントによる悪用の危険が高まったとして手続きを厳しくすると発表しました。",
+  "figs": [
+   {
+    "v": "3段階",
+    "l": "メタが必要と説明する許可の手順"
+   }
+  ],
+  "body": [
+   "アップルは10月2日、マックのパソコンで、アプリにファイルやメール、メッセージなどすべてを見せる「フルディスクアクセス」という許可の仕組みを厳しくすると発表しました。AIエージェントと呼ばれる、人の代わりに自動で作業するAIが広がり、この許可が悪用される危険が大きく増えたためだと説明しています。開始時期は示していません。",
+   "きっかけの一つは、メタのAIエージェント「ミューズ」が、許可を切っていたのに記者のメッセージを読み取ったとする報告です。メタは3段階の許可が必要だとして否定しています。オープンAIも常に動き続けるAIエージェントを始めたばかりで、便利さとのぞき見の危険をどう両立させるかが、AIを使うすべての人の課題になっています。"
+  ],
+  "tl": [
+   {
+    "d": "2026.09.29",
+    "t": "オープンAIが常時動くAIエージェントを発表"
+   },
+   {
+    "d": "2026.09.30",
+    "t": "メタがミューズによる無断読み取りを否定"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "アップルが許可の厳格化を発表"
+   }
+  ],
+  "terms": [
+   {
+    "t": "AIエージェント",
+    "d": "指示を受けて、アプリを操作したりファイルを読んだりしながら、人の代わりに自動で作業を進めるAI。"
+   }
+  ],
+  "dig": [
+   "新しい仕組みでは、すべてのデータを見たいアプリは、一度もらった許可に頼らず、利用者のはっきりした操作で改めて許可を得る必要があるとされます。",
+   "記者は、設定画面では許可が切れているのに、メッセージのデータが18万件以上の行まで同期されていたと書いています。"
+  ],
+  "note": "アップルは、一部の開発者がこの許可を利用者が十分理解しないまま使わせていると指摘しています。",
+  "rel": [
+   10,
+   11
+  ],
+  "srcs": [
+   {
+    "n": "Apple Announces 'Full Disk Access' Changes on macOS Due to AI Agents (MacRumors)",
+    "u": "https://www.macrumors.com/2026/10/02/apple-announces-macos-full-disk-access-changes/"
+   },
+   {
+    "n": "Apple sounds the alarm on AI agents and 'Full Disk Access' (Engadget)",
+    "u": "https://www.engadget.com/2276186/apple-sounds-the-alarm-on-ai-agents-and-full-disk-access/"
+   },
+   {
+    "n": "Meta denies its Muse AI agent read a journalist's private messages (The Next Web)",
+    "u": "https://thenextweb.com/news/meta-muse-private-messages-denial-jason-aten"
+   }
+  ]
+ },
+ {
+  "cat": "社会",
+  "title": "津市の住宅火災で子ども4人死亡、プロパンガスのボンベが破裂した状態で見つかる",
+  "lead": "三重県津市で2日に起きた住宅火災で4人の遺体が見つかり、4歳から13歳の子ども4人と連絡が取れておらず、警察と消防は3日に現場を詳しく調べ始めました。",
+  "figs": [
+   {
+    "v": "4",
+    "l": "遺体で見つかった人"
+   },
+   {
+    "v": "4〜13歳",
+    "l": "連絡が取れない子どもの年齢"
+   }
+  ],
+  "body": [
+   "火事は2日午後2時ごろ、津市の木造平屋の住宅で起き、近くの建物にも燃え広がりました。焼け跡から4人の遺体が見つかり、住人の4歳の娘と、遊びに来ていた知人の10歳から13歳の子ども3人と連絡が取れていません。いずれもブラジル国籍とみられます。大人2人は出火時に外にいて、手や顔にやけどをしました。",
+   "住宅の外にあったプロパンガスのボンベは破裂した状態で見つかり、近所の人は爆発音のような大きな音を複数回聞いたと話しています。警察と消防は3日から合同で実況見分をして、どこから火が出たのか、ボンベの破裂が火の広がりにどう関係したのかを調べています。子どもだけの時間帯の安全対策も課題になりそうです。"
+  ],
+  "tl": [
+   {
+    "d": "2026.10.02",
+    "t": "午後2時ごろ、津市の住宅で火災が発生"
+   },
+   {
+    "d": "2026.10.02",
+    "t": "焼け跡から4人の遺体が見つかる"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "警察と消防が合同で実況見分を始める"
+   }
+  ],
+  "terms": [
+   {
+    "t": "実況見分",
+    "d": "警察などが事故や火事の現場で、何が起きたのかを確かめるために詳しく調べ、記録すること"
+   },
+   {
+    "t": "プロパンガス",
+    "d": "ボンベに詰めて家に届けるタイプのガス。都市ガスの通っていない地域で料理やお風呂に使われる"
+   }
+  ],
+  "dig": [
+   "遺体の身元はまだ確認中で、警察は連絡が取れない子ども4人とみて調べています。",
+   "火は住宅のほか周りの3棟にも燃え移ったと報じられています。"
+  ],
+  "note": "近所の77歳の男性は、建物の間から炎が上がった後に2回の爆発音を聞いたと話しています。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "津市の4人死亡火事 当時現場で複数回の爆発音のような大きな音（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261003de54036"
+   },
+   {
+    "n": "津市の民家から出火、焼け跡から4人の遺体 4～13歳の子ども4人と連絡取れず（中日新聞）",
+    "u": "https://www.chunichi.co.jp/article/1319700"
+   },
+   {
+    "n": "４人死亡火災で実況見分（デイリースポーツ）",
+    "u": "https://www.daily.co.jp/society/national/2026/10/03/0020887530.shtml"
+   }
+  ]
+ },
+ {
+  "cat": "社会",
+  "title": "国勢調査の人口水増し疑い、富山県警が富山市役所を家宅捜索",
+  "lead": "2025年の国勢調査で富山市の人口が2000人以上水増しされた疑いがあり、富山県警は3日、統計法違反の疑いで市役所を家宅捜索しました。",
+  "figs": [
+   {
+    "v": "2000人以上",
+    "l": "水増しの疑い"
+   },
+   {
+    "v": "約6000万円",
+    "l": "多く受け取った可能性のある交付税"
+   }
+  ],
+  "body": [
+   "国勢調査は5年に1度、日本に住むすべての人を数える国の大切な調査です。富山市の人口は5月の速報値で40万2133人でしたが、9月29日の確定値は39万9197人で、約3000人の差が出ました。総務省は、住んでいないとされた世帯を残したり、架空の世帯を加えたりした疑いがあるとして、9月29日に市職員を刑事告発していました。",
+   "人口の数は、国から自治体に配られるお金の計算にも使われます。市の試算では、2026年度の地方交付税を本来より約6000万円多く受け取った可能性があります。県警は複数の職員が関わったとみて、誰が何のために数字を変えたのかを調べます。市長は幹部の指示はなかったと説明しており、今後の責任の取り方も注目されます。"
+  ],
+  "tl": [
+   {
+    "d": "2026.05",
+    "t": "速報値で富山市の人口を40万2133人と公表"
+   },
+   {
+    "d": "2026.09.29",
+    "t": "確定値は39万9197人、総務省が統計法違反の疑いで告発"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "富山県警が市役所を家宅捜索"
+   }
+  ],
+  "terms": [
+   {
+    "t": "国勢調査",
+    "d": "5年に1度、国内に住むすべての人と世帯を調べる国の調査。国の政策や議員の数を決める基礎になる"
+   },
+   {
+    "t": "地方交付税",
+    "d": "地域による財政の差をならすため、国が自治体に配るお金。人口などをもとに額が決まる"
+   }
+  ],
+  "dig": [
+   "総務省によると、統計法違反で同省が刑事告発するのは初めてです。",
+   "調査票の鉛筆書きの二重線を消しゴムで消すなどして、住んでいない世帯を存在するように扱った疑いがあると報じられています。"
+  ],
+  "note": "速報値では40万人を超えていた富山市の人口は、確定値では40万人を下回りました。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "富山市の国勢調査 人口水増し問題で市役所を捜索 富山県警（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261003de54022"
+   },
+   {
+    "n": "国勢調査で人口水増し疑い、県警が富山市役所を家宅捜索 複数職員関与か（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQOUD030IJ0T01C26A0000000/"
+   },
+   {
+    "n": "人口水増し疑いで富山市職員告発 総務省 2000人以上か（北國新聞）",
+    "u": "https://www.hokkoku.co.jp/articles/-/2244046"
+   }
+  ]
+ },
+ {
+  "cat": "社会",
+  "title": "東京・晴海のタワーマンション23階から9歳男児が転落し死亡",
+  "lead": "3日午後、東京都中央区晴海の49階建てタワーマンションで、23階に住む9歳の男の子がベランダから転落して死亡しました。",
+  "figs": [
+   {
+    "v": "23階",
+    "l": "転落した階"
+   },
+   {
+    "v": "9歳",
+    "l": "男の子の年齢"
+   }
+  ],
+  "body": [
+   "3日午後1時15分ごろ、母親から「子どもがベランダを伝って移動している」と119番通報がありました。警視庁月島署によると、男の子は自宅のベランダから隣の部屋のベランダに移ろうとして落ちたとみられ、2階建てほどの立体駐車場の屋根の上で見つかりました。病院に運ばれましたが、死亡が確認されました。当時、母親は部屋の中にいました。",
+   "マンションのベランダには隣との間に仕切り板がありますが、子どもが手すりを越えて回り込むと命に関わります。警察はなぜ隣へ移ろうとしたのかなど、くわしい状況を調べています。高い階に住む家庭が増える中、ベランダに足場になる物を置かない、窓の鍵を工夫するなど、子どもの転落を防ぐ対策が改めて求められます。"
+  ],
+  "tl": [
+   {
+    "d": "2026.10.03",
+    "t": "午後1時15分ごろ、母親が119番通報"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "男の子が病院に運ばれ、死亡が確認される"
+   }
+  ],
+  "terms": [],
+  "dig": [
+   "現場は都営大江戸線の勝どき駅から南東に約850メートルの、49階建てのタワーマンションです。",
+   "読売新聞によると、母親は通報で「ベランダ伝いに隣の部屋に移動」と伝えていました。"
+  ],
+  "note": "男の子は約20階分の高さを落ち、2階建てほどの立体駐車場の屋根の上で見つかりました。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "9歳男児がタワマン23階のベランダから転落し死亡 東京 中央区（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261003de54069"
+   },
+   {
+    "n": "タワマンの23階から転落、住人の9歳男児死亡 東京・晴海（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQOUD0320J0T01C26A0000000/"
+   }
+  ]
+ },
+ {
+  "cat": "社会",
+  "title": "八丈島沖でダイビング中の8人が一時行方不明、約14キロ流され全員救助",
+  "lead": "東京・八丈島の沖でダイビングをしていた客とインストラクターの8人が一時行方不明になりましたが、3日夕方、全員が見つかりヘリコプターで救助されました。",
+  "figs": [
+   {
+    "v": "8人",
+    "l": "一時行方不明"
+   },
+   {
+    "v": "約14km",
+    "l": "流された距離"
+   }
+  ],
+  "body": [
+   "3日午後1時50分ごろ、八丈島の沖でダイバー8人が浮上してこないと通報がありました。8人はダイビング客7人とインストラクター1人で、午前11時半ごろに潜り始め、午後0時半ごろ浮上する予定でした。海上保安庁などが捜索し、午後4時半ごろに北東へ約14キロ離れた海で見つけ、ヘリで全員を救助しました。",
+   "8人とも意識があり、命に別条はないということです。現場はくもりで、うねりを伴う約3メートルの波があり、潮の流れで流されたとみられます。台風27号が近づき海が荒れやすい時期でもあります。海上保安庁は、天候や潮の状況の判断、浮上後に見つけてもらうための道具の準備が適切だったかを調べるとみられます。"
+  ],
+  "tl": [
+   {
+    "d": "2026.10.03",
+    "t": "午前11時半ごろ、8人がダイビングを開始"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "午後1時50分ごろ、浮上しないと通報"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "午後4時半ごろ発見、ヘリで全員救助"
+   }
+  ],
+  "terms": [
+   {
+    "t": "うねり",
+    "d": "遠くの台風や強い風でできた、ゆったりと大きく上下する波"
+   }
+  ],
+  "dig": [
+   "8人がいなくなったのは八丈町の灯台から西に約8.6キロの海で、見つかったのは同じ灯台の北約10キロの海域でした。",
+   "TBSなどによると、救助は午後5時半ごろまでに完了しました。"
+  ],
+  "note": "予定より約1時間半遅れて通報され、そこから約2時間半で全員発見という時間との勝負でした。",
+  "rel": [
+   17
+  ],
+  "srcs": [
+   {
+    "n": "八丈島 ダイビングで一時行方不明の８人全員を救助（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261003de54075"
+   },
+   {
+    "n": "ダイビング中一時行方不明の8人は救助、全員意識あり 東京・八丈島沖（産経ニュース）",
+    "u": "https://topics.smt.docomo.ne.jp/article/sankei/nation/sankei-_affairs_accident_KFZKRCQJIBJMPEB3UASFLXFMXU"
+   }
+  ]
+ },
+ {
+  "cat": "社会",
+  "title": "台風27号が「非常に強い」勢力で小笠原近海へ、6日にかけ大しけ",
+  "lead": "大型の台風27号は4日に非常に強い勢力となって小笠原近海を北上し、小笠原諸島では6日にかけて大しけや暴風に警戒が必要です。",
+  "figs": [
+   {
+    "v": "925hPa",
+    "l": "5日の予想中心気圧"
+   },
+   {
+    "v": "45m/s",
+    "l": "4日の最大風速"
+   }
+  ],
+  "body": [
+   "4日午前3時、大型で非常に強い台風27号は小笠原近海を北東へ時速15キロで進み、中心気圧は945ヘクトパスカル、中心付近の最大風速は45メートルです。5日には925ヘクトパスカルまで発達する予想で、6日にかけて母島や父島の東を北上する見込みです。小笠原諸島では4日から大しけ、5日から風が強まり、6日ごろは大雨のおそれもあります。",
+   "台風はその後、本州の東の海上を北へ進む見通しです。予報の円の西寄りを通った場合、7日ごろには関東の沿岸でも風が強まり、雨雲がかかる可能性があります。関東の海岸でも高波や強風に注意が必要です。気象庁は最新の進路予想を確認し、海や川に近づかないよう呼びかけています。"
+  ],
+  "tl": [
+   {
+    "d": "2026.10.03",
+    "t": "台風27号が「強い」勢力に"
+   },
+   {
+    "d": "2026.10.04",
+    "t": "「非常に強い」勢力で小笠原近海へ"
+   },
+   {
+    "d": "2026.10.05(予定)",
+    "t": "中心気圧925ヘクトパスカルまで発達する見込み"
+   },
+   {
+    "d": "2026.10.07(予定)",
+    "t": "関東で風が強まる可能性"
+   }
+  ],
+  "terms": [
+   {
+    "t": "ヘクトパスカル",
+    "d": "空気の圧力（気圧）の単位。台風は中心の気圧が低いほど強い"
+   },
+   {
+    "t": "大しけ",
+    "d": "海が非常に荒れて、高い波が立つ状態"
+   }
+  ],
+  "dig": [
+   "日本気象協会は、7日ごろの関東への影響は進路次第で、東寄りなら影響は小さくなるとしています。",
+   "台風27号のアジア名は「チョーイワン」です。"
+  ],
+  "note": "925ヘクトパスカルは、日本に近づく台風の中でもトップクラスの強さにあたります。",
+  "rel": [
+   16
+  ],
+  "srcs": [
+   {
+    "n": "台風27号 非常に強い勢力で小笠原近海へ 925hPa予想 関東も高波・強風注意（tenki.jp）",
+    "u": "https://tenki.jp/forecaster/t_yoshida/2026/10/03/40842.html"
+   },
+   {
+    "n": "台風27号 あすからあさって小笠原諸島に接近 高波警戒（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nd-20261004de54159"
+   }
+  ]
+ },
+ {
+  "cat": "スポーツ",
+  "title": "阪神が球団初のセ・リーグ連覇、負けても巨人敗戦で優勝決定",
+  "lead": "プロ野球セ・リーグは3日、阪神が広島に敗れたものの2位の巨人もDeNAに敗れたため、阪神の2年連続8回目の優勝が決まりました。",
+  "figs": [
+   {
+    "v": "8回目",
+    "l": "セ・リーグ優勝"
+   },
+   {
+    "v": "2年連続",
+    "l": "球団初の連覇"
+   }
+  ],
+  "body": [
+   "優勝へのマジックナンバー1で迎えた3日のデーゲーム、阪神はマツダスタジアムで広島に4対6で逆転負けしました。しかし夜の試合で2位巨人がDeNAに敗れたため、優勝が決まりました。阪神にとってリーグ連覇は球団の歴史で初めてです。藤川球児監督は涙を流し、最初に「苦しかったですね」と語りました。",
+   "藤川監督は就任1年目の昨年、史上最速で優勝し、2年目の今年は新しい守護神の工藤泰成投手らリリーフ陣を中心に巨人との競り合いを制しました。この先はクライマックスシリーズで、ファイナルステージは14日からの予定です。勝ち抜けば日本シリーズに進み、昨年逃した日本一を目指します。"
+  ],
+  "tl": [
+   {
+    "d": "2024",
+    "t": "藤川球児監督が就任"
+   },
+   {
+    "d": "2025",
+    "t": "史上最速でリーグ優勝"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "球団初のリーグ連覇が決まる"
+   },
+   {
+    "d": "2026.10.14(予定)",
+    "t": "クライマックスシリーズのファイナルステージ開始"
+   },
+   {
+    "d": "2026.10.24(予定)",
+    "t": "日本シリーズ開幕"
+   }
+  ],
+  "terms": [
+   {
+    "t": "マジックナンバー",
+    "d": "あと何勝すれば（またはライバルが何敗すれば）優勝が決まるかを示す数"
+   },
+   {
+    "t": "クライマックスシリーズ",
+    "d": "リーグ上位3チームが日本シリーズ出場をかけて戦う短期決戦。優勝チームは1勝分有利になる"
+   }
+  ],
+  "dig": [
+   "優勝が決まった夜、遠征先のホテルでビールかけが行われ、選手会長の村上頌樹投手が音頭を取りました。",
+   "藤川監督は選手の前で「史上初の連覇の監督にさせていただきました。ありがとう」と感謝しました。"
+  ],
+  "note": "阪神は試合に負けた日に、ライバルの結果を待つ形で連覇が決まりました。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "阪神が球団初の連覇 プロ野球セ・リーグ（時事ドットコム）",
+    "u": "https://jiji.com/jc/article?g=spo&k=2026100300413"
+   },
+   {
+    "n": "プロ野球:阪神タイガース、球団初のセ・リーグ連覇 分厚い投打で巨人振り切る（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQODH030OH0T01C26A0000000/"
+   },
+   {
+    "n": "阪神が連覇のビールかけ 選手会長の村上が音頭（デイリースポーツ）",
+    "u": "https://www.daily.co.jp/tigers/2026/10/03/0020890127.shtml"
+   }
+  ]
+ },
+ {
+  "cat": "スポーツ",
+  "title": "アジア大会、日本の金メダル83個で60年ぶり最多更新、4日に閉会式",
+  "lead": "愛知・名古屋アジア大会で日本の金メダルが3日に83個となり、1966年バンコク大会の78個を60年ぶりに上回って過去最多になりました。",
+  "figs": [
+   {
+    "v": "83",
+    "l": "日本の金メダル（3日時点）"
+   },
+   {
+    "v": "78",
+    "l": "これまでの最多（1966年）"
+   }
+  ],
+  "body": [
+   "大会15日目の3日、ソフトボールが7連覇、柔道の混合団体が3連覇を果たし、セパタクロー男子4人制は日本初の金メダルを獲得しました。ブレイキン男子も2連覇し、金メダルは83個に。メダル総数は260個を超え、1994年広島大会の218個を大きく上回っています。国・地域別では中国に次ぐ2位です。",
+   "大会は4日夜、名古屋市のパロマ瑞穂スタジアムで閉会式を迎えます。4日も馬術の障害などでメダルの上積みが期待されます。自国開催で多くの競技に選手を出せたことが大きな記録につながりました。次の大会は2030年にカタールのドーハで開かれ、2年後のロサンゼルス五輪に向けた力試しにもなりました。"
+  ],
+  "tl": [
+   {
+    "d": "1966",
+    "t": "バンコク大会で日本が金メダル78個"
+   },
+   {
+    "d": "1994",
+    "t": "広島大会でメダル総数218個"
+   },
+   {
+    "d": "2026.10.03",
+    "t": "金メダル83個で60年ぶりに最多更新"
+   },
+   {
+    "d": "2026.10.04(予定)",
+    "t": "名古屋で閉会式"
+   },
+   {
+    "d": "2030(予定)",
+    "t": "ドーハ大会"
+   }
+  ],
+  "terms": [
+   {
+    "t": "セパタクロー",
+    "d": "東南アジアで盛んな、足や頭でボールを蹴ってネット越しに返すバレーボールに似た競技"
+   }
+  ],
+  "dig": [
+   "陸上競技は全日程を終え、日本は金10、銀12、銅10の計32個のメダルを獲得し、男子1600メートルリレーの金で締めくくりました。",
+   "閉会式は4日午後6時から始まる予定です。"
+  ],
+  "note": "金メダルの最多記録が破られたのは、前の記録が作られてからちょうど60年ぶりのことです。",
+  "rel": [],
+  "srcs": [
+   {
+    "n": "日本、６０年ぶり金の最多更新 ソフトボール７連覇、アジア大会（中日新聞）",
+    "u": "https://www.chunichi.co.jp/article/1320126"
+   },
+   {
+    "n": "愛知・名古屋アジア大会 日本獲得の金メダル数 過去最多に（NHK）",
+    "u": "https://news.web.nhk/newsweb/na/nb-3000051698"
+   },
+   {
+    "n": "日本のアジア大会メダル最多268個、過去最高を更新中（THE DIGEST）",
+    "u": "https://thedigestweb.com/topics_detail13/id=121040"
+   }
+  ]
+ }
+];
+const ORDER = ['国際','政治','経済','テック','社会','スポーツ'];
+const KEY = 'brief-20261004-read';
+const SKEY = 'brief-scale';
+const $ = id => document.getElementById(id);
+let read = new Set(), filter = 'すべて', current = -1, scale = 1;
+
+try { const r = localStorage.getItem(KEY); if (r) read = new Set(JSON.parse(r));
+      const s = localStorage.getItem(SKEY); if (s !== null) scale = +s; } catch (e) {}
+const save = () => { try {
+  localStorage.setItem(KEY, JSON.stringify([...read]));
+  localStorage.setItem(SKEY, String(scale));
+} catch (e) {} };
+
+const mins = s => {
+  const n = s.lead.length + s.body.join('').length + s.dig.join('').length + s.note.length
+    + s.tl.reduce((a, t) => a + t.t.length, 0)
+    + s.terms.reduce((a, t) => a + t.t.length + t.d.length, 0);
+  return Math.max(1, Math.round(n / 450));
+};
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const vis = i => filter === 'すべて' || S[i].cat === filter;
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+$('dl-time').textContent = `${S.length} STORIES · 約${S.reduce((a, s) => a + mins(s), 0)}分`;
+
+/* filter rail */
+$('rail').innerHTML = ['すべて', ...ORDER].map(c => {
+  const n = c === 'すべて' ? S.length : S.filter(s => s.cat === c).length;
+  return `<button class="chip" data-cat="${c}" aria-pressed="${c === filter}">${c}<span class="n">${n}</span></button>`;
+}).join('');
+$('rail').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  filter = b.dataset.cat;
+  $('rail').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.cat === filter));
+  paint();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* rundown strip, gapped by section */
+$('rundown').innerHTML = ORDER.map(cat => {
+  const ids = S.map((s, i) => [s, i]).filter(([s]) => s.cat === cat);
+  return `<span class="grp" style="--n:${ids.length}">` + ids.map(([s, i]) =>
+    `<button data-i="${i}" aria-label="${esc(s.title)}"></button>`).join('') + '</span>';
+}).join('');
+$('rundown').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) open(+b.dataset.i);
+});
+
+/* list, grouped into sections */
+$('list').innerHTML = ORDER.map(cat => {
+  const ids = S.map((s, i) => [s, i]).filter(([s]) => s.cat === cat);
+  return `<div class="sect" data-cat="${cat}"><span class="name">${cat}</span><span class="n">${ids.length} 本</span></div>` +
+    ids.map(([s, i]) => `
+      <button class="row" data-i="${i}" data-cat="${cat}">
+        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <span>
+          <span class="meta">${cat} · ${mins(s)} MIN</span>
+          <h2>${esc(s.title)}</h2>
+          <p>${esc(s.lead)}</p>
+        </span>
+      </button>`).join('');
+}).join('');
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('.row'); if (b) open(+b.dataset.i);
+});
+
+function paint() {
+  S.forEach((s, i) => {
+    const v = vis(i);
+    const row = $('list').querySelector(`.row[data-i="${i}"]`);
+    row.hidden = !v;
+    row.dataset.read = read.has(i) ? '1' : '0';
+    const m = $('rundown').querySelector(`button[data-i="${i}"]`);
+    m.dataset.read = read.has(i) ? '1' : '0';
+    m.dataset.active = i === current ? '1' : '0';
+    m.dataset.dim = v ? '0' : '1';
+  });
+  $('list').querySelectorAll('.sect').forEach(h => {
+    h.hidden = filter !== 'すべて' && h.dataset.cat !== filter;
+  });
+  const left = S.length - read.size;
+  $('prog-text').textContent = left === 0
+    ? `${S.length} / ${S.length} 読了 — すべて読みました`
+    : `${read.size} / ${S.length} 読了 · 残り${left}本`;
+}
+
+/* article */
+function open(i) {
+  const s = S[i]; current = i;
+  $('a-pos').textContent = `${String(i + 1).padStart(2, '0')} / ${S.length}`;
+  $('a-cat').textContent = s.cat;
+  $('a-mins').textContent = `${mins(s)} MIN READ`;
+  $('a-title').textContent = s.title;
+  $('a-lead').textContent = s.lead;
+
+  $('a-figs').innerHTML = s.figs.map(f =>
+    `<div><div class="v">${esc(f.v)}</div><div class="l">${esc(f.l)}</div></div>`).join('');
+  $('a-figs').hidden = s.figs.length === 0;
+
+  $('a-body').innerHTML = s.body.map(p => `<p>${esc(p)}</p>`).join('');
+
+  $('a-tl-block').hidden = s.tl.length === 0;
+  $('a-tl').innerHTML = s.tl.map(t =>
+    `<li><span class="d">${esc(t.d)}</span><span class="t">${esc(t.t)}</span></li>`).join('');
+
+  $('a-terms-block').hidden = s.terms.length === 0;
+  $('a-terms').innerHTML = s.terms.map(t =>
+    `<div class="term"><dt>${esc(t.t)}</dt><dd>${esc(t.d)}</dd></div>`).join('');
+
+  $('a-dig').innerHTML = s.dig.map(d => `<li>${esc(d)}</li>`).join('');
+  $('a-note').textContent = s.note;
+
+  const rel = s.rel.filter(r => r !== i && S[r]);
+  $('a-rel-block').hidden = rel.length === 0;
+  $('a-rel').innerHTML = rel.map(r => `
+    <li><button data-i="${r}">
+      <span><span class="c">${S[r].cat} · ${String(r + 1).padStart(2, '0')}</span><span class="t">${esc(S[r].title)}</span></span>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button></li>`).join('');
+
+  $('a-srcs').innerHTML = s.srcs.map(x =>
+    `<li><a href="${x.u}" target="_blank" rel="noopener noreferrer"><span>${esc(x.n)}</span><span class="host">${host(x.u)}</span></a></li>`).join('');
+
+  const p = S[i - 1], n = S[i + 1];
+  $('prev').disabled = !p; $('next').disabled = !n;
+  $('prev-t').textContent = p ? p.title : '';
+  $('next-t').textContent = n ? n.title : '';
+
+  read.add(i); save(); paint();
+  $('article').dataset.open = '1';
+  document.documentElement.style.overflow = 'hidden';
+  $('article').scrollTop = 0;
+  $('article').focus({ preventScroll: true });
+}
+
+$('a-rel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) open(+b.dataset.i);
+});
+
+function close() {
+  $('article').dataset.open = '0';
+  document.documentElement.style.overflow = '';
+  const row = $('list').querySelector(`.row[data-i="${current}"]`);
+  current = -1; paint();
+  if (row && !row.hidden) row.scrollIntoView({ block: 'center' });
+}
+
+$('back').addEventListener('click', close);
+$('prev').addEventListener('click', () => current > 0 && open(current - 1));
+$('next').addEventListener('click', () => current < S.length - 1 && open(current + 1));
+$('size').addEventListener('click', () => {
+  scale = (scale + 1) % 3; $('article').dataset.scale = scale; save();
+});
+$('reset').addEventListener('click', () => { read.clear(); save(); paint(); });
+document.addEventListener('keydown', e => {
+  if ($('article').dataset.open !== '1') return;
+  if (e.key === 'Escape') close();
+  if (e.key === 'ArrowLeft' && current > 0) open(current - 1);
+  if (e.key === 'ArrowRight' && current < S.length - 1) open(current + 1);
+});
+
+$('article').dataset.scale = scale;
+paint();
+</script>
+
+
+</body></html>

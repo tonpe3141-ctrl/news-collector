@@ -1,6 +1,0 @@
-feedparser
-notion-client==2.2.1
-python-dotenv
-python-dateutil
-beautifulsoup4
-google-generativeai
