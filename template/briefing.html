@@ -173,9 +173,58 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   color:var(--ink-soft);margin:6px 0 0;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
+.row .kw{color:var(--accent);font-weight:600;}
 .row[data-read="1"] .idx{color:var(--ink-faint);}
 .row[data-read="1"] h2{color:var(--ink-soft);font-weight:500;}
 .row[data-read="1"] p{color:var(--ink-faint);}
+
+/* ── favorite words ── */
+.favs{padding:18px var(--pad) 16px;border-bottom:1px solid var(--rule);}
+.favs[hidden]{display:none;}
+.favs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.favs-head .name{font-size:13px;font-weight:900;letter-spacing:.14em;}
+.favs-head .name b{color:var(--accent);}
+.favs-edit{
+  min-height:32px;padding:0 12px;border:1px solid var(--rule);border-radius:2px;
+  font-size:12px;font-weight:700;color:var(--ink-soft);
+}
+.favs-edit[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);}
+.favs-words{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.favs-words:empty{display:none;}
+.wchip{
+  display:inline-flex;align-items:center;min-height:34px;
+  border:1px solid var(--rule);border-radius:2px;background:var(--surface);
+}
+.wchip[data-on="1"]{border-color:var(--accent-mark);background:var(--accent-wash);}
+.wchip .w{
+  display:flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;
+  font-size:13px;font-weight:700;
+}
+.wchip .w:disabled{cursor:default;}
+.wchip .st{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--ink-faint);}
+.wchip .st.hit{color:var(--accent);font-weight:600;}
+.wchip .x{
+  display:flex;align-items:center;justify-content:center;
+  width:32px;min-height:32px;border-left:1px solid var(--rule);color:var(--ink-soft);
+}
+.favs-form{display:flex;gap:7px;margin-top:12px;}
+.favs-form[hidden]{display:none;}
+.favs-form input{
+  flex:1;min-width:0;min-height:38px;padding:0 11px;
+  border:1px solid var(--rule);border-radius:2px;background:var(--surface);color:var(--ink);
+  font:inherit;font-size:16px;
+}
+.favs-form input:focus{outline:2px solid var(--accent-mark);outline-offset:-1px;}
+.favs-form button{
+  flex:0 0 auto;min-height:38px;padding:0 16px;border-radius:2px;
+  background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;
+}
+.favs-form button:disabled{opacity:.4;cursor:default;}
+.favs-note{
+  font-family:var(--mincho);font-size:12.5px;line-height:1.75;
+  color:var(--ink-soft);margin:10px 0 0;
+}
+.favs-note[data-err="1"]{color:var(--accent);font-weight:600;}
 
 /* ── article view ── */
 .article{
@@ -348,6 +397,18 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   </header>
 
   <nav class="rail" id="rail" aria-label="分野で絞り込む"></nav>
+  <section class="favs" id="favs" aria-label="お気に入りワード">
+    <div class="favs-head">
+      <span class="name"><b>★</b> お気に入りワード</span>
+      <button class="favs-edit" id="fav-edit" aria-pressed="false" hidden>編集</button>
+    </div>
+    <div class="favs-words" id="fav-words"></div>
+    <form class="favs-form" id="fav-form" hidden>
+      <input id="fav-input" type="text" maxlength="30" placeholder="例: 東京ガス" autocomplete="off" enterkeyhint="done" aria-label="追加するワード">
+      <button type="submit" id="fav-add">追加</button>
+    </form>
+    <p class="favs-note" id="fav-note"></p>
+  </section>
   <main class="list" id="list"></main>
 </div>
 
@@ -1756,7 +1817,9 @@ const S = [
   ]
  }
 ];
-const ORDER = ['国際','政治','経済','テック','社会','スポーツ'];
+const FAV = [];
+const ORDER = ['お気に入り','国際','政治','経済','テック','社会','スポーツ'];
+const FAVCAT = 'お気に入り', FAV_MAX = 10, FAV_LEN = 30;
 const KEY = 'brief-20261004-read';
 const SKEY = 'brief-scale';
 const $ = id => document.getElementById(id);
@@ -1776,27 +1839,40 @@ const mins = s => {
   return Math.max(1, Math.round(n / 450));
 };
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-const vis = i => filter === 'すべて' || S[i].cat === filter;
+const kw = s => Array.isArray(s.kw) ? s.kw : [];
+const NF = S.filter(s => s.cat === FAVCAT).length;   // お気に入り記事は配列の先頭に並ぶ
+const MAIN = S.length - NF;
+const num = i => i < NF ? `★${i + 1}` : String(i - NF + 1).padStart(2, '0');
+const pos = i => i < NF ? `★ ${i + 1} / ${NF}` : `${num(i)} / ${MAIN}`;
+const vis = i => filter === 'すべて' ? true
+  : filter === FAVCAT ? kw(S[i]).length > 0
+  : filter.startsWith('★') ? kw(S[i]).includes(filter.slice(1))
+  : S[i].cat === filter;
+const groups = () => ORDER.map(cat => [cat, S.map((s, i) => [s, i]).filter(([s]) => s.cat === cat)])
+  .filter(([, ids]) => ids.length > 0);
+const kwTag = s => kw(s).length ? `<span class="kw">★ ${kw(s).map(esc).join('・')}</span>` : '';
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
-$('dl-time').textContent = `${S.length} STORIES · 約${S.reduce((a, s) => a + mins(s), 0)}分`;
+$('dl-time').textContent = `${MAIN} STORIES${NF ? ` + ★${NF}` : ''} · 約${S.reduce((a, s) => a + mins(s), 0)}分`;
 
 /* filter rail */
 $('rail').innerHTML = ['すべて', ...ORDER].map(c => {
-  const n = c === 'すべて' ? S.length : S.filter(s => s.cat === c).length;
-  return `<button class="chip" data-cat="${c}" aria-pressed="${c === filter}">${c}<span class="n">${n}</span></button>`;
+  const n = c === 'すべて' ? S.length : c === FAVCAT ? S.filter(s => kw(s).length).length : S.filter(s => s.cat === c).length;
+  return `<button class="chip" data-cat="${c}" aria-pressed="${c === filter}">${c === FAVCAT ? '★ ' + c : c}<span class="n">${n}</span></button>`;
 }).join('');
-$('rail').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return;
-  filter = b.dataset.cat;
-  $('rail').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.cat === filter));
-  paint();
+function setFilter(f) {
+  filter = f;
+  $('rail').querySelectorAll('.chip').forEach(c =>
+    c.setAttribute('aria-pressed', c.dataset.cat === filter || (c.dataset.cat === FAVCAT && filter.startsWith('★'))));
+  paint(); renderFavs();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('rail').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (b) setFilter(b.dataset.cat);
 });
 
 /* rundown strip, gapped by section */
-$('rundown').innerHTML = ORDER.map(cat => {
-  const ids = S.map((s, i) => [s, i]).filter(([s]) => s.cat === cat);
+$('rundown').innerHTML = groups().map(([cat, ids]) => {
   return `<span class="grp" style="--n:${ids.length}">` + ids.map(([s, i]) =>
     `<button data-i="${i}" aria-label="${esc(s.title)}"></button>`).join('') + '</span>';
 }).join('');
@@ -1805,14 +1881,13 @@ $('rundown').addEventListener('click', e => {
 });
 
 /* list, grouped into sections */
-$('list').innerHTML = ORDER.map(cat => {
-  const ids = S.map((s, i) => [s, i]).filter(([s]) => s.cat === cat);
-  return `<div class="sect" data-cat="${cat}"><span class="name">${cat}</span><span class="n">${ids.length} 本</span></div>` +
+$('list').innerHTML = groups().map(([cat, ids]) => {
+  return `<div class="sect" data-cat="${cat}"><span class="name">${cat === FAVCAT ? '★ ' + cat : cat}</span><span class="n">${ids.length} 本</span></div>` +
     ids.map(([s, i]) => `
       <button class="row" data-i="${i}" data-cat="${cat}">
-        <span class="idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="idx">${num(i)}</span>
         <span>
-          <span class="meta">${cat} · ${mins(s)} MIN</span>
+          <span class="meta">${cat === FAVCAT ? '' : cat + ' · '}${mins(s)} MIN${kwTag(s)}</span>
           <h2>${esc(s.title)}</h2>
           <p>${esc(s.lead)}</p>
         </span>
@@ -1834,7 +1909,7 @@ function paint() {
     m.dataset.dim = v ? '0' : '1';
   });
   $('list').querySelectorAll('.sect').forEach(h => {
-    h.hidden = filter !== 'すべて' && h.dataset.cat !== filter;
+    h.hidden = !$('list').querySelector(`.row[data-cat="${h.dataset.cat}"]:not([hidden])`);
   });
   const left = S.length - read.size;
   $('prog-text').textContent = left === 0
@@ -1845,8 +1920,9 @@ function paint() {
 /* article */
 function open(i) {
   const s = S[i]; current = i;
-  $('a-pos').textContent = `${String(i + 1).padStart(2, '0')} / ${S.length}`;
-  $('a-cat').textContent = s.cat;
+  $('a-pos').textContent = pos(i);
+  $('a-cat').textContent = s.cat === FAVCAT ? `★ ${kw(s).join('・')}`
+    : s.cat + (kw(s).length ? ` · ★ ${kw(s).join('・')}` : '');
   $('a-mins').textContent = `${mins(s)} MIN READ`;
   $('a-title').textContent = s.title;
   $('a-lead').textContent = s.lead;
@@ -1872,7 +1948,7 @@ function open(i) {
   $('a-rel-block').hidden = rel.length === 0;
   $('a-rel').innerHTML = rel.map(r => `
     <li><button data-i="${r}">
-      <span><span class="c">${S[r].cat} · ${String(r + 1).padStart(2, '0')}</span><span class="t">${esc(S[r].title)}</span></span>
+      <span><span class="c">${S[r].cat} · ${num(r)}</span><span class="t">${esc(S[r].title)}</span></span>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button></li>`).join('');
 
@@ -1917,8 +1993,99 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && current < S.length - 1) open(current + 1);
 });
 
+/* favorite words — kept in the artifact's db (settings/favorites); the morning routine reads them */
+let words = FAV.slice(), favRef = null, editable = false, editing = false, saving = false, favMsg = '', favErr = false;
+const clean = w => String(w).normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, FAV_LEN);
+const sanitize = a => Array.isArray(a)
+  ? [...new Set(a.filter(w => typeof w === 'string').map(clean).filter(Boolean))].slice(0, FAV_MAX) : [];
+const hits = w => S.filter(s => kw(s).includes(w)).length;
+
+function renderFavs() {
+  $('favs').hidden = !(filter === 'すべて' || filter === FAVCAT || filter.startsWith('★'));
+  $('fav-edit').hidden = !editable;
+  $('fav-edit').setAttribute('aria-pressed', editing);
+  $('fav-edit').textContent = editing ? '完了' : '編集';
+  $('fav-form').hidden = !(editable && editing);
+  $('fav-add').disabled = saving || words.length >= FAV_MAX;
+  $('fav-input').disabled = saving || words.length >= FAV_MAX;
+  $('fav-words').innerHTML = words.map(w => {
+    const n = hits(w);
+    const st = !FAV.includes(w) ? '<span class="st">次回から</span>'
+      : n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
+    return `<span class="wchip" data-on="${filter === '★' + w ? 1 : 0}">` +
+      `<button class="w" data-w="${esc(w)}"${n && !editing ? '' : ' disabled'}>${esc(w)}${st}</button>` +
+      (editing ? `<button class="x" data-x="${esc(w)}" aria-label="${esc(w)}を外す"${saving ? ' disabled' : ''}>` +
+        '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' : '') +
+      '</span>';
+  }).join('');
+  const note = $('fav-note');
+  note.dataset.err = favErr ? '1' : '0';
+  note.textContent = favMsg || (words.length === 0
+    ? (editable ? '「編集」から会社名や人名などを登録すると、毎朝7時の更新でそのワードに関するニュースを探して「お気に入り」に載せます。'
+                : 'お気に入りワードはまだ登録されていません。')
+    : editing ? `最大${FAV_MAX}個まで。追加・削除したワードは次の朝7時の更新から反映されます。`
+    : '数字は今日の該当ニュースの本数です。押すとそのワードの記事だけを表示します。');
+}
+
+async function saveWords(next) {
+  if (!favRef || saving) return;
+  saving = true; favMsg = ''; favErr = false; renderFavs();
+  const body = { words: next, updatedAt: new Date().toISOString() };
+  try {
+    try { await favRef.set(body); }
+    catch (e) {
+      if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 800 + Math.random() * 800)); await favRef.set(body); }
+      else throw e;
+    }
+    words = next;
+  } catch (e) {
+    favErr = true;
+    if (e && (e.code === 'invalid_argument' || e.code === 'not_granted')) {
+      editable = false; editing = false; favMsg = 'このページではワードを変更できません。';
+    } else favMsg = '保存できませんでした。時間をおいてもう一度お試しください。';
+  }
+  saving = false; renderFavs();
+}
+
+$('fav-edit').addEventListener('click', () => {
+  editing = !editing; favMsg = ''; favErr = false; renderFavs();
+  if (editing) $('fav-input').focus();
+});
+$('fav-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = clean($('fav-input').value);
+  if (!w) return;
+  if (words.includes(w)) { favMsg = `「${w}」はすでに登録されています。`; favErr = true; renderFavs(); return; }
+  if (words.length >= FAV_MAX) return;
+  $('fav-input').value = '';
+  saveWords([...words, w]);
+});
+$('fav-words').addEventListener('click', e => {
+  const x = e.target.closest('.x');
+  if (x) { saveWords(words.filter(w => w !== x.dataset.x)); return; }
+  const b = e.target.closest('.w');
+  if (b && !b.disabled) setFilter(filter === '★' + b.dataset.w ? FAVCAT : '★' + b.dataset.w);
+});
+
+(async () => {
+  const use = window.claude && window.claude.use;
+  if (!use) return;
+  const db = await window.claude.use('db');
+  if (!db) return;
+  favRef = db.doc('settings/favorites');
+  favRef.onSnapshot(snap => {
+    if (saving) return;
+    words = sanitize(snap.exists ? snap.data().words : []);
+    renderFavs();
+  }, () => { favRef = null; editable = false; editing = false; renderFavs(); });
+  const user = await window.claude.use('user');
+  editable = user ? await user.canEdit() : true;
+  renderFavs();
+})();
+
 $('article').dataset.scale = scale;
 paint();
+renderFavs();
 </script>
 
 

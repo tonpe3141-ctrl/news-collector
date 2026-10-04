@@ -6,10 +6,12 @@
       JST の今日の日付を表示する（例: 2026.10.04 SUN）。
   python3 scripts/briefing.py extract --html work/current.html --out work/previous.json
       既存 HTML から記事データ（const S）を JSON として取り出す。
-  python3 scripts/briefing.py check --data work/articles.json
+  python3 scripts/briefing.py check --data work/articles.json [--favs work/favorites.json]
       記事データを手順書のルールで検証する。エラーがあれば終了コード 1。
-  python3 scripts/briefing.py build --html work/current.html --data work/articles.json --out work/briefing.html
-      検証に通ったら、許可された4か所（記事データ・日付2か所・既読キー）だけを書き換えた HTML を出力する。
+  python3 scripts/briefing.py build --html work/current.html --data work/articles.json [--favs work/favorites.json] --out work/briefing.html
+      検証に通ったら、許可された5か所（記事データ・お気に入りワード・日付2か所・既読キー）だけを書き換えた HTML を出力する。
+
+--favs は今朝調べたお気に入りワードの JSON 配列（例: ["東京ガス"]）。省略時は登録なし（[]）として扱う。
 
 標準ライブラリのみで動く（Python 3.9 以上）。
 """
@@ -21,16 +23,21 @@ import sys
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-CATS = ['国際', '政治', '経済', 'テック', '社会', 'スポーツ']
+FAVCAT = 'お気に入り'
+CATS = [FAVCAT, '国際', '政治', '経済', 'テック', '社会', 'スポーツ']
 CAT_RANGE = {'国際': (3, 5), '政治': (2, 3), '経済': (4, 4), 'テック': (2, 3), '社会': (4, 5), 'スポーツ': (2, 3)}
-TOTAL = 20
+TOTAL = 20                 # お気に入り以外の記事数
+FAV_MAX = 10               # お気に入り記事の上限（ワードの上限と同じ）
+FAV_PER_WORD = 2           # 1ワードあたりのお気に入り記事の目安
+FAV_LEN = 30               # ワードの最大文字数（ページ側と同じ）
 BODY_MIN, BODY_MAX = 120, 180
-KEYS = ['cat', 'title', 'lead', 'figs', 'body', 'tl', 'terms', 'dig', 'note', 'rel', 'srcs']
+KEYS = ['cat', 'kw', 'title', 'lead', 'figs', 'body', 'tl', 'terms', 'dig', 'note', 'rel', 'srcs']
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
 DATELINE_RE = re.compile(r'(<div class="dateline">\s*<span>)\d{4}\.\d{2}\.\d{2} [A-Z]{3}(</span>)')
 COLOPHON_RE = re.compile(r'(<div class="colophon">)\d{4}\.\d{2}\.\d{2}( 日次ブリーフィング)')
 KEY_RE = re.compile(r"const KEY = 'brief-\d{8}-read';")
+FAV_RE = re.compile(r'const FAV = \[[^\n]*\];')
 
 # 日本語の記事に混ざってはいけない文字（キリル・ハングル・アラビア・タイ・ギリシャなど）
 FOREIGN_RE = re.compile(r'[Ͱ-ϿЀ-ӿ֐-׿؀-ۿ฀-๿'
@@ -70,13 +77,34 @@ def is_str(x):
     return isinstance(x, str) and x.strip() != ''
 
 
-def validate(data):
+def validate_favs(favs):
+    """お気に入りワードの配列を検証する。エラーのリストを返す。"""
+    if not isinstance(favs, list) or not all(is_str(w) for w in favs):
+        return ['お気に入りワードは文字列の配列（例: ["東京ガス"]）にしてください']
+    errs = []
+    if len(favs) > FAV_MAX:
+        errs.append(f'お気に入りワードが {len(favs)} 個です（最大 {FAV_MAX} 個）')
+    if len(set(favs)) != len(favs):
+        errs.append('お気に入りワードに重複があります')
+    for w in favs:
+        if len(w) > FAV_LEN or w != w.strip() or re.search(r'[\n\];]', w):
+            errs.append(f'お気に入りワードの形式が正しくありません: {w!r}')
+    return errs
+
+
+def validate(data, favs=()):
     """(errors, warnings) を返す。"""
     errs, warns = [], []
     if not isinstance(data, list):
         return ['記事データが配列（[...]）になっていません'], []
-    if len(data) != TOTAL:
-        errs.append(f'記事数が {len(data)} 本です（{TOTAL} 本必要）')
+    n_main = sum(1 for s in data if not (isinstance(s, dict) and s.get('cat') == FAVCAT))
+    n_fav = len(data) - n_main
+    if n_main != TOTAL:
+        errs.append(f'お気に入り以外の記事数が {n_main} 本です（{TOTAL} 本必要）')
+    if n_fav > FAV_MAX:
+        errs.append(f'お気に入り記事が {n_fav} 本です（最大 {FAV_MAX} 本）')
+    if n_fav and not favs:
+        errs.append('お気に入り記事がありますが、--favs でワードが渡されていません')
 
     last_cat, order_ok = -1, True
     for i, s in enumerate(data):
@@ -98,9 +126,22 @@ def validate(data):
         else:
             c = CATS.index(s['cat'])
             if c < last_cat and order_ok:
-                errs.append(f'{p} ここで分野の並び順が崩れています（国際→政治→経済→テック→社会→スポーツ）')
+                errs.append(f'{p} ここで分野の並び順が崩れています（お気に入り→国際→政治→経済→テック→社会→スポーツ）')
                 order_ok = False
             last_cat = max(last_cat, c)
+
+        # kw: 関係するお気に入りワード。お気に入り記事は1つ以上必須、それ以外は該当がなければ []
+        kw = s['kw']
+        if not isinstance(kw, list) or not all(is_str(w) for w in kw):
+            errs.append(f'{p} kw は文字列の配列にしてください（該当なしは []）')
+        else:
+            for w in kw:
+                if w not in favs:
+                    errs.append(f'{p} kw の「{w}」はお気に入りワードにありません')
+            if len(set(kw)) != len(kw):
+                errs.append(f'{p} kw に重複があります')
+            if s['cat'] == FAVCAT and not kw:
+                errs.append(f'{p} お気に入り記事は kw にワードを1つ以上入れてください')
 
         for k in ('title', 'lead', 'note'):
             if not is_str(s[k]):
@@ -192,6 +233,11 @@ def validate(data):
     for c, (lo, hi) in CAT_RANGE.items():
         if not lo <= counts[c] <= hi:
             warns.append(f'{c} が {counts[c]} 本です（目安 {lo}〜{hi} 本）')
+    for w in favs:
+        n = sum(1 for s in data if isinstance(s, dict) and s.get('cat') == FAVCAT
+                and isinstance(s.get('kw'), list) and s['kw'][:1] == [w])
+        if n > FAV_PER_WORD:
+            warns.append(f'お気に入り「{w}」の記事が {n} 本です（目安 {FAV_PER_WORD} 本まで）')
     return errs, warns
 
 
@@ -216,19 +262,22 @@ def sub_once(regex, repl, text, name):
 def skeleton(html):
     """書き換えてよい4か所を伏せた HTML。デザインが変わっていないかの比較に使う。"""
     html = S_RE.sub('const S = [];', html)
+    html = FAV_RE.sub('const FAV = [];', html)
     html = DATELINE_RE.sub(r'\1#\2', html)
     html = COLOPHON_RE.sub(r'\1#\2', html)
     return KEY_RE.sub("const KEY = '#';", html)
 
 
-def build(html, data, d):
+def build(html, data, favs, d):
     js = json.dumps(data, ensure_ascii=False, indent=1).replace('</', '<\\/')
+    fj = json.dumps(list(favs), ensure_ascii=False).replace('</', '<\\/')
     out = sub_once(S_RE, lambda _: f'const S = {js};', html, '記事データ（const S）')
+    out = sub_once(FAV_RE, lambda _: f'const FAV = {fj};', out, 'お気に入りワード（const FAV）')
     out = sub_once(DATELINE_RE, lambda m: m.group(1) + label(d) + m.group(2), out, '日付（dateline）')
     out = sub_once(COLOPHON_RE, lambda m: m.group(1) + f'{d:%Y.%m.%d}' + m.group(2), out, '日付（フッター）')
     out = sub_once(KEY_RE, lambda _: f"const KEY = 'brief-{d:%Y%m%d}-read';", out, '既読キー（KEY）')
     if skeleton(out) != skeleton(html):
-        raise SystemExit('エラー: 許可された4か所以外が変わっています')
+        raise SystemExit('エラー: 許可された5か所以外が変わっています')
     if extract_s(out) != data:
         raise SystemExit('エラー: 書き込んだ記事データを読み戻せません')
     return out
@@ -243,9 +292,11 @@ def main():
     p.add_argument('--out', required=True)
     p = sp.add_parser('check', help='記事データを検証する')
     p.add_argument('--data', required=True)
+    p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
     p = sp.add_parser('build', help='検証して HTML を差し替える')
     p.add_argument('--html', required=True, help='Artifact から読んだ現在の HTML')
     p.add_argument('--data', required=True, help='今日の記事データ（JSON）')
+    p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
     p.add_argument('--out', required=True, help='公開用 HTML の出力先')
     p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     a = ap.parse_args()
@@ -262,7 +313,12 @@ def main():
         return
 
     data = load_json(a.data)
-    errs, warns = validate(data)
+    favs = load_json(a.favs) if a.favs else []
+    errs = validate_favs(favs)
+    if errs:
+        report(errs, [])
+        sys.exit(1)
+    errs, warns = validate(data, favs)
     report(errs, warns)
     if errs:
         sys.exit(1)
@@ -270,7 +326,7 @@ def main():
         d = parse_date(a.date)
         with open(a.html, encoding='utf-8') as f:
             html = f.read()
-        out = build(html, data, d)
+        out = build(html, data, favs, d)
         with open(a.out, 'w', encoding='utf-8') as f:
             f.write(out)
         print(f'{label(d)} 版を {a.out} に書き出しました')
