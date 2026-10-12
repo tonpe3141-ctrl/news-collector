@@ -34,15 +34,14 @@ FAV_LEN = 30               # ワードの最大文字数（ページ側と同じ
 BODY_MIN, BODY_MAX = 120, 180
 TALK_MAX = 80              # 話のネタ（talk）の最大字数
 LIFE_MAX = 80              # くらしとのつながり（life）の最大字数
-KIDS_MAX = 90              # こどもに話すなら（kids）の最大字数
+QA_Q_MAX, QA_A_MAX = 40, 100  # 聞かれたら（qa）: 想定質問・答えの最大字数
 ASK_MAX = 50               # 聞いてみる（ask）の最大字数
-KIDS_KANJI = 0.2           # kids の漢字の割合の目安（これを超えたら注意）
 LIFE_SHARE = 0.75          # life を書く記事の割合の目安（これを超えたら注意。全記事に書くと目印の意味がなくなる）
 SUM_N, SUM_MAX = 3, 70     # 今日を3行で: 行数・1行の最大字数
 PICKS_N = 3                # まずはこの3本
 QUIZ_N, QUIZ_OPTS = 3, 3   # クイズの問題数・選択肢の数
 KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'tl', 'terms', 'dig',
-        'talk', 'ask', 'kids', 'rel', 'srcs']
+        'talk', 'qa', 'ask', 'rel', 'srcs']
 DAY_KEYS = ['sum', 'picks', 'smile', 'quiz']
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
@@ -60,7 +59,6 @@ LATIN_WORD_RE = re.compile(r'[A-Za-z]*[a-z][A-Za-z]*')
 EMOJI_RE = re.compile(r'[\U0001F000-\U0001FAFF☀-➿️]')
 # 絵文字1つ分として許す文字（絵文字本体・異体字セレクタ・ZWJ・肌色・国旗など）
 EMOJI_ONLY_RE = re.compile(r'[\U0001F000-\U0001FAFF☀-➿⌀-⏿⬀-⯿\u200d\ufe0f\u20e3]+')
-KANJI_RE = re.compile(r'[一-鿿]')
 
 
 def jst_today():
@@ -178,8 +176,8 @@ def validate(data, favs=()):
         if not is_str(e) or not EMOJI_ONLY_RE.fullmatch(e) or len(e) > 8:
             errs.append(f'{p} emoji は絵文字1つにしてください: {e!r}')
 
-        # talk / life / kids / ask: 字数。life・kids・ask は該当しなければ ""
-        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('kids', KIDS_MAX), ('ask', ASK_MAX)):
+        # talk / life / ask: 字数。life・ask は該当しなければ ""
+        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('ask', ASK_MAX)):
             v = s[k]
             if not isinstance(v, str):
                 errs.append(f'{p} {k} は文字列にしてください（該当なしは ""）')
@@ -189,11 +187,19 @@ def validate(data, favs=()):
             warns.append(f'{p} ask が問いかけ（？）で終わっていません')
         if is_str(s['talk']) and s['talk'].rstrip().endswith(('？', '?')):
             warns.append(f'{p} talk が問いかけで終わっています。問いかけは ask に書いてください')
-        if is_str(s['kids']):
-            k_chars = [ch for ch in s['kids'] if not ch.isspace()]
-            ratio = len(KANJI_RE.findall(s['kids'])) / max(1, len(k_chars))
-            if ratio > KIDS_KANJI:
-                warns.append(f'{p} kids の漢字が多めです（{ratio:.0%}）。ひらがな中心のやさしい言葉にしてください')
+
+        # qa: 聞き手から出そうな質問と答え。記事で答えられなければ null
+        qa = s['qa']
+        if qa is not None:
+            if not (isinstance(qa, dict) and sorted(qa) == ['a', 'q'] and is_str(qa['q']) and is_str(qa['a'])):
+                errs.append(f'{p} qa は {{q, a}} か null にしてください')
+            else:
+                if len(qa['q']) > QA_Q_MAX:
+                    errs.append(f'{p} qa.q が {len(qa["q"])} 字です（最大 {QA_Q_MAX} 字）')
+                if len(qa['a']) > QA_A_MAX:
+                    errs.append(f'{p} qa.a が {len(qa["a"])} 字です（最大 {QA_A_MAX} 字）')
+                if not qa['q'].rstrip().endswith(('？', '?')):
+                    warns.append(f'{p} qa.q が問いかけ（？）で終わっていません')
 
         # body: 2段落・各120〜180字
         if not (isinstance(s['body'], list) and len(s['body']) == 2 and all(is_str(b) for b in s['body'])):
@@ -260,7 +266,9 @@ def validate(data, favs=()):
                     errs.append(f'{p} URL の形式が正しくありません: {x["u"]}')
 
         # 日本語以外の文字の混入（参照元タイトルは原題のままでよいので対象外）
-        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life'], s['kids']] + list(s['body']) + list(s['dig'])
+        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life']] + list(s['body']) + list(s['dig'])
+        if isinstance(qa, dict):
+            texts += [qa.get('q', ''), qa.get('a', '')]
         if isinstance(figs, list):
             texts += [f.get('v', '') + f.get('l', '') for f in figs if isinstance(f, dict)]
         if isinstance(tl, list):
