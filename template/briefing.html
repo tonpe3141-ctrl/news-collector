@@ -495,6 +495,58 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   text-decoration:underline;text-underline-offset:3px;padding:4px 0;
 }
 
+/* ── skill-up: connect the day's stories, one word to keep, then the quiz ── */
+.skill{padding:30px var(--pad) 22px;border-top:2px solid var(--ink);scroll-margin-top:calc(env(safe-area-inset-top,0px) + 58px);}
+.skill[hidden]{display:none;}
+.skill > .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--accent);}
+.skill h3{font-size:20px;font-weight:900;margin:6px 0 0;text-wrap:balance;}
+.skill .intro{font-family:var(--mincho);font-size:13px;line-height:1.8;color:var(--ink-soft);margin:6px 0 0;}
+.drill{margin-top:16px;padding:16px;border:1.5px solid var(--ink);border-radius:2px;}
+.drill[hidden]{display:none;}
+.drill .sub-l,.word .sub-l{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink-faint);}
+.drill .dq{font-size:16px;font-weight:700;line-height:1.65;margin:6px 0 0;}
+.drel{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.drel button{
+  display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;max-width:100%;
+  border:1px solid var(--rule);border-radius:2px;background:var(--surface);
+  font-size:12px;font-weight:700;color:var(--ink-soft);text-align:left;
+}
+.drel button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:st;}
+.steps li{
+  display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--rule-soft);
+  font-family:var(--mincho);font-size:14px;line-height:1.8;
+}
+.steps li::before{
+  content:'STEP ' counter(st);counter-increment:st;
+  font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--accent);padding-top:3px;
+}
+.memo-l{display:block;margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint);}
+.memo{
+  display:block;width:100%;min-height:76px;margin-top:6px;padding:9px 11px;resize:vertical;
+  border:1px solid var(--rule);border-radius:2px;background:var(--surface);color:var(--ink);
+  font:inherit;font-size:16px;line-height:1.7;
+}
+.memo:focus{outline:2px solid var(--accent-mark);outline-offset:-1px;}
+.reveal{
+  margin-top:10px;min-height:36px;padding:0 12px;border:1px solid var(--ink);border-radius:2px;
+  font-size:12.5px;font-weight:700;
+}
+.reveal[aria-expanded="true"]{background:var(--ink);color:var(--surface);}
+.view{
+  margin:10px 0 0;padding:12px 14px;background:var(--accent-wash);border-radius:2px;
+  font-family:var(--mincho);font-size:14px;line-height:1.9;
+}
+.view[hidden]{display:none;}
+.view b{font-family:var(--gothic);font-size:11px;letter-spacing:.08em;color:var(--accent);display:block;margin-bottom:2px;}
+.word{margin-top:14px;padding:14px 16px;background:var(--surface-2);border-radius:2px;}
+.word[hidden]{display:none;}
+.word dt{font-size:18px;font-weight:900;margin-top:4px;}
+.word dd{margin:4px 0 0;font-family:var(--mincho);font-size:14px;line-height:1.85;}
+.word .use{color:var(--ink-soft);}
+.word .use b{font-family:var(--gothic);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink-faint);margin-right:6px;}
+.skill + .quiz{border-top:1px solid var(--rule);}
+
 /* ── article additions ── */
 .aemoji{font-size:34px;line-height:1;margin-bottom:12px;}
 .ahead .meta .cat{display:flex;align-items:center;gap:7px;}
@@ -541,6 +593,18 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .follow .fq > span:last-child,.follow .fa > span:last-child{min-width:0;}
 .follow .fa{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;margin-top:4px;font-family:var(--mincho);font-size:calc(14px * var(--rs));line-height:1.85;}
 
+/* thinking prompt in the article: try first, then open the hint or a worked view */
+.think{margin:30px var(--pad) 0;padding:16px 18px 16px;border:1.5px solid var(--ink);border-radius:2px;}
+.think[hidden]{display:none;}
+.think-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.think .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--ink);}
+.think .ty{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:2px;background:var(--ink);color:var(--surface);}
+.think .tq{font-size:calc(15.5px * var(--rs));font-weight:700;line-height:1.7;margin:10px 0 0;}
+.think .btns{display:flex;gap:7px;flex-wrap:wrap;}
+.think .th{margin:10px 0 0;font-family:var(--mincho);font-size:calc(14px * var(--rs));line-height:1.85;color:var(--ink-soft);}
+.think .th[hidden]{display:none;}
+.think .th b{font-family:var(--gothic);font-size:11px;letter-spacing:.08em;color:var(--ink-faint);margin-right:6px;}
+
 /* ── toast ── */
 .toast{
   position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:60;
@@ -568,7 +632,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       <span id="dl-time"></span>
     </div>
     <h1>今日の<span class="kicker">20本</span></h1>
-    <p class="sub">まず3行で全体をつかみ、気になった記事だけ深く読む。各記事に、そのまま話せる「話のネタ」を添えています。</p>
+    <p class="sub">まず3行で全体をつかみ、気になった記事だけ深く読む。各記事に、そのまま話せる「話のネタ」と、考えを深める「考える」問いを添えています。</p>
 
     <section class="today" id="today" aria-label="今日を3行で" hidden>
       <div class="today-head">
@@ -583,7 +647,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
       <div id="pick-list"></div>
     </section>
 
-    <button class="quiz-link" id="quiz-link" hidden><span>今日のニュースクイズに挑戦</span><span class="s" id="quiz-link-s"></span></button>
+    <button class="quiz-link" id="quiz-link" hidden><span>今日のスキルアップに挑戦</span><span class="s" id="quiz-link-s"></span></button>
 
     <nav class="rundown" id="rundown" aria-label="記事の進行表"></nav>
     <div class="progress">
@@ -606,6 +670,28 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     <p class="favs-note" id="fav-note"></p>
   </section>
   <main class="list" id="list"></main>
+
+  <section class="skill" id="skill" aria-labelledby="skill-title" hidden>
+    <span class="label">今日のスキルアップ</span>
+    <h3 id="skill-title">ニュースをつなげて考える</h3>
+    <p class="intro">答えはひとつではありません。手順にそって自分の考えをまとめてから、考え方の一例と比べてみよう。</p>
+    <div class="drill" id="drill" hidden>
+      <span class="sub-l">今日の問い</span>
+      <p class="dq" id="drill-q"></p>
+      <div class="drel" id="drill-rel"></div>
+      <ol class="steps" id="drill-steps"></ol>
+      <label class="memo-l" for="drill-memo">自分の考え（この端末にだけ保存されます）</label>
+      <textarea class="memo" id="drill-memo" placeholder="2〜3行で書いてみる"></textarea>
+      <button class="reveal" id="drill-reveal" aria-expanded="false">考え方の一例を見る</button>
+      <p class="view" id="drill-view" hidden></p>
+    </div>
+    <dl class="word" id="word" hidden>
+      <span class="sub-l">今日の言葉</span>
+      <dt id="word-t"></dt>
+      <dd id="word-d"></dd>
+      <dd class="use" id="word-use"></dd>
+    </dl>
+  </section>
 
   <section class="quiz" id="quiz" aria-labelledby="quiz-title" hidden>
     <div class="quiz-head">
@@ -655,6 +741,17 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
     <section class="block">
       <div class="label">取材メモ</div>
       <ol class="dig" id="a-dig"></ol>
+    </section>
+
+    <section class="think" id="a-think" aria-label="考える" hidden>
+      <div class="think-head"><span class="label">考える</span><span class="ty" id="a-think-t"></span></div>
+      <p class="tq" id="a-think-q"></p>
+      <div class="btns">
+        <button class="reveal" id="think-hint-b" aria-expanded="false">ヒント</button>
+        <button class="reveal" id="think-view-b" aria-expanded="false">考え方の一例</button>
+      </div>
+      <p class="th" id="a-think-hint" hidden></p>
+      <p class="view" id="a-think-view" hidden></p>
     </section>
 
     <aside class="talk" aria-label="話のネタ">
@@ -731,6 +828,12 @@ const S = [
    "デイリースポーツは、赤崎暁選手を2024年のパリ五輪で6位に入った選手と紹介しています。",
    "大迫選手の日本記録は2時間4分55秒で、NHKが日本新記録として伝えたものです。今回は14位でした。"
   ],
+  "think": {
+   "t": "数字を読む",
+   "q": "優勝との差4分38秒は、マラソンではどれくらいの差だと言える？",
+   "hint": "42.195kmで割ると、1kmあたり何秒の差になるか計算してみよう。",
+   "view": "4分38秒を42.195kmで割ると、1kmあたり約6.6秒です。わずかに見えても毎km同じだけ離され続ける差で、優勝者がゴールした時点では、およそ1.5km後ろを走っていた計算になります。"
+  },
   "talk": "シカゴ・マラソンで赤崎暁選手が2時間5分47秒で日本勢トップの9位だったんだって。優勝タイムは2時間1分9秒らしいよ。",
   "qa": {
    "q": "大迫選手の日本記録はどれくらい？",
@@ -802,6 +905,12 @@ const S = [
    "9日に発表されたノーベル平和賞は、南アフリカ出身のナビ・ピレイ元国連人権高等弁務官に決まりました。ピレイ氏はICCの裁判官を務めた経歴があり、NHKによると11日に「ICCの存続に大きな緊張と不安がある」と語りました。",
    "共同通信によると、日本の超党派の議員連盟は、米国に抗議するよう政府に求めています。日本はICCに加わっている国のひとつで、赤根所長は日本出身の裁判官です。"
   ],
+  "think": {
+   "t": "立場を変える",
+   "q": "制裁を出したアメリカと、撤回を求める国々。それぞれ何を大事にしているのだろう？",
+   "hint": "記事の中で、それぞれの側が実際に何と言っているかを書き出してみよう。",
+   "view": "撤回を求める国々は、裁判所が圧力に左右されずに働けることを重視しています。アメリカは「必要な措置」と述べるだけで、記事では理由が詳しく示されていません。片方の理由が見えないときは、その国の公式発表を確かめるのが次の一歩です。"
+  },
   "talk": "アメリカが制裁したICCの所長は日本出身の赤根智子さん。同じ週には、ICCの元裁判官がノーベル平和賞に決まったんだって。",
   "qa": {
    "q": "ICCってそもそも何をするところ？",
@@ -860,6 +969,12 @@ const S = [
    "共同通信は、今回の投稿を「一方的に主張」したものと伝えています。トランプ氏がロシアの同意を得た経緯は、投稿には書かれていません。",
    "ゼレンスキー氏は先日、米国がロシアと軽油の取引で合意したことについて、公平でも誠実でもないと話したと報じられています。エネルギーをめぐる米国とロシアの動きは、停戦の話し合いとも結びついています。"
   ],
+  "think": {
+   "t": "反対から考える",
+   "q": "「合意した」という投稿を、どこまで信じてよいだろう？",
+   "hint": "当事者のどちらが認めているか、過去に同じような投稿のあと何が起きたかを確かめよう。",
+   "view": "ウクライナは「初耳」とし、ロシアの反応は確認できていません。9月にも同様の投稿のあと攻撃が続きました。両方の当事者の確認と、実際に攻撃が止まったという事実がそろうまで、「発表」と「実現」を分けて受け取るのが妥当です。"
+  },
   "talk": "トランプ氏が「エネルギー施設への攻撃停止で合意」と投稿したけど、ゼレンスキー氏は「初耳」と言ったんだって。",
   "qa": {
    "q": "前にも同じような合意はあったの？",
@@ -933,6 +1048,12 @@ const S = [
    "アルジャジーラによると、3月にジブチ北部で沈んだ船には約320人が乗っていて、沿岸警備隊が266人を助けました。今回の船の乗客の数は、今回調べた範囲では確認できていません。",
    "茂木外相は6日、イエメンとジブチに合わせて1000万ドルの人道支援を行うと発表したとNHKが伝えています。"
   ],
+  "think": {
+   "t": "原因と結果",
+   "q": "危険が知られているのに、この海の経路を使う人が減らないのはなぜだろう？",
+   "hint": "出発する側の事情と、行き先が人を引き寄せる事情に分けて考えよう。",
+   "view": "記事からは、湾岸の国々の仕事が人を引き寄せていることが読み取れます。危険を知らせるだけでは、引き寄せる力も、出発する側の事情も変わらないため、渡る人は減りにくいと考えられます。"
+  },
   "talk": "東アフリカからイエメンへ海を渡るこの経路では、去年だけで900人以上が亡くなったり行方不明になったりしているんだって。",
   "qa": {
    "q": "なぜ危険だとわかっていて海を渡るの？",
@@ -1004,6 +1125,12 @@ const S = [
    "共同通信は、収監中のカーン氏の釈放を求めてPTIが首都イスラマバードへの抗議デモを計画していたと報じています。非常事態の宣言との関係は、今回調べた範囲では確認できていません。",
    "パキスタンでは2月にも武装勢力が警察車両と検問所を襲って9人が死亡し、アフガニスタンとの国境地帯で両国の部隊が衝突したと伝えられています。"
   ],
+  "think": {
+   "t": "立場を変える",
+   "q": "非常事態の宣言は、政府と州を治める野党PTIのそれぞれから、どう見える？",
+   "hint": "治安対策という理由と、政治的な対立という背景の両方から考えよう。",
+   "view": "政府から見れば、テロ対策が足りない州に介入する措置です。野党から見れば、自分たちが担う州の権限を取り上げられることになります。同じ措置でも、立場によって意味が大きく変わります。"
+  },
   "talk": "パキスタンで、テロ対策が足りないとして州政府の権限が止められたんだって。その州を治めているのは、収監中のカーン元首相の政党らしいよ。",
   "qa": {
    "q": "なぜ州政府の権限まで止めたの？",
@@ -1071,6 +1198,12 @@ const S = [
    "共同通信は、7日の国会で高市首相が給付制度の財源を明らかにしなかったと伝えています。財源の説明は、国会での大きな論点になっています。",
    "10月6日付の秋田魁新報の社説は、臨時国会を「課題山積」と表現し、真剣な議論を求めています。"
   ],
+  "think": {
+   "t": "自分が決めるなら",
+   "q": "約10兆円を「無駄な歳出の削減」で生み出すとしたら、何から見直す？",
+   "hint": "記事に出てくる基金・補助金・税の優遇措置のうち、毎年続けて財源になるのはどれか考えよう。",
+   "view": "一例として、使われずに残っている基金から見直す方法があります。今の事業を止めずに財源にしやすいからです。ただ、基金の取り崩しは一度きりなので、毎年の減税をまかなうには補助金や税の優遇の見直しも必要になります。"
+  },
   "talk": "飲食料品の消費税を下げるには約10兆円が必要とされていて、政府は「無駄な歳出の削減」でまかなうと言っているんだって。",
   "qa": {
    "q": "赤字国債を使わないとどうなるの？",
@@ -1139,6 +1272,12 @@ const S = [
    "簗氏は7日、国土交通省にした問い合わせの内容について「明確に覚えているわけではない」と述べたと共同通信が伝えています。",
    "首相は8日の代表質問で、簗氏について「とにかく仕事で返せ」と言っていると答えたと北海道新聞が報じています。"
   ],
+  "think": {
+   "t": "反対から考える",
+   "q": "国交相の「影響は一切ない」という説明は、どうすれば確かめられる？",
+   "hint": "発言ではなく、記録や数字で確認できるものは何かを考えよう。",
+   "view": "問い合わせの記録の中身を確かめる、問題の自治体への道路予算の配分を前の年やほかの自治体と比べる、といった発言以外の証拠が手がかりになります。記事の時点では、問い合わせの内容はまだはっきりしていません。"
+  },
   "talk": "国交相は「道路予算への影響は一切ない」と言ったけど、簗農相は何を問い合わせたかを「明確に覚えているわけではない」と話したんだって。",
   "qa": {
    "q": "実際に道路予算は減ったの？",
@@ -1212,6 +1351,12 @@ const S = [
    "防衛省は、2027年度に防衛力の強化とそれを補う取り組みを合わせて、予算の水準を国内総生産（GDP）の2%、約11兆円にする方針だと説明しています。",
    "共同通信によると、2026年度は防衛費がGDP比1.9%で、関連経費を含めると10兆円を超えます。"
   ],
+  "think": {
+   "t": "比べて考える",
+   "q": "鉄道まで防衛関連の経費に入れると、「GDP比2%」という目標の意味はどう変わる？",
+   "hint": "「防衛費」が指す範囲が広がると、同じ2%でも中身がどう変わるかを考えよう。",
+   "view": "対象を広げれば、純粋な防衛の支出を増やさなくても2%に近づきます。一方で、ふだんの暮らしにも役立つ鉄道の整備が進む面もあります。数字を見るときは「何を含めた2%か」を確かめることが大切です。"
+  },
   "talk": "道路に続いて、鉄道の整備も防衛関連の経費に入れる検討が始まったんだって。利用の少ない路線を残すことも対象になりうるらしいよ。",
   "qa": {
    "q": "今は何が防衛関連の経費に入っているの？",
@@ -1287,6 +1432,12 @@ const S = [
    "共同通信によると、今回の1億バレルは、IEAが3月に決めた計4億バレルの協調放出の枠の中で行われる位置づけです。",
    "ロイター通信は、中東から原油を運ぶ船への攻撃が増えたことで、8日にブレント原油が4%上がったと伝えています。"
   ],
+  "think": {
+   "t": "数字を読む",
+   "q": "1億バレルを4カ月で放出。これは大きいのか小さいのか、何と比べれば判断できる？",
+   "hint": "記事にある3月の協調放出の枠や、世界の石油供給の途絶と比べてみよう。",
+   "view": "3月に決めた計4億バレルの枠の4分の1にあたります。世界の供給の約2割が途絶したとされる中では、記事が言うとおり応急の対策にとどまります。数字は、比べる相手を決めて初めて大きさがわかります。"
+  },
   "talk": "G7が放出する石油備蓄は1億バレル。最初の20日間は、トラックなどの燃料になる軽油を重点的に出すんだって。",
   "qa": {
    "q": "これで原油は下がるの？",
@@ -1366,6 +1517,12 @@ const S = [
    "ロイター通信は、IMFのゲオルギエワ専務理事が、債券の利回りが上がり、物価上昇の落ち着きが止まっていることを背景に、一部の国で財政が悪くなっていることを心配していると伝えています。",
    "ユーロ圏でも金利が上がっていて、フィンランド中央銀行の総裁は、エネルギー価格の影響が広がるのを抑える効果があると述べたとロイター通信が報じています。"
   ],
+  "think": {
+   "t": "原因と結果",
+   "q": "燃料が高くなると、国の借金がふくらみやすくなるのはなぜだろう？",
+   "hint": "物価が上がる→金利が上がる→借金の利息が増える、という流れで考えよう。",
+   "view": "燃料高で物価が上がると、物価を抑えるために金利が上がりやすくなります。金利が上がれば国が払う利息が増えるため、もともと借金の多い国ほど財政が苦しくなります。IMFが一部の国の財政悪化を心配しているのはこのためです。"
+  },
   "talk": "世界銀行とIMFの総会が今日からタイのバンコクで始まるんだって。世界の石油供給の約2割が途絶したことが、議論の前提になっているらしいよ。",
   "qa": {
    "q": "IMFって何をしているところ？",
@@ -1444,6 +1601,12 @@ const S = [
    "ロイター通信によると、8月の速報値は51.0で、中東の緊迫による生活費の上昇への心配が重しになりました。10月の46.3はそこからさらに下がっています。",
    "大手の証券会社は、8月の個人消費支出（PCE）の物価指数が予想を下回ったことを受けて、米国の次の利上げの時期を12月に後ろへずらして予想していると、ロイター通信が伝えています。"
   ],
+  "think": {
+   "t": "反対から考える",
+   "q": "仕事は底堅いのに、景況感は過去最低より低い。この食い違いはどう説明できる？",
+   "hint": "「仕事があるか」と「暮らしにお金がかかるか」は別のものさしだと考えてみよう。",
+   "view": "仕事があっても、物価が上がって手元に残るお金が減れば、人は景気が悪いと感じます。記事も所得の低い層で悪化が目立つとしています。景気は一つの指標だけで判断しないことが大切です。"
+  },
   "talk": "アメリカの消費者の景況感は46.3で、過去最低とされた5月の48.2より低いんだって。それなのに失業保険の申請は少ないままらしいよ。",
   "qa": {
    "q": "アメリカで仕事は減っているの？",
@@ -1509,6 +1672,12 @@ const S = [
    "3月の調査では、4割の企業が2026年度に増益になると見通していました。半年たって、上期は予想より良い結果が出た企業が多いことになります。",
    "7月の調査では、日銀の利上げが経営に悪い影響を与えるとした企業が49%にのぼり、追加の利上げを望まないとした企業は26%でした。"
   ],
+  "think": {
+   "t": "数字を読む",
+   "q": "「3割超が上振れ」は、日本企業全体が好調だという意味になる？",
+   "hint": "何社に聞いて何社が答えたか、下期の見通しはどうかを確かめよう。",
+   "view": "508社中215社が答えた調査で、全体を表すものではありません。また下期は上振れとの答えが約2割にとどまり、58%が期初並みです。目立つ数字だけを切り取らず、調査の範囲と別の数字もあわせて読む必要があります。"
+  },
   "talk": "日本の企業に経営の一番の心配を聞くと、原油市場の不安定が37%でトップ。米国の通商政策はたった7%だったんだって。",
   "qa": {
    "q": "どんな会社に聞いた調査？",
@@ -1587,6 +1756,12 @@ const S = [
    "EE Times Japanによると、SIAのロビンズCEOは、米州、アジア太平洋、中国向けの販売が前年比の力強い成長を支えたと説明しています。",
    "世界の半導体市場は、2026年4月に初めて単月で1000億ドルを超えたと報じられていて、その後も単月の記録が更新されています。"
   ],
+  "think": {
+   "t": "原因と結果",
+   "q": "AI向けの半導体が売れると、身近なパソコンやスマホにはどんな影響が出る？",
+   "hint": "同じ工場や部品の取り合いが起きると考えてみよう。関連記事のメモリの話がヒント。",
+   "view": "メーカーが利益の大きいAI向けに生産を回すと、パソコンやスマホ向けの部品が足りなくなり、値段が上がります。実際にメモリの値上がりが続き、関連記事のように機器メーカーの負担になっています。"
+  },
   "talk": "世界の半導体の売上が、今年は1〜8月だけで初めて1兆ドルを超えたんだって。8月だけ見ると1年前の2.4倍らしいよ。",
   "qa": {
    "q": "AIの需要だけで伸びたの？",
@@ -1665,6 +1840,12 @@ const S = [
    "IDCによると、2026年4〜6月期の世界のパソコン出荷は前年同期より4.9%減りました。TechTargetは、パソコン市場が9期ぶりにマイナス成長になったと伝えています。",
    "石川温氏のコラムは、価格競争が激しい中価格帯以下のスマホが特に打撃を受け、出荷台数は前年比2.1%減になると見通しています。"
   ],
+  "think": {
+   "t": "自分が決めるなら",
+   "q": "パソコンメーカーの担当者なら、部品の値上がりにどう対応する？",
+   "hint": "値上げ、仕様を下げる、早めに部品を確保する、それぞれの良い点と悪い点を比べよう。",
+   "view": "記事では、主力モデルの保存容量を減らして費用を抑える対応が紹介されています。値上げより売れ行きへの影響は小さい一方、性能を重視する客は離れるかもしれません。どれを選ぶかは、誰に売る製品かで変わります。"
+  },
   "talk": "AIサーバー向けにメモリが押さえられて、パソコン各社は主力モデルの保存容量を減らして費用を抑えているんだって。",
   "qa": {
    "q": "メモリ不足はいつまで続きそう？",
@@ -1729,6 +1910,12 @@ const S = [
    "提供の対象は、報道によって書き方が違います。最初の提供先に米国政府も含まれるとする記事もあれば、ごく少数のセキュリティーの協力会社に限るとする記事もあります。",
    "脆弱性の修正を測る試験（CWE-bench v1）では68%で、首位に並ぶ成績だったと伝えられています。この数字はGoogleの説明にもとづくもので、第三者による確認は、今回調べた範囲では確認できていません。"
   ],
+  "think": {
+   "t": "立場を変える",
+   "q": "強力なAIを守る側に先に渡す進め方。社会と一般の利用者、それぞれから見るとどう？",
+   "hint": "悪用の心配が減る利点と、使いたい人が待たされる不便の両方を考えよう。",
+   "view": "社会から見れば、悪用される前に守りを固められる利点があります。一般の利用者や開発者から見れば、時期が未定のまま待たされる不便があります。新しい技術の公開では、安全と便利さのバランスが常に問われます。"
+  },
   "talk": "Googleの新しいAI「Gemini 4 Argon」は、まずサイバー攻撃から守る側の人だけに提供されていて、一般向けの時期は未定なんだって。",
   "qa": {
    "q": "一般の人はいつ使えるの？",
@@ -1787,6 +1974,12 @@ const S = [
    "昨年度の調査でも、30代後半の女性の体力が下がる傾向が報じられていて、今回の結果はその流れが続いたものです。",
    "共同通信は、スポーツ庁が家事や育児の負担の差が影響した可能性があると見ていると伝えています。"
   ],
+  "think": {
+   "t": "原因と結果",
+   "q": "30〜40代女性の体力低下は、本人の努力だけの問題だろうか？",
+   "hint": "時間、費用、家事や育児の分担という、暮らしのしくみから考えよう。",
+   "view": "専門家は、仕事と家事・育児の負担が女性に集中し、運動の時間や費用を確保しにくいと分析しています。本人の意識だけでなく、家庭内の分担や職場の働き方といったしくみも関わる問題と考えられます。"
+  },
   "talk": "30代女性の体力は2001年度の96.3%、40代女性は93.6%に下がっていて、家事や育児の負担の差が影響しているかもしれないんだって。",
   "qa": {
    "q": "男性はどうなの？",
@@ -1854,6 +2047,12 @@ const S = [
    "出水市の未認定患者、村山悦三さんは、水銀の汚染は世界で取り組むべき問題だと訴えたいと話していたと、共同通信が伝えています。",
    "共同通信は、原因企業の工場があった熊本県に比べ、鹿児島県は社会的な関心が集まりにくいという訴えが、6月の出水市での集会で出ていたと伝えています。"
   ],
+  "think": {
+   "t": "比べて考える",
+   "q": "枯れ葉剤と水俣病の被害には、どんな共通点と違いがある？",
+   "hint": "原因、被害の広がり方、次の世代への影響に分けて比べよう。",
+   "view": "どちらも化学物質による被害で、次の世代にまで及んでいる点が共通します。違いは、枯れ葉剤は戦争で使われたもの、水俣病は工場から出た水銀による公害だという点です。比べることで、被害を世界の課題として伝える手がかりが見えてきます。"
+  },
   "talk": "ベトナムのドクさんが初めて水俣病の被害地域を訪れて、枯れ葉剤と水銀の被害の共通点を訴えたんだって。",
   "qa": {
    "q": "枯れ葉剤と水俣病の共通点って？",
@@ -1916,6 +2115,12 @@ const S = [
    "調査は、新築の木造一戸建てを対象にしたものです。割合は、2015年の8.1%から2025年の19.6%へと、10年で2倍以上になりました。",
    "九州で特に高いという結果で、熊本県は37.4%と、全国の割合の約2倍です。"
   ],
+  "think": {
+   "t": "自分が決めるなら",
+   "q": "家を建てるなら、平屋と二階建て、何を基準に選ぶ？",
+   "hint": "地震への強さ、土地の広さ、費用、年を重ねてからの暮らし方を並べて比べよう。",
+   "view": "平屋は揺れにくく避難しやすい一方、同じ広さなら広い土地が必要で、費用も上がりがちです。土地が高い地域なら二階建て、年を重ねても暮らしやすいことを重視するなら平屋、と条件によって答えが変わります。"
+  },
   "talk": "新築の木造一戸建てのうち平屋は19.6%で、10年で2倍以上。熊本県では3棟に1棟以上が平屋なんだって。",
   "qa": {
    "q": "平屋に弱点はないの？",
@@ -1961,6 +2166,7 @@ const S = [
    "NHKは別の記事で、暴行なども含めて「重大事態」と認定されたと伝えています。認定の時期は、今回調べた範囲では確認できていません。",
    "生徒側の両親が人権侵害を申し立てたのは、加害者側のグループの生徒と同じクラスになったことがきっかけだったと、NHKが報じています。"
   ],
+  "think": null,
   "talk": "伊東市の中学校のいじめ調査報告書は、まとまるまでに約2年かかって、市長がおわびしたんだって。",
   "qa": null,
   "ask": "学校でトラブルがあったとき、まずどこに相談する？",
@@ -2033,6 +2239,12 @@ const S = [
    "DeNAの戸柱選手は、第2戦で貴重な適時打を打ち、ヒーローインタビューを受けました。デイリースポーツによると、本人は「僕でいいのかな」と戸惑っていました。",
    "第1戦では、度会選手が九回に決勝のソロ本塁打を打って、巨人の抑えのマルティネス投手を攻略したと報じられています。"
   ],
+  "think": {
+   "t": "反対から考える",
+   "q": "短期決戦では、勢いのあるチームが有利だと言えるだろうか？",
+   "hint": "勢い以外に、相手の強さや試合の場所など、結果を左右する条件を挙げてみよう。",
+   "view": "勢いは気持ちの面で有利に働くかもしれませんが、次の相手はリーグ1位の阪神で、試合は相手の本拠地の甲子園です。一つの要素だけで予想せず、複数の条件を並べて考えるのが予想の基本です。"
+  },
   "talk": "DeNAの度会選手が2試合連続で先頭打者ホームラン。日をまたいで打つのはCS史上初なんだって。",
   "qa": {
    "q": "DeNAの次の相手は？",
@@ -2114,6 +2326,7 @@ const S = [
    "デイリースポーツによると、日本ハムの新庄監督は、勝ったあとに「ミス5個。よう勝ったわ」と話しました。",
    "新庄監督は野村選手を1番に起用した理由を「いちばん打つと思ったから」と説明しています。野村選手は、2球で追い込まれたあと、外角低めの直球を見送り、フルカウントから甘い球を打ったと報じられています。"
   ],
+  "think": null,
   "talk": "パ・リーグのCSは日本ハムが1対0で勝って1勝1敗。今日の第3戦、西武は引き分け以上で突破なんだって。",
   "qa": {
    "q": "西武は何をすれば突破？",
@@ -2152,6 +2365,26 @@ const DAY = {
   1
  ],
  "smile": 19,
+ "drill": {
+  "q": "中東の紛争による原油高は、どんな道すじで世界の暮らしや経済に広がっているだろう？",
+  "rel": [
+   8,
+   10,
+   11,
+   9
+  ],
+  "steps": [
+   "原油高がまっすぐ影響するもの（燃料・物流）を挙げる",
+   "物価が上がると、人や会社の気持ちや行動はどう変わるかを考える",
+   "国や国際機関はどんな手を打っていて、その限界は何かを考える"
+  ],
+  "view": "原油高は燃料や物流の費用を押し上げ、物価が上がります。アメリカでは暮らしの費用への不満から景況感が過去最低を下回り、日本の企業も原油を経営の最大の心配に挙げています。G7は備蓄の放出で対応しますが応急の対策にとどまり、物価と金利の上昇は各国の借金の問題にもつながっています。"
+ },
+ "word": {
+  "t": "協調放出",
+  "d": "複数の国が足並みをそろえて、ためておいた石油などの備蓄を市場に出すこと。値段の急な上昇を抑えるねらいがある。",
+  "use": "「G7が石油備蓄の協調放出を決めたけど、応急の対策だと言われているね」"
+ },
  "quiz": [
   {
    "q": "G7が放出することで合意した石油備蓄の量は？",
@@ -2193,9 +2426,10 @@ const CC = { 'お気に入り':'fav','国際':'intl','政治':'pol','経済':'ec
 const FAVCAT = 'お気に入り', FAV_MAX = 10, FAV_LEN = 30;
 const KEY = 'brief-20261012-read';
 const QKEY = KEY.replace(/-read$/, '-quiz');
+const MKEY = KEY.replace(/-read$/, '-memo');
 const SKEY = 'brief-scale';
 const $ = id => document.getElementById(id);
-const D = Object.assign({ sum: [], picks: [], smile: null, quiz: [] }, DAY);
+const D = Object.assign({ sum: [], picks: [], smile: null, drill: null, word: null, quiz: [] }, DAY);
 let read = new Set(), answers = {}, filter = 'すべて', current = -1, scale = 1;
 
 try { const r = localStorage.getItem(KEY); if (r) read = new Set(JSON.parse(r));
@@ -2211,9 +2445,11 @@ const str = v => typeof v === 'string' ? v : '';
 const arr = v => Array.isArray(v) ? v : [];
 const talkOf = s => str(s.talk) || str(s.note);
 const qaOf = s => s.qa && str(s.qa.q) && str(s.qa.a) ? s.qa : null;
+const thinkOf = s => s.think && str(s.think.q) ? s.think : null;
 const mins = s => {
   const n = s.lead.length + s.body.join('').length + s.dig.join('').length + talkOf(s).length
     + str(s.life).length + (qaOf(s) ? qaOf(s).q.length + qaOf(s).a.length : 0)
+    + (thinkOf(s) ? thinkOf(s).q.length : 0)
     + s.tl.reduce((a, t) => a + t.t.length, 0)
     + s.terms.reduce((a, t) => a + t.t.length + t.d.length, 0);
   return Math.max(1, Math.round(n / 450));
@@ -2323,7 +2559,6 @@ $('list').addEventListener('click', e => {
 /* quiz — answers stay in this browser only, per day */
 const quiz = arr(D.quiz).filter(q => q && typeof q.q === 'string' && arr(q.opts).length >= 2 && Number.isInteger(q.a));
 $('quiz').hidden = quiz.length === 0;
-$('quiz-link').hidden = quiz.length === 0;
 function renderQuiz() {
   let done = 0, right = 0;
   $('quiz-list').innerHTML = quiz.map((q, k) => {
@@ -2341,7 +2576,8 @@ function renderQuiz() {
   }).join('');
   const s = done === 0 ? `${quiz.length}問` : done < quiz.length ? `${done} / ${quiz.length} 回答` : `${quiz.length}問中 ${right}問正解`;
   $('quiz-score').textContent = s;
-  $('quiz-link-s').textContent = done === quiz.length && quiz.length ? `${right} / ${quiz.length} 正解` : `${quiz.length}問`;
+  $('quiz-link-s').textContent = [drill ? '考える' : '', word ? '言葉' : '',
+    quiz.length ? (done === quiz.length ? `クイズ ${right}/${quiz.length}` : `クイズ${quiz.length}問`) : ''].filter(Boolean).join('・');
 }
 $('quiz-list').addEventListener('click', e => {
   const g = e.target.closest('.go'); if (g) { open(+g.dataset.i); return; }
@@ -2349,7 +2585,36 @@ $('quiz-list').addEventListener('click', e => {
   answers[+b.dataset.q] = +b.dataset.o; save(); renderQuiz();
 });
 $('quiz-reset').addEventListener('click', () => { answers = {}; save(); renderQuiz(); });
-$('quiz-link').addEventListener('click', () => $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('quiz-link').addEventListener('click', () =>
+  ($('skill').hidden ? $('quiz') : $('skill')).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+/* skill-up: one question that ties several stories together, and one word to keep */
+const drill = D.drill && str(D.drill.q) ? D.drill : null;
+const word = D.word && str(D.word.t) && str(D.word.d) ? D.word : null;
+$('skill').hidden = !drill && !word;
+$('quiz-link').hidden = !drill && !word && quiz.length === 0;
+if (drill) {
+  $('drill').hidden = false;
+  $('drill-q').textContent = drill.q;
+  $('drill-rel').innerHTML = arr(drill.rel).filter(validIdx).map(i =>
+    `<button data-i="${i}">${dot(S[i].cat)}<span>${esc(S[i].title)}</span></button>`).join('');
+  $('drill-steps').innerHTML = arr(drill.steps).filter(t => typeof t === 'string' && t).map(t => `<li>${esc(t)}</li>`).join('');
+  $('drill-view').innerHTML = `<b>考え方の一例</b>${esc(str(drill.view))}`;
+  try { $('drill-memo').value = localStorage.getItem(MKEY) || ''; } catch (e) {}
+}
+$('drill-rel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); });
+$('drill-memo').addEventListener('input', () => { try { localStorage.setItem(MKEY, $('drill-memo').value); } catch (e) {} });
+function toggle(btn, panel) {
+  const on = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', on); panel.hidden = !on;
+}
+$('drill-reveal').addEventListener('click', () => toggle($('drill-reveal'), $('drill-view')));
+if (word) {
+  $('word').hidden = false;
+  $('word-t').textContent = word.t;
+  $('word-d').textContent = word.d;
+  $('word-use').innerHTML = str(word.use) ? `<b>使い方</b>${esc(word.use)}` : '';
+}
 
 function paint() {
   S.forEach((s, i) => {
@@ -2438,6 +2703,19 @@ function open(i) {
   $('a-talk').textContent = talkOf(s);
   $('a-ask').hidden = !str(s.ask);
   $('a-ask').innerHTML = str(s.ask) ? `<span>聞いてみる</span>${esc(s.ask)}` : '';
+  const th = thinkOf(s);
+  $('a-think').hidden = !th;
+  $('a-think-t').textContent = th ? str(th.t) : '';
+  $('a-think-t').hidden = !(th && str(th.t));
+  $('a-think-q').textContent = th ? th.q : '';
+  $('a-think-hint').innerHTML = th && str(th.hint) ? `<b>ヒント</b>${esc(th.hint)}` : '';
+  $('a-think-view').innerHTML = th && str(th.view) ? `<b>考え方の一例</b>${esc(th.view)}` : '';
+  $('think-hint-b').hidden = !(th && str(th.hint));
+  $('think-view-b').hidden = !(th && str(th.view));
+  [['think-hint-b', 'a-think-hint'], ['think-view-b', 'a-think-view']].forEach(([b, p]) => {
+    $(b).setAttribute('aria-expanded', 'false'); $(p).hidden = true;
+  });
+
   const qa = qaOf(s);
   $('a-qa').hidden = !qa;
   $('a-qa-q').textContent = qa ? qa.q : '';
@@ -2466,6 +2744,8 @@ function open(i) {
   $('article').focus({ preventScroll: true });
 }
 
+$('think-hint-b').addEventListener('click', () => toggle($('think-hint-b'), $('a-think-hint')));
+$('think-view-b').addEventListener('click', () => toggle($('think-view-b'), $('a-think-view')));
 $('a-rel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (b) open(+b.dataset.i);
 });

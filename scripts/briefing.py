@@ -37,12 +37,18 @@ LIFE_MAX = 80              # くらしとのつながり（life）の最大字�
 QA_Q_MAX, QA_A_MAX = 40, 100  # 聞かれたら（qa）: 想定質問・答えの最大字数
 ASK_MAX = 50               # 聞いてみる（ask）の最大字数
 LIFE_SHARE = 0.75          # life を書く記事の割合の目安（これを超えたら注意。全記事に書くと目印の意味がなくなる）
+# 考える（think）: 思考の型。ページにはこの名前がそのまま出る
+THINK_TYPES = ['原因と結果', '立場を変える', '数字を読む', '反対から考える', '比べて考える', '自分が決めるなら']
+THINK_Q_MAX, THINK_HINT_MAX, THINK_VIEW_MAX = 60, 80, 160
+THINK_SHARE = 0.5          # think を書く記事の割合の目安（これを下回ったら注意）
+DRILL_Q_MAX, DRILL_STEP_MAX, DRILL_VIEW_MAX = 80, 60, 220
+WORD_T_MAX, WORD_D_MAX, WORD_USE_MAX = 20, 80, 80
 SUM_N, SUM_MAX = 3, 70     # 今日を3行で: 行数・1行の最大字数
 PICKS_N = 3                # まずはこの3本
 QUIZ_N, QUIZ_OPTS = 3, 3   # クイズの問題数・選択肢の数
 KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'tl', 'terms', 'dig',
-        'talk', 'qa', 'ask', 'rel', 'srcs']
-DAY_KEYS = ['sum', 'picks', 'smile', 'quiz']
+        'think', 'talk', 'qa', 'ask', 'rel', 'srcs']
+DAY_KEYS = ['sum', 'picks', 'smile', 'drill', 'word', 'quiz']
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
 DATELINE_RE = re.compile(r'(<div class="dateline">\s*<span>)\d{4}\.\d{2}\.\d{2} [A-Z]{3}(</span>)')
@@ -266,7 +272,24 @@ def validate(data, favs=()):
                     errs.append(f'{p} URL の形式が正しくありません: {x["u"]}')
 
         # 日本語以外の文字の混入（参照元タイトルは原題のままでよいので対象外）
+        # think: 思考力を高める問い。{t, q, hint, view} か null
+        th = s['think']
+        if th is not None:
+            if not (isinstance(th, dict) and sorted(th) == ['hint', 'q', 't', 'view']
+                    and all(is_str(th[k]) for k in ('t', 'q', 'hint', 'view'))):
+                errs.append(f'{p} think は {{t, q, hint, view}}（すべて空でない文字列）か null にしてください')
+            else:
+                if th['t'] not in THINK_TYPES:
+                    errs.append(f'{p} think.t は {"・".join(THINK_TYPES)} のどれかにしてください: {th["t"]!r}')
+                for k, mx in (('q', THINK_Q_MAX), ('hint', THINK_HINT_MAX), ('view', THINK_VIEW_MAX)):
+                    if len(th[k]) > mx:
+                        errs.append(f'{p} think.{k} が {len(th[k])} 字です（最大 {mx} 字）')
+                if not th['q'].rstrip().endswith(('？', '?')):
+                    warns.append(f'{p} think.q が問いかけ（？）で終わっていません')
+
         texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life']] + list(s['body']) + list(s['dig'])
+        if isinstance(th, dict):
+            texts += [th.get(k, '') for k in ('q', 'hint', 'view') if isinstance(th.get(k), str)]
         if isinstance(qa, dict):
             texts += [qa.get('q', ''), qa.get('a', '')]
         if isinstance(figs, list):
@@ -287,6 +310,12 @@ def validate(data, favs=()):
     for c, (lo, hi) in CAT_RANGE.items():
         if not lo <= counts[c] <= hi:
             warns.append(f'{c} が {counts[c]} 本です（目安 {lo}〜{hi} 本）')
+    thinks = [s['think'] for s in data if isinstance(s, dict) and isinstance(s.get('think'), dict)]
+    if data and len(thinks) < THINK_SHARE * len(data):
+        warns.append(f'think が {len(thinks)} / {len(data)} 本です。半分以上の記事に考える問いを付けてください')
+    types = {t.get('t') for t in thinks}
+    if len(thinks) >= 6 and len(types) < 4:
+        warns.append(f'think の型が {len(types)} 種類しかありません。いろいろな型を使ってください')
     n_life = sum(1 for s in data if isinstance(s, dict) and is_str(s.get('life')))
     if data and n_life > LIFE_SHARE * len(data):
         warns.append(f'life が {n_life} / {len(data)} 本に書かれています。くらしに具体的につながる記事だけに絞ってください')
@@ -336,6 +365,43 @@ def validate_day(day, data):
         errs.append(f'smile（ほっとひと息）は記事のインデックスか null にしてください（0〜{n - 1}）')
     elif isinstance(pk, list) and sl in pk:
         warns.append('smile が picks と同じ記事です。別の記事にすると読み物が増えます')
+
+    dr = day['drill']
+    if dr is not None:
+        if not (isinstance(dr, dict) and sorted(dr) == ['q', 'rel', 'steps', 'view']):
+            errs.append('drill（ニュースをつなげて考える）は {q, rel, steps, view} か null にしてください')
+        else:
+            for k, mx in (('q', DRILL_Q_MAX), ('view', DRILL_VIEW_MAX)):
+                if not is_str(dr[k]):
+                    errs.append(f'drill.{k} は空でない文字列にしてください')
+                elif len(dr[k]) > mx:
+                    errs.append(f'drill.{k} が {len(dr[k])} 字です（最大 {mx} 字）')
+            rel = dr['rel']
+            if not (isinstance(rel, list) and 2 <= len(rel) <= 4 and all(is_idx(i) for i in rel)):
+                errs.append(f'drill.rel はつなげる記事のインデックス2〜4個にしてください（0〜{n - 1}）')
+            elif len(set(rel)) != len(rel):
+                errs.append('drill.rel に重複があります')
+            st = dr['steps']
+            if not (isinstance(st, list) and 2 <= len(st) <= 3 and all(is_str(t) for t in st)):
+                errs.append('drill.steps は考える手順2〜3個（文字列）にしてください')
+            else:
+                for j, t in enumerate(st):
+                    if len(t) > DRILL_STEP_MAX:
+                        errs.append(f'drill.steps[{j}] が {len(t)} 字です（最大 {DRILL_STEP_MAX} 字）')
+    else:
+        warns.append('drill がありません（ページの「ニュースをつなげて考える」が出ません）')
+
+    wd = day['word']
+    if wd is not None:
+        if not (isinstance(wd, dict) and sorted(wd) == ['d', 't', 'use'] and all(is_str(wd[k]) for k in ('t', 'd', 'use'))):
+            errs.append('word（今日の言葉）は {t, d, use}（すべて空でない文字列）か null にしてください')
+        else:
+            for k, mx in (('t', WORD_T_MAX), ('d', WORD_D_MAX), ('use', WORD_USE_MAX)):
+                if len(wd[k]) > mx:
+                    errs.append(f'word.{k} が {len(wd[k])} 字です（最大 {mx} 字）')
+            alltext = json.dumps(data, ensure_ascii=False)
+            if wd['t'] not in alltext:
+                warns.append(f'word の「{wd["t"]}」が今日の記事に出てきません。記事に出た言葉を選んでください')
 
     qz = day['quiz']
     if not (isinstance(qz, list) and len(qz) == QUIZ_N):
