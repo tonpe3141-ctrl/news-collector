@@ -6,13 +6,16 @@
       JST の今日の日付を表示する（例: 2026.10.04 SUN）。
   python3 scripts/briefing.py extract --html work/current.html --out work/previous.json
       既存 HTML から記事データ（const S）を JSON として取り出す。
+  python3 scripts/briefing.py history --html work/current.html
+      既存 HTML から、前回と過去の日の見出しを日付ごとに表示する（続報さがし・重複よけ用）。
   python3 scripts/briefing.py check --data work/articles.json --day work/day.json [--favs work/favorites.json]
       記事データと「今日の特集」データを手順書のルールで検証する。エラーがあれば終了コード 1。
-  python3 scripts/briefing.py build --html template/briefing.html --data work/articles.json --day work/day.json [--favs work/favorites.json] --out work/briefing.html
-      検証に通ったら、許可された6か所（記事データ・特集データ・お気に入りワード・日付2か所・既読キー）だけを書き換えた HTML を出力する。
+  python3 scripts/briefing.py build --html template/briefing.html --prev work/current.html --data work/articles.json --day work/day.json [--favs work/favorites.json] --out work/briefing.html
+      検証に通ったら、許可された7か所（記事データ・特集データ・お気に入りワード・過去の記録・日付2か所・既読キー）だけを書き換えた HTML を出力する。
+      --prev には公開中のページ（前回分）を渡す。前回分を「過去の記録」（const PAST）の先頭に足して引き継ぐ。
 
 --favs は今朝調べたお気に入りワードの JSON 配列（例: ["東京ガス"]）。省略時は登録なし（[]）として扱う。
---day は「今日を3行で」「まずはこの3本」「ほっとひと息」「ニュースクイズ」のデータ（JSON オブジェクト）。
+--day は「今日を3行で」「まずはこの3本」「ほっとひと息」「これからの予定」「ニュースクイズ」などのデータ（JSON オブジェクト）。
 
 標準ライブラリのみで動く（Python 3.9 以上）。
 """
@@ -33,22 +36,26 @@ FAV_PER_WORD = 2           # 1ワードあたりのお気に入り記事の目�
 FAV_LEN = 30               # ワードの最大文字数（ページ側と同じ）
 BODY_MIN, BODY_MAX = 120, 180
 TALK_MAX = 80              # 話のネタ（talk）の最大字数
+UPD_MAX = 80               # 続報（upd）: 前回からの変化の最大字数
 LIFE_MAX = 80              # くらしとのつながり（life）の最大字数
 QA_Q_MAX, QA_A_MAX = 40, 100  # 聞かれたら（qa）: 想定質問・答えの最大字数
 ASK_MAX = 50               # 聞いてみる（ask）の最大字数
 LIFE_SHARE = 0.75          # life を書く記事の割合の目安（これを超えたら注意。全記事に書くと目印の意味がなくなる）
 # 考える（think）: 思考の型。ページにはこの名前がそのまま出る
-THINK_TYPES = ['原因と結果', '立場を変える', '数字を読む', '反対から考える', '比べて考える', '自分が決めるなら']
+THINK_TYPES = ['原因と結果', '立場を変える', '数字を読む', '反対から考える', '比べて考える', '自分が決めるなら', '事実と意見を分ける']
 THINK_Q_MAX, THINK_HINT_MAX, THINK_VIEW_MAX = 60, 80, 160
 THINK_SHARE = 0.5          # think を書く記事の割合の目安（これを下回ったら注意）
 DRILL_Q_MAX, DRILL_STEP_MAX, DRILL_VIEW_MAX = 80, 60, 220
 WORD_T_MAX, WORD_D_MAX, WORD_USE_MAX = 20, 80, 80
 SUM_N, SUM_MAX = 3, 70     # 今日を3行で: 行数・1行の最大字数
+CAL_N, CAL_T_MAX = 6, 40   # これからの予定: 最大の件数・1件の最大字数
+PAST_DAYS = 60             # 過去の記録（const PAST）に残す日数（言葉帳・過去のまとめ）
+PAST_DETAIL_DAYS = 14      # そのうち見出しとクイズまで残す日数（ページを重くしすぎないため）
 PICKS_N = 3                # まずはこの3本
 QUIZ_N, QUIZ_OPTS = 3, 3   # クイズの問題数・選択肢の数
 KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'tl', 'terms', 'dig',
-        'think', 'talk', 'qa', 'ask', 'rel', 'srcs']
-DAY_KEYS = ['sum', 'picks', 'smile', 'drill', 'word', 'quiz']
+        'think', 'talk', 'qa', 'ask', 'upd', 'rel', 'srcs']
+DAY_KEYS = ['sum', 'picks', 'smile', 'cal', 'drill', 'word', 'quiz']
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
 DATELINE_RE = re.compile(r'(<div class="dateline">\s*<span>)\d{4}\.\d{2}\.\d{2} [A-Z]{3}(</span>)')
@@ -56,6 +63,8 @@ COLOPHON_RE = re.compile(r'(<div class="colophon">)\d{4}\.\d{2}\.\d{2}( 日次�
 KEY_RE = re.compile(r"const KEY = 'brief-\d{8}-read';")
 FAV_RE = re.compile(r'const FAV = \[[^\n]*\];')
 DAY_RE = re.compile(r'const DAY = \{.*?\n\};', re.S)
+PAST_RE = re.compile(r'const PAST = \[.*?\n\];', re.S)
+DATE_RE = re.compile(r'^\d{4}\.\d{2}\.\d{2}$')
 
 # 日本語の記事に混ざってはいけない文字（キリル・ハングル・アラビア・タイ・ギリシャなど）
 FOREIGN_RE = re.compile(r'[Ͱ-ϿЀ-ӿ֐-׿؀-ۿ฀-๿'
@@ -99,6 +108,59 @@ def extract_day(html):
     if not m:
         return None
     return json.loads(m.group(0)[len('const DAY = '):-1])
+
+
+def extract_past(html):
+    """過去の記録（const PAST）を取り出す。古いページで見つからなければ []。"""
+    m = PAST_RE.search(html)
+    if not m:
+        return []
+    past = json.loads(m.group(0)[len('const PAST = '):-1])
+    return past if isinstance(past, list) else []
+
+
+def page_date(html):
+    """ページの日付（dateline の YYYY.MM.DD）。見つからなければ None。"""
+    m = DATELINE_RE.search(html)
+    if not m:
+        return None
+    return datetime.datetime.strptime(m.group(0)[len(m.group(1)):len(m.group(1)) + 10], '%Y.%m.%d').date()
+
+
+def past_entry(d, data, day):
+    """1日分の記録: 3行まとめ・今日の言葉・今日の問い・クイズ（元記事の見出しつき）・見出し。"""
+    data = data if isinstance(data, list) else []
+    day = day if isinstance(day, dict) else {}
+    title = lambda i: data[i].get('title', '') if isinstance(i, int) and 0 <= i < len(data) and isinstance(data[i], dict) else ''
+    word = day.get('word') if isinstance(day.get('word'), dict) else None
+    drill = day.get('drill') if isinstance(day.get('drill'), dict) else {}
+    quiz = [{'q': q.get('q', ''), 'opts': q.get('opts', []), 'a': q.get('a', 0), 'why': q.get('why', ''), 't': title(q.get('i'))}
+            for q in day.get('quiz') or [] if isinstance(q, dict)]
+    heads = [{'c': s.get('cat', ''), 'e': s.get('emoji', ''), 't': s.get('title', '')}
+             for s in data if isinstance(s, dict)]
+    return {'d': f'{d:%Y.%m.%d}', 'sum': [t for t in day.get('sum') or [] if isinstance(t, str)],
+            'word': word and {k: word.get(k, '') for k in ('t', 'd', 'use')},
+            'drill': drill.get('q', '') if isinstance(drill.get('q'), str) else '',
+            'quiz': quiz, 'heads': heads}
+
+
+def carry_past(prev_html, d):
+    """前回のページから、今日のページに載せる過去の記録を作る。(past, メッセージ) を返す。"""
+    if prev_html is None:
+        return [], '注意: --prev がないため、過去の記録（言葉帳・ふりかえりクイズ・過去のまとめ）は空になります'
+    past = [p for p in extract_past(prev_html) if isinstance(p, dict) and isinstance(p.get('d'), str)]
+    pd = page_date(prev_html)
+    if pd is None:
+        return past, '注意: 前回のページの日付が読めないため、前回分は過去の記録に足しません'
+    if pd < d:
+        past = [past_entry(pd, extract_s(prev_html), extract_day(prev_html))] + [p for p in past if p['d'] != f'{pd:%Y.%m.%d}']
+    past = [p for p in past if p['d'] < f'{d:%Y.%m.%d}']
+    past.sort(key=lambda p: p['d'], reverse=True)
+    past = past[:PAST_DAYS]
+    for k, p in enumerate(past):
+        if k >= PAST_DETAIL_DAYS:
+            p['heads'], p['quiz'] = [], []
+    return past, f'過去の記録: {len(past)} 日分（最新 {past[0]["d"] if past else "なし"}）'
 
 
 def is_str(x):
@@ -182,8 +244,8 @@ def validate(data, favs=()):
         if not is_str(e) or not EMOJI_ONLY_RE.fullmatch(e) or len(e) > 8:
             errs.append(f'{p} emoji は絵文字1つにしてください: {e!r}')
 
-        # talk / life / ask: 字数。life・ask は該当しなければ ""
-        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('ask', ASK_MAX)):
+        # talk / life / ask / upd: 字数。life・ask・upd は該当しなければ ""
+        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('ask', ASK_MAX), ('upd', UPD_MAX)):
             v = s[k]
             if not isinstance(v, str):
                 errs.append(f'{p} {k} は文字列にしてください（該当なしは ""）')
@@ -287,7 +349,7 @@ def validate(data, favs=()):
                 if not th['q'].rstrip().endswith(('？', '?')):
                     warns.append(f'{p} think.q が問いかけ（？）で終わっていません')
 
-        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life']] + list(s['body']) + list(s['dig'])
+        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life'], s['upd']] + list(s['body']) + list(s['dig'])
         if isinstance(th, dict):
             texts += [th.get(k, '') for k in ('q', 'hint', 'view') if isinstance(th.get(k), str)]
         if isinstance(qa, dict):
@@ -327,8 +389,8 @@ def validate(data, favs=()):
     return errs, warns
 
 
-def validate_day(day, data):
-    """特集データ（今日を3行で・まずはこの3本・ほっとひと息・クイズ）を検証する。(errors, warnings) を返す。"""
+def validate_day(day, data, today=None):
+    """特集データ（今日を3行で・まずはこの3本・ほっとひと息・予定・クイズなど）を検証する。(errors, warnings) を返す。"""
     errs, warns = [], []
     if not isinstance(day, dict):
         return ['特集データがオブジェクト（{...}）になっていません'], []
@@ -365,6 +427,30 @@ def validate_day(day, data):
         errs.append(f'smile（ほっとひと息）は記事のインデックスか null にしてください（0〜{n - 1}）')
     elif isinstance(pk, list) and sl in pk:
         warns.append('smile が picks と同じ記事です。別の記事にすると読み物が増えます')
+
+    cal = day['cal']
+    if not (isinstance(cal, list) and len(cal) <= CAL_N):
+        errs.append(f'cal（これからの予定）は最大 {CAL_N} 件の配列にしてください（なければ []）')
+    else:
+        last = ''
+        for j, c in enumerate(cal):
+            p = f'cal[{j}]'
+            if not (isinstance(c, dict) and sorted(c) == ['d', 'i', 't'] and is_str(c['t']) and isinstance(c['d'], str)):
+                errs.append(f'{p} は {{d, t, i}} の形にしてください')
+                continue
+            if not DATE_RE.match(c['d']):
+                errs.append(f'{p}.d は YYYY.MM.DD にしてください: {c["d"]!r}')
+            elif today and c['d'] < f'{today:%Y.%m.%d}':
+                warns.append(f'{p} の日付 {c["d"]} は今日より前です。これからの予定だけを載せてください')
+            elif c['d'] < last:
+                errs.append(f'{p} 日付の早い順に並べてください')
+            last = c['d'] if DATE_RE.match(c['d']) else last
+            if len(c['t']) > CAL_T_MAX:
+                errs.append(f'{p}.t が {len(c["t"])} 字です（最大 {CAL_T_MAX} 字）')
+            if c['i'] is not None and not is_idx(c['i']):
+                errs.append(f'{p}.i は関係する記事のインデックスか null にしてください（0〜{n - 1}）')
+            if FOREIGN_RE.search(c['t']):
+                errs.append(f'{p} 日本語以外の文字が混ざっています')
 
     dr = day['drill']
     if dr is not None:
@@ -459,8 +545,9 @@ def sub_once(regex, repl, text, name):
 
 
 def skeleton(html):
-    """書き換えてよい6か所を伏せた HTML。デザインが変わっていないかの比較に使う。"""
+    """書き換えてよい7か所を伏せた HTML。デザインが変わっていないかの比較に使う。"""
     html = S_RE.sub('const S = [];', html)
+    html = PAST_RE.sub('const PAST = [];', html)
     html = DAY_RE.sub('const DAY = {};', html)
     html = FAV_RE.sub('const FAV = [];', html)
     html = DATELINE_RE.sub(r'\1#\2', html)
@@ -468,19 +555,28 @@ def skeleton(html):
     return KEY_RE.sub("const KEY = '#';", html)
 
 
-def build(html, data, favs, day, d):
+def past_js(past):
+    """1日1行の JSON 配列（ページを軽く保つため字下げしない）。"""
+    lines = [json.dumps(p, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') for p in past]
+    return '[\n' + ',\n'.join(lines) + '\n]'
+
+
+def build(html, data, favs, day, d, past=()):
+    past = list(past)
     js = json.dumps(data, ensure_ascii=False, indent=1).replace('</', '<\\/')
     dj = json.dumps(day, ensure_ascii=False, indent=1).replace('</', '<\\/')
     fj = json.dumps(list(favs), ensure_ascii=False).replace('</', '<\\/')
     out = sub_once(S_RE, lambda _: f'const S = {js};', html, '記事データ（const S）')
     out = sub_once(DAY_RE, lambda _: f'const DAY = {dj};', out, '特集データ（const DAY）')
     out = sub_once(FAV_RE, lambda _: f'const FAV = {fj};', out, 'お気に入りワード（const FAV）')
+    pj = past_js(past)
+    out = sub_once(PAST_RE, lambda _: f'const PAST = {pj};', out, '過去の記録（const PAST）')
     out = sub_once(DATELINE_RE, lambda m: m.group(1) + label(d) + m.group(2), out, '日付（dateline）')
     out = sub_once(COLOPHON_RE, lambda m: m.group(1) + f'{d:%Y.%m.%d}' + m.group(2), out, '日付（フッター）')
     out = sub_once(KEY_RE, lambda _: f"const KEY = 'brief-{d:%Y%m%d}-read';", out, '既読キー（KEY）')
     if skeleton(out) != skeleton(html):
-        raise SystemExit('エラー: 許可された6か所以外が変わっています')
-    if extract_s(out) != data or extract_day(out) != day:
+        raise SystemExit('エラー: 許可された7か所以外が変わっています')
+    if extract_s(out) != data or extract_day(out) != day or extract_past(out) != past:
         raise SystemExit('エラー: 書き込んだデータを読み戻せません')
     return out
 
@@ -493,12 +589,17 @@ def main():
     p.add_argument('--html', required=True)
     p.add_argument('--out', required=True)
     p.add_argument('--day-out', help='特集データ（const DAY）の書き出し先。古いページにはない')
+    p = sp.add_parser('history', help='既存 HTML から前回と過去の見出しを表示する')
+    p.add_argument('--html', required=True)
+    p.add_argument('--days', type=int, default=7, help='表示する日数（前回分を含む）')
     p = sp.add_parser('check', help='記事データを検証する')
     p.add_argument('--data', required=True)
     p.add_argument('--day', required=True, help='今日の特集データ（JSON）')
     p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
+    p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     p = sp.add_parser('build', help='検証して HTML を差し替える')
     p.add_argument('--html', required=True, help='デザインの正本（template/briefing.html）')
+    p.add_argument('--prev', help='公開中のページ（前回分）。過去の記録を引き継ぐ')
     p.add_argument('--data', required=True, help='今日の記事データ（JSON）')
     p.add_argument('--day', required=True, help='今日の特集データ（JSON）')
     p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
@@ -525,6 +626,25 @@ def main():
                     json.dump(day, f, ensure_ascii=False, indent=1)
                 print(f'特集データを {a.day_out} に書き出しました')
         return
+    if a.cmd == 'history':
+        with open(a.html, encoding='utf-8') as f:
+            html = f.read()
+        pd = page_date(html)
+        days = ([past_entry(pd, extract_s(html), extract_day(html))] if pd else []) + extract_past(html)
+        shown = 0
+        for p in days:
+            if not isinstance(p, dict) or not p.get('heads'):
+                continue
+            if shown >= a.days:
+                break
+            print(f'## {p["d"]}')
+            for h in p['heads']:
+                print(f'- [{h.get("c", "")}] {h.get("t", "")}')
+            print()
+            shown += 1
+        if not shown:
+            print('見出しの記録がありません')
+        return
 
     data = load_json(a.data)
     favs = load_json(a.favs) if a.favs else []
@@ -534,16 +654,22 @@ def main():
         sys.exit(1)
     day = load_json(a.day)
     errs, warns = validate(data, favs)
-    e2, w2 = validate_day(day, data)
+    d = parse_date(a.date)
+    e2, w2 = validate_day(day, data, d)
     errs, warns = errs + e2, warns + w2
     report(errs, warns)
     if errs:
         sys.exit(1)
     if a.cmd == 'build':
-        d = parse_date(a.date)
         with open(a.html, encoding='utf-8') as f:
             html = f.read()
-        out = build(html, data, favs, day, d)
+        prev = None
+        if a.prev:
+            with open(a.prev, encoding='utf-8') as f:
+                prev = f.read()
+        past, msg = carry_past(prev, d)
+        print(msg)
+        out = build(html, data, favs, day, d, past)
         with open(a.out, 'w', encoding='utf-8') as f:
             f.write(out)
         print(f'{label(d)} 版を {a.out} に書き出しました')
