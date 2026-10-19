@@ -521,7 +521,7 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 /* ── read tab: the day in three lines, where to start, what's coming ── */
 .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--accent);}
 .today{margin:0;padding:15px 16px 14px;background:var(--surface-2);border-radius:2px;}
-.today-head,.talk-head,.kid-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.today-head,.talk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .copy{
   min-height:30px;padding:0 10px;border:1px solid var(--rule);border-radius:2px;
   font-size:11.5px;font-weight:700;color:var(--ink-soft);background:var(--surface);
@@ -643,17 +643,6 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 .tcard .qq{grid-column:1/-1;font-size:15px;font-weight:700;line-height:1.6;}
 .tcard .src{grid-column:1/-1;font-size:11.5px;line-height:1.5;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .tlist .empty{padding:14px 0;font-size:13px;color:var(--ink-faint);}
-
-/* talking with small children */
-.kid{margin:26px var(--pad) 0;padding:15px 16px 16px;background:var(--life-wash);border-radius:2px;}
-.kid .label{color:var(--life-ink);}
-.kid .say{font-size:16px;font-weight:700;line-height:1.85;margin:8px 0 0;}
-.kid .ask{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--life-ink);font-size:14px;font-weight:700;line-height:1.7;}
-.kid .ask span{font-size:10.5px;letter-spacing:.08em;color:var(--life-ink);white-space:nowrap;}
-.go-sm{
-  min-height:30px;padding:0 10px;border:1px solid var(--life-ink);border-radius:2px;
-  font-size:11.5px;font-weight:700;color:var(--life-ink);
-}
 
 /* one word a day */
 .word{margin:12px 0 0;padding:14px 16px;background:var(--surface-2);border-radius:2px;}
@@ -915,12 +904,6 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
       <div class="tchips" id="tchips" aria-label="思考の型で絞り込む"></div>
       <div class="tguide" id="tguide"></div>
       <ul class="tlist" id="tlist"></ul>
-    </section>
-
-    <section class="kid" id="kid" aria-label="子どもと話そう" hidden>
-      <div class="kid-head"><span class="label">子どもと話そう</span><button class="go-sm" id="kid-go">もとの記事</button></div>
-      <p class="say" id="kid-say"></p>
-      <p class="ask" id="kid-ask"></p>
     </section>
 
     <section class="sec" id="word-sec" hidden>
@@ -2904,11 +2887,6 @@ const DAY = {
   "d": "貸したお金が返ってこないのでは、という心配が広がること。",
   "use": "「コアウィーブの信用不安で、半導体株がまとめて売られたんだね」"
  },
- "kid": {
-  "i": 17,
-  "say": "いま、インフルエンザという病気にかかる人が、去年の同じころの5倍くらいいるんだって。お休みになるクラスもたくさんあるんだよ。",
-  "ask": "おうちに帰ったら、まず何をする？"
- },
  "quiz": [
   {
    "q": "15日の日経平均の急落のきっかけになった、AI向けクラウドの米国の会社は？",
@@ -2959,7 +2937,7 @@ const TKEY = KEY.replace(/-read$/, '-think');
 const RKEY = KEY.replace(/-read$/, '-review');
 const LOGKEY = 'brief-log', KNOWNKEY = 'brief-known', SKEY = 'brief-scale', THEMEKEY = 'brief-theme', CKEY = 'brief-compact';
 const $ = id => document.getElementById(id);
-const D = Object.assign({ sum: [], picks: [], smile: null, cal: [], drill: null, word: null, kid: null, quiz: [] }, DAY);
+const D = Object.assign({ sum: [], picks: [], smile: null, cal: [], drill: null, word: null, quiz: [] }, DAY);
 
 /* ways of thinking: what each one is, and the questions to reach for */
 const TYPES = {
@@ -3022,7 +3000,6 @@ const wd = k => '日月火水木金土'[ymd(k).getUTCDay()];
 const quiz = arr(D.quiz).filter(q => q && typeof q.q === 'string' && arr(q.opts).length >= 2 && Number.isInteger(q.a));
 const drill = D.drill && str(D.drill.q) ? D.drill : null;
 const word = D.word && str(D.word.t) && str(D.word.d) ? D.word : null;
-const kid = D.kid && validIdx(D.kid.i) && str(D.kid.say) ? D.kid : null;
 const cal = arr(D.cal).filter(c => c && str(c.t) && isK(dk(c.d)));
 const thinkIds = S.map((s, i) => thinkOf(s) ? i : -1).filter(i => i >= 0);
 
@@ -3165,7 +3142,7 @@ function status() {
   $('tb-log').textContent = st.n ? `🔥${st.n}` : '';
   $('tb-log').dataset.done = '0';
   $('ns-think').textContent = [drill ? 'ニュースをつなげる問い' : '', thinkIds.length ? `記事の問い${thinkIds.length}つ` : '',
-    kid ? '子どもと話そう' : '', word ? '今日の言葉' : ''].filter(Boolean).join('・');
+    word ? '今日の言葉' : ''].filter(Boolean).join('・');
   $('ns-quiz').textContent = [quiz.length ? `今日の${quiz.length}問` : '', reviewQs.length ? `ふりかえり${reviewQs.length}問` : '']
     .filter(Boolean).join(' + ') + (q.a ? `（${q.a + rv.a}問回答ずみ）` : '');
 }
@@ -3369,13 +3346,6 @@ $('tlist').addEventListener('click', e => {
   const b = e.target.closest('.tcard'); if (b) open(+b.dataset.i, 'think');
 });
 
-if (kid) {
-  $('kid').hidden = false;
-  $('kid-say').textContent = kid.say;
-  $('kid-ask').hidden = !str(kid.ask);
-  $('kid-ask').innerHTML = str(kid.ask) ? `<span>聞いてみよう</span>${esc(kid.ask)}` : '';
-  $('kid-go').addEventListener('click', () => open(kid.i));
-}
 if (word) {
   $('word-sec').hidden = false;
   $('word-t').textContent = word.t;

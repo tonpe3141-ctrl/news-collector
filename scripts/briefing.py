@@ -15,7 +15,7 @@
       --prev には公開中のページ（前回分）を渡す。前回分を「過去の記録」（const PAST）の先頭に足して引き継ぐ。
 
 --favs は今朝調べたお気に入りワードの JSON 配列（例: ["東京ガス"]）。省略時は登録なし（[]）として扱う。
---day は「今日を3行で」「まずはこの3本」「ほっとひと息」「これからの予定」「子どもと話そう」「ニュースクイズ」などのデータ（JSON オブジェクト）。
+--day は「今日を3行で」「まずはこの3本」「ほっとひと息」「これからの予定」「ニュースクイズ」などのデータ（JSON オブジェクト）。
 
 標準ライブラリのみで動く（Python 3.9 以上）。
 """
@@ -49,14 +49,13 @@ DRILL_Q_MAX, DRILL_STEP_MAX, DRILL_VIEW_MAX = 80, 60, 220
 WORD_T_MAX, WORD_D_MAX, WORD_USE_MAX = 20, 80, 80
 SUM_N, SUM_MAX = 3, 70     # 今日を3行で: 行数・1行の最大字数
 CAL_N, CAL_T_MAX = 6, 40   # これからの予定: 最大の件数・1件の最大字数
-KID_SAY_MAX, KID_ASK_MAX = 100, 40  # 子どもと話そう: 説明・問いかけの最大字数
 PAST_DAYS = 60             # 過去の記録（const PAST）に残す日数（言葉帳・過去のまとめ）
 PAST_DETAIL_DAYS = 14      # そのうち見出しとクイズまで残す日数（ページを重くしすぎないため）
 PICKS_N = 3                # まずはこの3本
 QUIZ_N, QUIZ_OPTS = 3, 3   # クイズの問題数・選択肢の数
 KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'tl', 'terms', 'dig',
         'think', 'talk', 'qa', 'ask', 'upd', 'rel', 'srcs']
-DAY_KEYS = ['sum', 'picks', 'smile', 'cal', 'drill', 'word', 'kid', 'quiz']
+DAY_KEYS = ['sum', 'picks', 'smile', 'cal', 'drill', 'word', 'quiz']
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
 DATELINE_RE = re.compile(r'(<div class="dateline">\s*<span>)\d{4}\.\d{2}\.\d{2} [A-Z]{3}(</span>)')
@@ -391,7 +390,7 @@ def validate(data, favs=()):
 
 
 def validate_day(day, data, today=None):
-    """特集データ（今日を3行で・まずはこの3本・ほっとひと息・予定・子どもと話そう・クイズなど）を検証する。(errors, warnings) を返す。"""
+    """特集データ（今日を3行で・まずはこの3本・ほっとひと息・予定・クイズなど）を検証する。(errors, warnings) を返す。"""
     errs, warns = [], []
     if not isinstance(day, dict):
         return ['特集データがオブジェクト（{...}）になっていません'], []
@@ -452,21 +451,6 @@ def validate_day(day, data, today=None):
                 errs.append(f'{p}.i は関係する記事のインデックスか null にしてください（0〜{n - 1}）')
             if FOREIGN_RE.search(c['t']):
                 errs.append(f'{p} 日本語以外の文字が混ざっています')
-
-    kid = day['kid']
-    if kid is not None:
-        if not (isinstance(kid, dict) and sorted(kid) == ['ask', 'i', 'say'] and is_str(kid['say']) and isinstance(kid['ask'], str)):
-            errs.append('kid（子どもと話そう）は {i, say, ask} か null にしてください')
-        else:
-            if not is_idx(kid['i']):
-                errs.append(f'kid.i は元の記事のインデックスにしてください（0〜{n - 1}）')
-            for k, mx in (('say', KID_SAY_MAX), ('ask', KID_ASK_MAX)):
-                if len(kid[k]) > mx:
-                    errs.append(f'kid.{k} が {len(kid[k])} 字です（最大 {mx} 字）')
-            if is_str(kid['ask']) and not kid['ask'].rstrip().endswith(('？', '?')):
-                warns.append('kid.ask が問いかけ（？）で終わっていません')
-            if FOREIGN_RE.search(kid['say'] + kid['ask']):
-                errs.append('kid に日本語以外の文字が混ざっています')
 
     dr = day['drill']
     if dr is not None:
