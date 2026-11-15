@@ -145,6 +145,12 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .streak .sep{font-style:normal;color:var(--rule);}
 .streak .nudge{flex-basis:100%;font-family:var(--gothic);font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.02em;}
 
+/* the page is older than today: say so, and how to get the new one */
+.stale{
+  margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--ng);background:var(--ng-wash);border-radius:0 2px 2px 0;
+  font-size:12px;font-weight:700;line-height:1.65;
+}
+
 .top{padding:0 var(--pad) 18px;}
 
 /* rundown strip — one mark per story, gapped by section */
@@ -298,6 +304,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   color:var(--ink-soft);margin:10px 0 0;
 }
 .favs-note[data-err="1"]{color:var(--accent);font-weight:600;}
+.favs-note:empty{display:none;}
+.favs-none{font-size:11.5px;line-height:1.7;color:var(--ink-faint);margin:10px 0 0;}
 
 /* ── article view ── */
 .article{
@@ -310,7 +318,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .article[data-open="1"]{visibility:visible;opacity:1;transform:none;}
 .article[data-scale="0"]{--rs:.92;}
 .article[data-scale="2"]{--rs:1.12;}
-.article-inner{max-width:660px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 56px);}
+.article-inner{max-width:660px;margin:0 auto;padding-bottom:28px;}
 
 .abar{
   position:sticky;top:0;z-index:5;
@@ -486,16 +494,21 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 }
 .srcs .host{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);flex:0 0 auto;}
 
-/* end of an article: progress and the way on */
-.fin{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:34px var(--pad) 0;padding:13px 14px 13px 16px;border:1px solid var(--rule);border-radius:2px;
+/* always within reach while reading: how far down, how many left, and the way on */
+.adock{
+  position:sticky;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
-.fin .s{font-size:13px;font-weight:700;color:var(--ink-soft);}
-.fin .s b{color:var(--ok);margin-right:4px;}
-.fin button{
-  flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:2px;
-  background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;
+.adock .bar{display:block;height:2px;margin-top:-1px;width:calc(var(--p,0) * 100%);background:var(--accent-mark);}
+.adock-in{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:660px;margin:0 auto;padding:8px var(--pad);
+}
+.adock .s{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+.adock .s b{color:var(--ok);margin-right:4px;}
+.adock button{
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:40px;padding:0 14px 0 16px;border-radius:2px;
+  background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;
 }
 
 .anav{
@@ -823,6 +836,7 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
     </div>
     <h1>今日の<span class="kicker">20本</span></h1>
     <button class="streak" id="streak" aria-label="今日の記録を見る"></button>
+    <p class="stale" id="stale" role="status" hidden></p>
   </header>
 
   <!-- 読む -->
@@ -863,6 +877,7 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
         <button class="favs-edit" id="fav-edit" aria-pressed="false" hidden>編集</button>
       </div>
       <div class="favs-words" id="fav-words"></div>
+      <p class="favs-none" id="fav-none" hidden></p>
       <form class="favs-form" id="fav-form" hidden>
         <input id="fav-input" type="text" maxlength="30" placeholder="例: 東京ガス" autocomplete="off" enterkeyhint="done" aria-label="追加するワード">
         <button type="submit" id="fav-add">追加</button>
@@ -1083,14 +1098,16 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
       <ul class="srcs" id="a-srcs"></ul>
     </section>
 
-    <div class="fin"><span class="s" id="fin-s"></span><button id="fin-b"></button></div>
-
     <nav class="anav">
       <button id="prev"><span class="dir">PREV</span><span class="t" id="prev-t"></span></button>
       <button id="next" class="next"><span class="dir">NEXT</span><span class="t" id="next-t"></span></button>
     </nav>
 
     <div class="colophon">2026.10.19 日次ブリーフィング<br>複数の報道機関の記事をもとに構成</div>
+  </div>
+  <div class="adock">
+    <i class="bar" id="a-prog" aria-hidden="true"></i>
+    <div class="adock-in"><span class="s" id="fin-s"></span><button id="fin-b"><span id="fin-t"></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
 </div>
 
@@ -1104,7 +1121,7 @@ const S = [
    "JERA"
   ],
   "emoji": "⚡",
-  "title": "JERA、豪州のLNG事業ウィートストーンの関連会社の持ち分を50.1%に引き上げ",
+  "title": "JERA、豪LNG事業ウィートストーン関連会社の持ち分を50.1%に",
   "lead": "JERAが、豪州のLNG事業ウィートストーンに関わる会社の持ち分を50.1%に引き上げ、取得は10月2日に完了しました。",
   "figs": [
    {
@@ -1350,7 +1367,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "📢",
-  "title": "フランスで物価高や教育に抗議する55万人デモ　一部が暴徒化し中部リモージュの市庁舎がほぼ全焼",
+  "title": "フランスで55万人が物価高に抗議デモ　リモージュ市庁舎がほぼ全焼",
   "lead": "フランス各地で17日に物価高対策や教育環境の改善を求める大規模なデモがあり、一部が暴徒化して中部リモージュの市庁舎がほぼ全焼しました。",
   "figs": [
    {
@@ -1432,7 +1449,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "📜",
-  "title": "トランプ氏が対ロシア制裁の大半を免除　ゼレンスキー氏は「攻撃を続けさせるだけ」と反発",
+  "title": "トランプ氏が対ロシア制裁の大半を免除　ウクライナは反発",
   "lead": "トランプ米大統領は、超党派の対ロシア制裁法にもとづく制裁の大部分を適用しない大統領令に署名しました。",
   "figs": [
    {
@@ -1512,7 +1529,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "🚒",
-  "title": "カナダ西部の軍基地で大規模火災　少なくとも7人死亡、首相は「軍にとって最悪の悲劇の一つ」",
+  "title": "カナダ西部の軍基地で大規模火災　少なくとも7人死亡",
   "lead": "カナダ西部アルバータ州のウェインライト基地で17日に大規模な火災があり、少なくとも7人が亡くなり、数十人がけがをしました。",
   "figs": [
    {
@@ -1572,7 +1589,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "🛢️",
-  "title": "ブレント原油は105ドル台　ホルムズ海峡の攻撃が続き、週間では上昇の見通し",
+  "title": "ブレント原油は105ドル台　ホルムズ海峡で攻撃続く",
   "lead": "原油の国際的な指標であるブレント原油は1バレル105ドル台で推移し、ホルムズ海峡での攻撃が続くなか、週間では値上がりする見通しです。",
   "figs": [
    {
@@ -1661,7 +1678,7 @@ const S = [
   "cat": "政治",
   "kw": [],
   "emoji": "📊",
-  "title": "高市内閣の支持率は42.4%で5カ月連続の下落　時事通信10月調査、発足後の最低を更新",
+  "title": "高市内閣の支持率42.4%　5カ月連続で下がり発足後最低",
   "lead": "時事通信の10月の世論調査で、高市内閣の支持率は前月より1.7ポイント低い42.4%となり、5カ月連続で下がりました。",
   "figs": [
    {
@@ -1813,7 +1830,7 @@ const S = [
   "cat": "政治",
   "kw": [],
   "emoji": "🛒",
-  "title": "消費減税法案、20日に衆院で審議入り　食料品の消費税を2年間1%に、野党は財源を追及へ",
+  "title": "消費減税法案、20日に衆院で審議入り　野党は財源を追及へ",
   "lead": "食料品の消費税率を2027年4月から2年間、8%から1%に下げる法案が、20日の衆院本会議で審議入りします。",
   "figs": [
    {
@@ -1900,7 +1917,7 @@ const S = [
    "キオクシア"
   ],
   "emoji": "📉",
-  "title": "日経平均が3318円安、歴代3位の下げ幅　米コアウィーブの信用不安でAI・半導体株が急落",
+  "title": "日経平均が3318円安、歴代3位の下げ幅　AI・半導体株が急落",
   "lead": "15日の日経平均株価は前日より3318円安い6万4425円で終わり、米コアウィーブの信用不安をきっかけにAI・半導体関連株が大きく売られました。",
   "figs": [
    {
@@ -1986,7 +2003,7 @@ const S = [
   "cat": "経済",
   "kw": [],
   "emoji": "🗓️",
-  "title": "週明けの日経平均は大きく下げて始まる可能性　夜間の先物は1890円安、21日の米メタ決算が焦点",
+  "title": "週明けの日経平均は大幅安で始まる可能性　先物は1890円安",
   "lead": "夜間取引の日経平均先物が日中の清算値より1890円安い6万3630円で終わり、19日の東京株式市場は大きく下げて始まる可能性があります。",
   "figs": [
    {
@@ -2054,7 +2071,7 @@ const S = [
   "cat": "経済",
   "kw": [],
   "emoji": "💵",
-  "title": "米9月の消費者物価は前年比3.7%で予想を上回る　ドル円は157円台、日米の利上げ判断は12月に焦点",
+  "title": "米9月の消費者物価は前年比3.7%上昇　市場予想を上回る",
   "lead": "米国の9月の消費者物価は前年比3.7%上がり、市場の予想3.6%を上回りましたが、ドル円は159円に届かず157円台へ戻りました。",
   "figs": [
    {
@@ -2140,7 +2157,7 @@ const S = [
   "cat": "経済",
   "kw": [],
   "emoji": "🛍️",
-  "title": "9月の全国消費者物価は23日に発表　総合・コアともに前年比2.1%の上昇が想定",
+  "title": "9月の全国消費者物価は23日発表　前年比2.1%上昇の想定",
   "lead": "23日に発表される日本の9月の全国消費者物価指数は、総合・コアとも前年比2.1%の上昇が想定されています。",
   "figs": [
    {
@@ -2204,7 +2221,7 @@ const S = [
   "cat": "テック",
   "kw": [],
   "emoji": "🖥️",
-  "title": "マイクロソフトが自社開発のAI半導体「マイア300」を発表　2027年に本格導入、日本にも配備",
+  "title": "マイクロソフトが自社AI半導体「マイア300」を発表",
   "lead": "マイクロソフトは12日、AIの推論向けの次世代自社チップ「マイア300」を発表し、2027年から導入すると明らかにしました。",
   "figs": [
    {
@@ -2275,7 +2292,7 @@ const S = [
   "cat": "テック",
   "kw": [],
   "emoji": "✨",
-  "title": "グーグルの新AI「Gemini 4 Argon」が一般提供を開始　API料金は入力100万トークンで2ドル",
+  "title": "グーグルの新AI「Gemini 4 Argon」が一般提供を開始",
   "lead": "グーグルは13日（現地時間）、最上位の新AIモデル「Gemini 4 Argon」の一般提供を始めました。",
   "figs": [
    {
@@ -2347,7 +2364,7 @@ const S = [
   "cat": "社会",
   "kw": [],
   "emoji": "🌀",
-  "title": "台風30号は18日夜から一時「猛烈な」勢力に発達の予想　23日ごろ沖縄の南へ、その後の進路は不確実",
+  "title": "台風30号、一時「猛烈な」勢力に発達の予想　23日ごろ沖縄の南へ",
   "lead": "非常に強い台風30号（チャンパー）は、18日にマリアナ諸島付近を西へ進み、23日ごろ沖縄の南の海上に達する見込みです。",
   "figs": [
    {
@@ -2433,7 +2450,7 @@ const S = [
   "cat": "社会",
   "kw": [],
   "emoji": "🤒",
-  "title": "インフルエンザの患者が昨年同時期の約5倍に　1医療機関あたり12.81人、学級閉鎖も増える",
+  "title": "インフルエンザ患者が昨年同時期の約5倍に　学級閉鎖も増える",
   "lead": "厚生労働省は16日、10月5〜11日の週のインフルエンザの患者数が、定点医療機関1か所あたり12.81人だったと発表しました。",
   "figs": [
    {
@@ -2502,7 +2519,7 @@ const S = [
   "cat": "社会",
   "kw": [],
   "emoji": "🐻",
-  "title": "クマによる人身被害、9月までに68人（死者6人）　冬眠前の秋は活発化、宮城は県全域に出没注意報",
+  "title": "クマの人身被害、9月までに68人　宮城は県全域に出没注意報",
   "lead": "環境省の速報値では、今年度のクマによる人身被害は9月時点で死者6人を含む68人にのぼり、冬眠前の秋は注意が必要です。",
   "figs": [
    {
@@ -2615,7 +2632,7 @@ const S = [
   "cat": "スポーツ",
   "kw": [],
   "emoji": "⚾",
-  "title": "日本シリーズはDeNA対ソフトバンクに　24日に横浜で開幕、2024年と同じ顔合わせ",
+  "title": "日本シリーズはDeNA対ソフトバンク　24日に横浜で開幕",
   "lead": "DeNAが17日に阪神に4連勝して日本シリーズ進出を決め、ソフトバンクとの対戦が決まりました。",
   "figs": [
    {
@@ -3058,7 +3075,7 @@ function writeLog() {
   ks.slice(0, Math.max(0, ks.length - 400)).forEach(k => delete log[k]);
   store.set(LOGKEY, log);
 }
-function history() {
+function dayLog() {
   const log = Object.assign({}, obj(store.get(LOGKEY, {})));
   store.keys().forEach(key => {        // days read before the log existed
     const m = /^brief-(\d{8})-read$/.exec(key);
@@ -3123,10 +3140,21 @@ document.addEventListener('click', e => {
 });
 $('streak').addEventListener('click', () => setTab('log', 'top'));
 
+/* an old page — the morning update has not arrived, or this tab was left open overnight (the update lands about 7:00 JST) */
+function stale() {
+  const now = new Date(Date.now() + 9 * 36e5), k = now.toISOString().slice(0, 10).replace(/-/g, '');
+  const age = dayDiff(k, DK), late = now.getUTCHours() * 60 + now.getUTCMinutes() >= 7 * 60 + 45;
+  const old = age >= 2 || (age === 1 && late);
+  $('stale').hidden = !old;
+  if (old) $('stale').textContent = `この号は${md(DK)}（${wd(DK)}）の版です。新しい号が出ていれば、ページを読み込み直すと表示されます。`;
+}
+stale();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) stale(); });
+
 /* status: the line under the title, the tab badges, and the day log */
 function status() {
   writeLog();
-  const st = streakOf(history()), q = quizStat(), rv = reviewStat();
+  const st = streakOf(dayLog()), q = quizStat(), rv = reviewStat();
   const bits = [];
   if (st.n) bits.push(`<span class="fire">🔥 ${st.n}日連続</span>`);
   bits.push(`読んだ ${read.size}/${S.length}`);
@@ -3372,7 +3400,7 @@ function typeCounts() {
   return c;
 }
 function renderLog() {
-  const log = history(), st = streakOf(log);
+  const log = dayLog(), st = streakOf(log);
   const days = Object.keys(log).filter(k => isK(k) && active(log[k])).sort();
   let best = 0, run = 0, prev = '';
   days.forEach(k => { run = prev && dayDiff(k, prev) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = k; });
@@ -3468,14 +3496,16 @@ $('set-theme').addEventListener('click', e => {
 $('reset').addEventListener('click', () => { read.clear(); save(); paint(); toast('今日の既読をリセットしました'); });
 
 /* glossary words in the body: the first mention of each term becomes a tap-to-open word */
+let marked = new Set();
 function markTerms(paras, terms) {
   const marks = paras.map(() => []);
+  marked = new Set();
   terms.forEach((t, k) => {
     const inner = (t.t.match(/[（(](.+?)[）)]/) || [])[1];
     const names = [t.t, t.t.split(/[（(]/)[0], inner].filter(n => n && n.length >= 2);
     for (const n of names) for (let p = 0; p < paras.length; p++) {
       const at = paras[p].indexOf(n);
-      if (at >= 0 && !marks[p].some(m => at < m.e && at + n.length > m.s)) { marks[p].push({ s: at, e: at + n.length, k }); return; }
+      if (at >= 0 && !marks[p].some(m => at < m.e && at + n.length > m.s)) { marks[p].push({ s: at, e: at + n.length, k }); marked.add(k); return; }
     }
   });
   let any = false;
@@ -3500,6 +3530,12 @@ $('a-body').addEventListener('click', e => {
 });
 
 /* ── article ── */
+let pushed = false;
+function progress() {
+  const a = $('article'), max = a.scrollHeight - a.clientHeight;
+  $('a-prog').style.setProperty('--p', max > 0 ? Math.min(1, a.scrollTop / max).toFixed(3) : 1);
+}
+$('article').addEventListener('scroll', progress, { passive: true });
 function open(i, focus) {
   const s = S[i]; current = i;
   $('back-t').textContent = { read: '一覧', think: '考える', quiz: 'クイズ', log: '記録' }[tab];
@@ -3527,8 +3563,9 @@ function open(i, focus) {
   $('a-tl').innerHTML = s.tl.map(t =>
     `<li><span class="d">${esc(t.d)}</span><span class="t">${esc(t.t)}</span></li>`).join('');
 
-  $('a-terms-block').hidden = s.terms.length === 0;
-  $('a-terms').innerHTML = s.terms.map(t =>
+  const rest = s.terms.filter((t, k) => !marked.has(k));
+  $('a-terms-block').hidden = rest.length === 0;
+  $('a-terms').innerHTML = rest.map(t =>
     `<div class="term"><dt>${esc(t.t)}</dt><dd>${esc(t.d)}</dd></div>`).join('');
 
   $('a-dig').innerHTML = s.dig.map(d => `<li>${esc(d)}</li>`).join('');
@@ -3576,14 +3613,18 @@ function open(i, focus) {
 
   read.add(i); save(); paint();
   const left = S.length - read.size, nx = nextUnread(i);
-  $('fin-s').innerHTML = left ? `<b>✓</b>読了 · 残り${left}本` : '<b>✓</b>今日の記事をすべて読みました';
-  $('fin-b').textContent = nx >= 0 ? '次の未読へ' : 'クイズに挑戦';
+  $('fin-s').innerHTML = left ? `残り${left}本` : '<b>✓</b>すべて読みました';
+  $('fin-t').textContent = nx >= 0 ? '次の未読へ' : 'クイズに挑戦';
   $('fin-b').dataset.i = nx;
+  $('fin-b').setAttribute('aria-label', nx >= 0 ? `次の未読へ: ${S[nx].title}` : 'クイズに挑戦');
 
   $('article').dataset.open = '1';
   document.documentElement.style.overflow = 'hidden';
   $('article').scrollTop = 0;
+  progress();
   $('article').focus({ preventScroll: true });
+  // the phone's back gesture closes the article instead of leaving the page
+  if (!pushed) try { history.pushState({ brief: 'article' }, ''); pushed = true; } catch (e) {}
   if (focus === 'think' && th) requestAnimationFrame(() => $('a-think').scrollIntoView({ block: 'start' }));
 }
 
@@ -3606,7 +3647,7 @@ $('talk-copy').addEventListener('click', () => {
 });
 $('fin-b').addEventListener('click', () => {
   const i = +$('fin-b').dataset.i;
-  if (i >= 0) open(i); else { close(); setTab('quiz', 'top'); }
+  if (i >= 0) open(i); else { leave(); setTab('quiz', 'top'); }
 });
 
 function close() {
@@ -3619,7 +3660,17 @@ function close() {
   if (tab === 'log') renderLog();
 }
 
-$('back').addEventListener('click', close);
+/* leaving by the button also takes back the history entry that open() added */
+function leave() {
+  const p = pushed; pushed = false; close();
+  if (p) try { history.back(); } catch (e) {}
+}
+window.addEventListener('popstate', () => {
+  if (!pushed) return;
+  pushed = false;
+  if ($('article').dataset.open === '1') close();
+});
+$('back').addEventListener('click', leave);
 $('prev').addEventListener('click', () => current > 0 && open(current - 1));
 $('next').addEventListener('click', () => current < S.length - 1 && open(current + 1));
 $('size').addEventListener('click', () => {
@@ -3628,7 +3679,7 @@ $('size').addEventListener('click', () => {
 document.addEventListener('keydown', e => {
   if ($('article').dataset.open !== '1') return;
   if (e.target.closest && e.target.closest('textarea')) return;
-  if (e.key === 'Escape') close();
+  if (e.key === 'Escape') leave();
   if (e.key === 'ArrowLeft' && current > 0) open(current - 1);
   if (e.key === 'ArrowRight' && current < S.length - 1) open(current + 1);
 });
@@ -3648,7 +3699,10 @@ function renderFavs() {
   $('fav-form').hidden = !(editable && editing);
   $('fav-add').disabled = saving || words.length >= FAV_MAX;
   $('fav-input').disabled = saving || words.length >= FAV_MAX;
-  $('fav-words').innerHTML = words.map(w => {
+  const none = editing ? [] : words.filter(w => FAV.includes(w) && !hits(w));
+  $('fav-none').hidden = none.length === 0;
+  $('fav-none').textContent = none.length ? `今日は該当なし: ${none.join('・')}` : '';
+  $('fav-words').innerHTML = words.filter(w => !none.includes(w)).map(w => {
     const n = hits(w);
     const st = !FAV.includes(w) ? '<span class="st">次回から</span>'
       : n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
@@ -3664,7 +3718,7 @@ function renderFavs() {
     ? (editable ? '「編集」から会社名や人名などを登録すると、毎朝7時の更新でそのワードに関するニュースを探して「お気に入り」に載せます。'
                 : 'お気に入りワードはまだ登録されていません。')
     : editing ? `最大${FAV_MAX}個まで。追加・削除したワードは次の朝7時の更新から反映されます。`
-    : '数字は今日の該当ニュースの本数です。押すとそのワードの記事だけを表示します。');
+    : none.length < words.length ? '数字は今日の該当ニュースの本数です。押すとそのワードの記事だけを表示します。' : '');
 }
 
 async function saveWords(next) {

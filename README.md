@@ -14,6 +14,9 @@ Claude のルーティン「日次ニュースブリーフィング」（毎日 
 | まずはこの3本・ほっとひと息 | どれから読むか迷わない。重い話題ばかりにならない |
 | これからの予定 | 今週の発表日・採決・試合などがわかり、その日にまた見たくなる |
 | 続きから・見出しだけ | 未読の記事へ1タップで進む。見出しだけにすると一覧が2倍速く見渡せる |
+| 短い見出し（36字以内） | スマホの一覧で2行に収まり、流し読みできる |
+| お気に入りワードの折りたたみ | 今日ニュースがあったワードだけを並べ、該当なしのワードは1行にまとめる |
+| 古い号のお知らせ | 朝の更新が届いていない・前の日のまま開いているとき、日付と読み込み直しを案内する |
 | 分野の色・絵文字・「続報」「くらし」の印 | 見出しを読む前に、分野と中身、前回の続きか、暮らしに関係するかの見当がつく |
 
 **記事**
@@ -21,10 +24,11 @@ Claude のルーティン「日次ニュースブリーフィング」（毎日 
 | しかけ | ねらい |
 |---|---|
 | 続報・前回からの変化 | 前に載せた出来事のその後を、前回との違いで追える |
-| 本文中の用語（点線） | 押すとその場で意味が出る。読む流れを止めない |
+| 本文中の用語（点線） | 押すとその場で意味が出る。読む流れを止めない（本文に出てこない用語だけ、下に「用語」としてまとめる） |
 | 考える（思考の型・自分の考え・ヒント・一例） | 型の名前を押すとコツと定番の問いが出る。自分の考えを書いて（端末にだけ保存）から一例と比べる |
 | 話のネタ・聞かれたら・聞いてみる（コピーできる） | 家族や同僚にそのまま話せる一言、突っ込まれたときの答え、会話が続く質問 |
-| 読了・次の未読へ | 記事の最後から、まだ読んでいない記事へそのまま進める |
+| 下の固定バー（残りの本数・次の未読へ・読み進みの線） | 記事のどこにいても1タップで次の未読へ進める。最後までスクロールしなくてよい |
+| スマホの「戻る」操作 | 記事を開いているときは、ページを離れずに一覧へ戻る |
 
 **考える**
 
@@ -60,7 +64,7 @@ Claude のルーティン「日次ニュースブリーフィング」（毎日 
 |---|---|
 | `BRIEFING_TASK.md` | ルーティンが毎回読む手順書（ニュースの選び方・記事の型・文章のルール・公開手順） |
 | `scripts/briefing.py` | 記事データ・特集データの検証と、HTML の7か所（記事データ・特集データ・お気に入りワード・過去の記録・日付2か所・既読キー）の差し替え。前回のページから過去の記録を引き継ぐ |
-| `template/briefing.html` | ページのデザインの正本。ルーティンは毎朝これを土台に組み立てる（見本として 2026.10.19 分のデータと、過去の記録 2026.10.12 分入り） |
+| `template/briefing.html` | ページのデザインの正本。ルーティンは毎朝これを土台に組み立てる（見本として 2026.10.19 分のデータと、過去の記録 2026.10.12 分入り）。中身は `<title>` から始まり、`<html>` や文字コードの指定は公開先が足す |
 
 ## お気に入りワード
 
@@ -77,7 +81,7 @@ Python 3.9 以上、追加のライブラリは不要です。
 python3 scripts/briefing.py date                                   # JST の今日（例: 2026.10.04 SUN）
 python3 scripts/briefing.py extract --html work/current.html --out work/previous.json [--day-out work/previous_day.json]
 python3 scripts/briefing.py history --html work/current.html             # 前回と過去の見出し（続報さがし用）
-python3 scripts/briefing.py check --data work/articles.json --day work/day.json --favs work/favorites.json   # 検証のみ
+python3 scripts/briefing.py check --data work/articles.json --day work/day.json --favs work/favorites.json [--prev work/current.html]   # 検証のみ
 python3 scripts/briefing.py build --html template/briefing.html --prev work/current.html --data work/articles.json --day work/day.json --favs work/favorites.json --out work/briefing.html
 ```
 
@@ -88,7 +92,7 @@ python3 scripts/briefing.py build --html template/briefing.html --prev work/curr
 ## 手順を変えたいとき
 
 ニュースの本数・分野の内訳・文章のルールなどは `BRIEFING_TASK.md` を編集して main に push すれば、次回の実行から反映されます。
-本数や字数の機械チェックを変えるときは、`scripts/briefing.py` の先頭にある定数（`TOTAL`、`BODY_MIN`、`BODY_MAX`、`TALK_MAX`、`UPD_MAX`、`THINK_TYPES`、`CAL_N`、`QUIZ_N` など）。思考の型を増やすときは、`template/briefing.html` の `TYPES`（型の説明と定番の問い）にも足してくださいもあわせて直してください。
+本数や字数の機械チェックを変えるときは、`scripts/briefing.py` の先頭にある定数（`TOTAL`、`TITLE_MAX`、`BODY_MIN`、`BODY_MAX`、`TALK_MAX`、`UPD_MAX`、`THINK_TYPES`、`CAL_N`、`QUIZ_N` など）もあわせて直してください。思考の型を増やすときは、`template/briefing.html` の `TYPES`（型の説明と定番の問い）にも足してください。
 
 デザインを変えたいときは `template/briefing.html` を編集して main に push します。次の朝の実行から公開中のページに反映されます。書き換えの目印（`const S = [`〜`\n];`、`const DAY = {`〜`\n};`、`const FAV = [...]`、`const PAST = [`〜`\n];`、日付2か所、`const KEY`）は消さないでください。
 

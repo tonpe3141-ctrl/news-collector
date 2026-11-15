@@ -8,7 +8,7 @@
       既存 HTML から記事データ（const S）を JSON として取り出す。
   python3 scripts/briefing.py history --html work/current.html
       既存 HTML から、前回と過去の日の見出しを日付ごとに表示する（続報さがし・重複よけ用）。
-  python3 scripts/briefing.py check --data work/articles.json --day work/day.json [--favs work/favorites.json]
+  python3 scripts/briefing.py check --data work/articles.json --day work/day.json [--favs work/favorites.json] [--prev work/current.html]
       記事データと「今日の特集」データを手順書のルールで検証する。エラーがあれば終了コード 1。
   python3 scripts/briefing.py build --html template/briefing.html --prev work/current.html --data work/articles.json --day work/day.json [--favs work/favorites.json] --out work/briefing.html
       検証に通ったら、許可された7か所（記事データ・特集データ・お気に入りワード・過去の記録・日付2か所・既読キー）だけを書き換えた HTML を出力する。
@@ -34,6 +34,8 @@ TOTAL = 20                 # お気に入り以外の記事数
 FAV_MAX = 10               # お気に入り記事の上限（ワードの上限と同じ）
 FAV_PER_WORD = 2           # 1ワードあたりのお気に入り記事の目安
 FAV_LEN = 30               # ワードの最大文字数（ページ側と同じ）
+TITLE_MAX = 36             # 見出しの最大字数（スマホの一覧で2行に収まる長さ）
+LEAD_MAX = 80              # リード文の目安（これを超えたら注意）
 BODY_MIN, BODY_MAX = 120, 180
 TALK_MAX = 80              # 話のネタ（talk）の最大字数
 UPD_MAX = 80               # 続報（upd）: 前回からの変化の最大字数
@@ -163,6 +165,18 @@ def carry_past(prev_html, d):
     return past, f'過去の記録: {len(past)} 日分（最新 {past[0]["d"] if past else "なし"}）'
 
 
+def past_words(html):
+    """言葉帳にすでにある言葉（ページの今日の言葉＋過去の記録）。新しい順に (日付, 言葉) を返す。"""
+    out = []
+    day, pd = extract_day(html), page_date(html)
+    if isinstance(day, dict) and isinstance(day.get('word'), dict) and pd:
+        out.append((f'{pd:%Y.%m.%d}', day['word'].get('t', '')))
+    for p in extract_past(html):
+        if isinstance(p, dict) and isinstance(p.get('word'), dict):
+            out.append((str(p.get('d', '')), p['word'].get('t', '')))
+    return [(d, t) for d, t in out if isinstance(t, str) and t]
+
+
 def is_str(x):
     return isinstance(x, str) and x.strip() != ''
 
@@ -238,6 +252,10 @@ def validate(data, favs=()):
                 errs.append(f'{p} {k} が空か文字列ではありません')
         if is_str(s['title']) and EMOJI_RE.search(s['title']):
             errs.append(f'{p} title に絵文字が入っています')
+        if is_str(s['title']) and len(s['title']) > TITLE_MAX:
+            errs.append(f'{p} title が {len(s["title"])} 字です（最大 {TITLE_MAX} 字。いちばん大事な事実1つに絞り、残りは lead に回す）')
+        if is_str(s['lead']) and len(s['lead']) > LEAD_MAX:
+            warns.append(f'{p} lead が {len(s["lead"])} 字です（目安 {LEAD_MAX} 字以内の1文）')
 
         # emoji: 記事を表す絵文字1つ
         e = s['emoji']
@@ -596,6 +614,7 @@ def main():
     p.add_argument('--data', required=True)
     p.add_argument('--day', required=True, help='今日の特集データ（JSON）')
     p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
+    p.add_argument('--prev', help='公開中のページ（前回分）。今日の言葉が過去と重なっていないかを確かめる')
     p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     p = sp.add_parser('build', help='検証して HTML を差し替える')
     p.add_argument('--html', required=True, help='デザインの正本（template/briefing.html）')
@@ -644,6 +663,10 @@ def main():
             shown += 1
         if not shown:
             print('見出しの記録がありません')
+        used = past_words(html)
+        if used:
+            print('## これまでの「今日の言葉」（同じ言葉は選ばない。分野が偏っていたら別の分野から選ぶ）')
+            print('・'.join(t for _, t in used))
         return
 
     data = load_json(a.data)
@@ -657,16 +680,21 @@ def main():
     d = parse_date(a.date)
     e2, w2 = validate_day(day, data, d)
     errs, warns = errs + e2, warns + w2
+    prev = None
+    if a.prev:
+        with open(a.prev, encoding='utf-8') as f:
+            prev = f.read()
+        wt = day['word'].get('t') if isinstance(day, dict) and isinstance(day.get('word'), dict) else None
+        for pd_, t in past_words(prev):
+            if wt == t and pd_ < f'{d:%Y.%m.%d}':
+                warns.append(f'word の「{wt}」は {pd_} の「今日の言葉」と同じです。言葉帳にない言葉を選んでください')
+                break
     report(errs, warns)
     if errs:
         sys.exit(1)
     if a.cmd == 'build':
         with open(a.html, encoding='utf-8') as f:
             html = f.read()
-        prev = None
-        if a.prev:
-            with open(a.prev, encoding='utf-8') as f:
-                prev = f.read()
         past, msg = carry_past(prev, d)
         print(msg)
         out = build(html, data, favs, day, d, past)
