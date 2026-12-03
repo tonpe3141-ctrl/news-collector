@@ -40,11 +40,8 @@ BODY_MIN, BODY_MAX = 120, 200
 BODY_N = (2, 3)            # 本文の段落数（重要な記事は3段落: 何が起きたか／背景・経緯／影響・見通し）
 BODY3_SHARE = 0.4          # 3段落の記事の割合の目安（これを下回ったら注意）
 BIZ_MAX = 80               # ビジネスの視点（biz）の最大字数
-TALK_MAX = 80              # 話のネタ（talk）の最大字数
 UPD_MAX = 80               # 続報（upd）: 前回からの変化の最大字数
 LIFE_MAX = 80              # くらしとのつながり（life）の最大字数
-QA_Q_MAX, QA_A_MAX = 40, 100  # 聞かれたら（qa）: 想定質問・答えの最大字数
-ASK_MAX = 50               # 聞いてみる（ask）の最大字数
 LIFE_SHARE = 0.75          # life を書く記事の割合の目安（これを超えたら注意。全記事に書くと目印の意味がなくなる）
 BIZ_SHARE = 0.75           # biz も同じ
 # 図解（zu）: 記事・深掘り・今日のつながりに付ける小さな図
@@ -81,7 +78,7 @@ PAST_DAYS = 60             # 過去の記録（const PAST）に残す日数（�
 PAST_DETAIL_DAYS = 14      # そのうち見出しとクイズまで残す日数（ページを重くしすぎないため）
 PICKS_N = 3                # まずはこの3本
 KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'zu', 'body', 'life', 'biz', 'tl', 'terms', 'dig',
-        'talk', 'qa', 'ask', 'upd', 'rel', 'srcs']
+        'upd', 'rel', 'srcs']
 DAY_KEYS = ['sum', 'picks', 'smile', 'zu', 'cal', 'mkt', 'deep', 'brief', 'ed']
 PAST_KEYS = ['d', 'sum', 'deep', 'mk', 'heads', 'brief']   # 過去の記録に残す項目
 
@@ -261,7 +258,7 @@ def validate(data, favs=()):
             if s['cat'] == FAVCAT and not kw:
                 errs.append(f'{p} お気に入り記事は kw にワードを1つ以上入れてください')
 
-        for k in ('title', 'lead', 'talk'):
+        for k in ('title', 'lead'):
             if not is_str(s[k]):
                 errs.append(f'{p} {k} が空か文字列ではありません')
         if is_str(s['title']) and EMOJI_RE.search(s['title']):
@@ -276,31 +273,13 @@ def validate(data, favs=()):
         if not is_str(e) or not EMOJI_ONLY_RE.fullmatch(e) or len(e) > 8:
             errs.append(f'{p} emoji は絵文字1つにしてください: {e!r}')
 
-        # talk / life / biz / ask / upd: 字数。life・biz・ask・upd は該当しなければ ""
-        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('biz', BIZ_MAX), ('ask', ASK_MAX), ('upd', UPD_MAX)):
+        # life / biz / upd: 字数。該当しなければ ""
+        for k, mx in (('life', LIFE_MAX), ('biz', BIZ_MAX), ('upd', UPD_MAX)):
             v = s[k]
             if not isinstance(v, str):
                 errs.append(f'{p} {k} は文字列にしてください（該当なしは ""）')
             elif len(v) > mx:
                 errs.append(f'{p} {k} が {len(v)} 字です（最大 {mx} 字）')
-        if is_str(s['ask']) and not s['ask'].rstrip().endswith(('？', '?')):
-            warns.append(f'{p} ask が問いかけ（？）で終わっていません')
-        if is_str(s['talk']) and s['talk'].rstrip().endswith(('？', '?')):
-            warns.append(f'{p} talk が問いかけで終わっています。問いかけは ask に書いてください')
-
-        # qa: 聞き手から出そうな質問と答え。記事で答えられなければ null
-        qa = s['qa']
-        if qa is not None:
-            if not (isinstance(qa, dict) and sorted(qa) == ['a', 'q'] and is_str(qa['q']) and is_str(qa['a'])):
-                errs.append(f'{p} qa は {{q, a}} か null にしてください')
-            else:
-                if len(qa['q']) > QA_Q_MAX:
-                    errs.append(f'{p} qa.q が {len(qa["q"])} 字です（最大 {QA_Q_MAX} 字）')
-                if len(qa['a']) > QA_A_MAX:
-                    errs.append(f'{p} qa.a が {len(qa["a"])} 字です（最大 {QA_A_MAX} 字）')
-                if not qa['q'].rstrip().endswith(('？', '?')):
-                    warns.append(f'{p} qa.q が問いかけ（？）で終わっていません')
-
         # body: 2〜3段落・各120〜200字
         if not (isinstance(s['body'], list) and BODY_N[0] <= len(s['body']) <= BODY_N[1] and all(is_str(b) for b in s['body'])):
             errs.append(f'{p} body は文字列{BODY_N[0]}〜{BODY_N[1]}要素にしてください')
@@ -368,9 +347,7 @@ def validate(data, favs=()):
         # zu: 図解。{k, t, ...} か null
         errs += [f'{p} {e}' for e in validate_zu(s['zu'])]
 
-        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life'], s['biz'], s['upd']] + list(s['body']) + list(s['dig'])
-        if isinstance(qa, dict):
-            texts += [qa.get('q', ''), qa.get('a', '')]
+        texts = [s['title'], s['lead'], s['life'], s['biz'], s['upd']] + list(s['body']) + list(s['dig'])
         if isinstance(figs, list):
             texts += [f.get('v', '') + f.get('l', '') for f in figs if isinstance(f, dict)]
         if isinstance(tl, list):
