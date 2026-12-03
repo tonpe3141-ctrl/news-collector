@@ -15,7 +15,7 @@
       --prev には公開中のページ（前回分）を渡す。前回分を「過去の記録」（const PAST）の先頭に足して引き継ぐ。
 
 --favs は今朝調べたお気に入りワードの JSON 配列（例: ["東京ガス"]）。省略時は登録なし（[]）として扱う。
---day は「今日を3行で」「まずはこの3本」「ほっとひと息」「これからの予定」「ニュースクイズ」などのデータ（JSON オブジェクト）。
+--day は「今日を3行で」「まずはこの3本」「今日のつながり」「マーケット」「深掘り」「短信」などのデータ（JSON オブジェクト）。
 
 標準ライブラリのみで動く（Python 3.9 以上）。
 """
@@ -47,12 +47,13 @@ QA_Q_MAX, QA_A_MAX = 40, 100  # 聞かれたら（qa）: 想定質問・答え�
 ASK_MAX = 50               # 聞いてみる（ask）の最大字数
 LIFE_SHARE = 0.75          # life を書く記事の割合の目安（これを超えたら注意。全記事に書くと目印の意味がなくなる）
 BIZ_SHARE = 0.75           # biz も同じ
-# 考える（think）: 思考の型。ページにはこの名前がそのまま出る
-THINK_TYPES = ['原因と結果', '立場を変える', '数字を読む', '反対から考える', '比べて考える', '自分が決めるなら', '事実と意見を分ける']
-THINK_Q_MAX, THINK_HINT_MAX, THINK_VIEW_MAX = 60, 80, 160
-THINK_SHARE = 0.5          # think を書く記事の割合の目安（これを下回ったら注意）
-DRILL_Q_MAX, DRILL_STEP_MAX, DRILL_VIEW_MAX = 80, 60, 220
-WORD_T_MAX, WORD_D_MAX, WORD_USE_MAX = 20, 80, 80
+# 図解（zu）: 記事・深掘り・今日のつながりに付ける小さな図
+ZU_KINDS = ['flow', 'vs', 'bars']
+ZU_T_MAX, ZU_NOTE_MAX = 30, 40
+ZU_FLOW_N, ZU_FLOW_T_MAX, ZU_FLOW_S_MAX = (3, 5), 20, 36
+ZU_VS_ROWS, ZU_VS_H_MAX, ZU_VS_L_MAX, ZU_VS_CELL_MAX = (2, 5), 12, 8, 28
+ZU_BARS_ROWS, ZU_BARS_L_MAX, ZU_BARS_U_MAX = (2, 6), 14, 8
+ZU_SHARE = 0.3             # zu を付ける記事の割合の目安（これを下回ったら注意）
 SUM_N, SUM_MAX = 3, 70     # 今日を3行で: 行数・1行の最大字数
 CAL_N, CAL_T_MAX = 10, 40  # これからの予定: 最大の件数・1件の最大字数
 CAL_KINDS = ['指標', '決算', '金融政策', '政治', '国際', 'くらし', 'スポーツ', 'その他']
@@ -79,10 +80,10 @@ ED_N_MAX, ED_T_MAX, ED_SAY_MAX, ED_POINT_MAX = 8, 40, 90, 160
 PAST_DAYS = 60             # 過去の記録（const PAST）に残す日数（言葉帳・過去のまとめ）
 PAST_DETAIL_DAYS = 14      # そのうち見出しとクイズまで残す日数（ページを重くしすぎないため）
 PICKS_N = 3                # まずはこの3本
-QUIZ_N, QUIZ_OPTS = 3, 3   # クイズの問題数・選択肢の数
-KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'biz', 'tl', 'terms', 'dig',
-        'think', 'talk', 'qa', 'ask', 'upd', 'rel', 'srcs']
-DAY_KEYS = ['sum', 'picks', 'smile', 'cal', 'mkt', 'deep', 'brief', 'ed', 'drill', 'word', 'quiz']
+KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'zu', 'body', 'life', 'biz', 'tl', 'terms', 'dig',
+        'talk', 'qa', 'ask', 'upd', 'rel', 'srcs']
+DAY_KEYS = ['sum', 'picks', 'smile', 'zu', 'cal', 'mkt', 'deep', 'brief', 'ed']
+PAST_KEYS = ['d', 'sum', 'deep', 'mk', 'heads', 'brief']   # 過去の記録に残す項目
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
 DATELINE_RE = re.compile(r'(<div class="dateline">\s*<span>)\d{4}\.\d{2}\.\d{2} [A-Z]{3}(</span>)')
@@ -155,14 +156,9 @@ def page_date(html):
 
 
 def past_entry(d, data, day):
-    """1日分の記録: 3行まとめ・今日の言葉・今日の問い・クイズ（元記事の見出しつき）・見出し・深掘り・短信・相場の値。"""
+    """1日分の記録: 3行まとめ・見出し・深掘り・短信・相場の値。"""
     data = data if isinstance(data, list) else []
     day = day if isinstance(day, dict) else {}
-    title = lambda i: data[i].get('title', '') if isinstance(i, int) and 0 <= i < len(data) and isinstance(data[i], dict) else ''
-    word = day.get('word') if isinstance(day.get('word'), dict) else None
-    drill = day.get('drill') if isinstance(day.get('drill'), dict) else {}
-    quiz = [{'q': q.get('q', ''), 'opts': q.get('opts', []), 'a': q.get('a', 0), 'why': q.get('why', ''), 't': title(q.get('i'))}
-            for q in day.get('quiz') or [] if isinstance(q, dict)]
     heads = [{'c': s.get('cat', ''), 'e': s.get('emoji', ''), 't': s.get('title', '')}
              for s in data if isinstance(s, dict)]
     mkt = day.get('mkt') if isinstance(day.get('mkt'), dict) else {}
@@ -171,17 +167,16 @@ def past_entry(d, data, day):
     deep = day.get('deep') if isinstance(day.get('deep'), dict) else {}
     brief = [b.get('t', '') for b in day.get('brief') or [] if isinstance(b, dict) and isinstance(b.get('t'), str)]
     return {'d': f'{d:%Y.%m.%d}', 'sum': [t for t in day.get('sum') or [] if isinstance(t, str)],
-            'word': word and {k: word.get(k, '') for k in ('t', 'd', 'use')},
-            'drill': drill.get('q', '') if isinstance(drill.get('q'), str) else '',
             'deep': deep.get('t', '') if isinstance(deep.get('t'), str) else '',
-            'mk': mk, 'quiz': quiz, 'heads': heads, 'brief': brief}
+            'mk': mk, 'heads': heads, 'brief': brief}
 
 
 def carry_past(prev_html, d):
     """前回のページから、今日のページに載せる過去の記録を作る。(past, メッセージ) を返す。"""
     if prev_html is None:
-        return [], '注意: --prev がないため、過去の記録（言葉帳・ふりかえりクイズ・過去のまとめ）は空になります'
-    past = [p for p in extract_past(prev_html) if isinstance(p, dict) and isinstance(p.get('d'), str)]
+        return [], '注意: --prev がないため、過去の記録（相場の推移・続報さがし用の見出し）は空になります'
+    past = [{k: p[k] for k in PAST_KEYS if k in p}   # 古い号のクイズ・言葉などは落とす
+            for p in extract_past(prev_html) if isinstance(p, dict) and isinstance(p.get('d'), str)]
     pd = page_date(prev_html)
     if pd is None:
         return past, '注意: 前回のページの日付が読めないため、前回分は過去の記録に足しません'
@@ -192,20 +187,8 @@ def carry_past(prev_html, d):
     past = past[:PAST_DAYS]
     for k, p in enumerate(past):
         if k >= PAST_DETAIL_DAYS:
-            p['heads'], p['quiz'], p['brief'] = [], [], []
+            p['heads'], p['brief'] = [], []
     return past, f'過去の記録: {len(past)} 日分（最新 {past[0]["d"] if past else "なし"}）'
-
-
-def past_words(html):
-    """言葉帳にすでにある言葉（ページの今日の言葉＋過去の記録）。新しい順に (日付, 言葉) を返す。"""
-    out = []
-    day, pd = extract_day(html), page_date(html)
-    if isinstance(day, dict) and isinstance(day.get('word'), dict) and pd:
-        out.append((f'{pd:%Y.%m.%d}', day['word'].get('t', '')))
-    for p in extract_past(html):
-        if isinstance(p, dict) and isinstance(p.get('word'), dict):
-            out.append((str(p.get('d', '')), p['word'].get('t', '')))
-    return [(d, t) for d, t in out if isinstance(t, str) and t]
 
 
 def is_str(x):
@@ -382,25 +365,10 @@ def validate(data, favs=()):
                 if u.scheme not in ('http', 'https') or '.' not in u.netloc or re.search(r'\s', x['u']):
                     errs.append(f'{p} URL の形式が正しくありません: {x["u"]}')
 
-        # 日本語以外の文字の混入（参照元タイトルは原題のままでよいので対象外）
-        # think: 思考力を高める問い。{t, q, hint, view} か null
-        th = s['think']
-        if th is not None:
-            if not (isinstance(th, dict) and sorted(th) == ['hint', 'q', 't', 'view']
-                    and all(is_str(th[k]) for k in ('t', 'q', 'hint', 'view'))):
-                errs.append(f'{p} think は {{t, q, hint, view}}（すべて空でない文字列）か null にしてください')
-            else:
-                if th['t'] not in THINK_TYPES:
-                    errs.append(f'{p} think.t は {"・".join(THINK_TYPES)} のどれかにしてください: {th["t"]!r}')
-                for k, mx in (('q', THINK_Q_MAX), ('hint', THINK_HINT_MAX), ('view', THINK_VIEW_MAX)):
-                    if len(th[k]) > mx:
-                        errs.append(f'{p} think.{k} が {len(th[k])} 字です（最大 {mx} 字）')
-                if not th['q'].rstrip().endswith(('？', '?')):
-                    warns.append(f'{p} think.q が問いかけ（？）で終わっていません')
+        # zu: 図解。{k, t, ...} か null
+        errs += [f'{p} {e}' for e in validate_zu(s['zu'])]
 
         texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life'], s['biz'], s['upd']] + list(s['body']) + list(s['dig'])
-        if isinstance(th, dict):
-            texts += [th.get(k, '') for k in ('q', 'hint', 'view') if isinstance(th.get(k), str)]
         if isinstance(qa, dict):
             texts += [qa.get('q', ''), qa.get('a', '')]
         if isinstance(figs, list):
@@ -421,12 +389,12 @@ def validate(data, favs=()):
     for c, (lo, hi) in CAT_RANGE.items():
         if not lo <= counts[c] <= hi:
             warns.append(f'{c} が {counts[c]} 本です（目安 {lo}〜{hi} 本）')
-    thinks = [s['think'] for s in data if isinstance(s, dict) and isinstance(s.get('think'), dict)]
-    if data and len(thinks) < THINK_SHARE * len(data):
-        warns.append(f'think が {len(thinks)} / {len(data)} 本です。半分以上の記事に考える問いを付けてください')
-    types = {t.get('t') for t in thinks}
-    if len(thinks) >= 6 and len(types) < 4:
-        warns.append(f'think の型が {len(types)} 種類しかありません。いろいろな型を使ってください')
+    zus = [s['zu'] for s in data if isinstance(s, dict) and isinstance(s.get('zu'), dict)]
+    if data and len(zus) < ZU_SHARE * len(data):
+        warns.append(f'zu（図解）が {len(zus)} / {len(data)} 本です。経済・企業・国際の記事を中心に3割以上に付けてください')
+    kinds = {z.get('k') for z in zus}
+    if len(zus) >= 5 and len(kinds) < 2:
+        warns.append('zu の種類が1つだけです。flow・vs・bars を中身に合わせて使い分けてください')
     n_life = sum(1 for s in data if isinstance(s, dict) and is_str(s.get('life')))
     if data and n_life > LIFE_SHARE * len(data):
         warns.append(f'life が {n_life} / {len(data)} 本に書かれています。くらしに具体的につながる記事だけに絞ってください')
@@ -469,6 +437,77 @@ def check_srcs(errs, name, srcs, lo, hi):
         u = urlparse(x['u'])
         if u.scheme not in ('http', 'https') or '.' not in u.netloc or re.search(r'\s', x['u']):
             errs.append(f'{name} の URL の形式が正しくありません: {x["u"]}')
+
+
+def validate_zu(z, is_idx=None):
+    """図解。flow（矢印でつなぐ）・vs（2列で比べる）・bars（数字の棒）。エラーのリストを返す。null は可。
+    is_idx を渡したとき（今日のつながり）だけ、flow の各箱に記事のインデックス i を付けられる。"""
+    if z is None:
+        return []
+    errs = []
+    if not (isinstance(z, dict) and z.get('k') in ZU_KINDS):
+        return [f'zu は {{k: {"/".join(ZU_KINDS)}, ...}} か null にしてください']
+    k = z['k']
+    allowed = {'flow': {'k', 't', 'n', 'note'}, 'vs': {'k', 't', 'a', 'b', 'rows', 'note'},
+               'bars': {'k', 't', 'u', 'rows', 'note'}}[k]
+    need = allowed - {'note'}
+    if not need <= set(z) or not set(z) <= allowed:
+        return [f'zu（{k}）は {{{", ".join(sorted(need))}}}（note は任意）の形にしてください']
+    check_len(errs, 'zu.t', z['t'], ZU_T_MAX)
+    if 'note' in z and not (isinstance(z['note'], str) and len(z['note']) <= ZU_NOTE_MAX):
+        errs.append(f'zu.note は {ZU_NOTE_MAX} 字以内の文字列にしてください')
+    texts = [z['t'], z.get('note', '')]
+    if k == 'flow':
+        ns = z['n']
+        if not (isinstance(ns, list) and ZU_FLOW_N[0] <= len(ns) <= ZU_FLOW_N[1]):
+            return errs + [f'zu.n（flow の箱）は {ZU_FLOW_N[0]}〜{ZU_FLOW_N[1]} 個にしてください']
+        for j, n in enumerate(ns):
+            keys = {'t', 's', 'i'} if is_idx else {'t', 's'}
+            if not (isinstance(n, dict) and {'t', 's'} <= set(n) <= keys):
+                errs.append(f'zu.n[{j}] は {{t, s{", i" if is_idx else ""}}} の形にしてください（s は補足、なければ ""）')
+                continue
+            check_len(errs, f'zu.n[{j}].t', n['t'], ZU_FLOW_T_MAX)
+            if not (isinstance(n['s'], str) and len(n['s']) <= ZU_FLOW_S_MAX):
+                errs.append(f'zu.n[{j}].s は {ZU_FLOW_S_MAX} 字以内の文字列にしてください（なければ ""）')
+            if is_idx and 'i' in n and n['i'] is not None and not is_idx(n['i']):
+                errs.append(f'zu.n[{j}].i は記事のインデックスか null にしてください')
+            texts += [n.get('t'), n.get('s')]
+    elif k == 'vs':
+        check_len(errs, 'zu.a', z['a'], ZU_VS_H_MAX)
+        check_len(errs, 'zu.b', z['b'], ZU_VS_H_MAX)
+        rows = z['rows']
+        if not (isinstance(rows, list) and ZU_VS_ROWS[0] <= len(rows) <= ZU_VS_ROWS[1]):
+            return errs + [f'zu.rows（vs）は {ZU_VS_ROWS[0]}〜{ZU_VS_ROWS[1]} 行にしてください']
+        for j, r in enumerate(rows):
+            if not (isinstance(r, dict) and sorted(r) == ['a', 'b', 'l']):
+                errs.append(f'zu.rows[{j}] は {{l, a, b}} の形にしてください')
+                continue
+            check_len(errs, f'zu.rows[{j}].l', r['l'], ZU_VS_L_MAX)
+            check_len(errs, f'zu.rows[{j}].a', r['a'], ZU_VS_CELL_MAX)
+            check_len(errs, f'zu.rows[{j}].b', r['b'], ZU_VS_CELL_MAX)
+            texts += [r.get('l'), r.get('a'), r.get('b')]
+        texts += [z['a'], z['b']]
+    else:
+        if not (isinstance(z['u'], str) and len(z['u']) <= ZU_BARS_U_MAX):
+            errs.append(f'zu.u（単位）は {ZU_BARS_U_MAX} 字以内の文字列にしてください（なければ ""）')
+        rows = z['rows']
+        if not (isinstance(rows, list) and ZU_BARS_ROWS[0] <= len(rows) <= ZU_BARS_ROWS[1]):
+            return errs + [f'zu.rows（bars）は {ZU_BARS_ROWS[0]}〜{ZU_BARS_ROWS[1]} 行にしてください']
+        for j, r in enumerate(rows):
+            if not (isinstance(r, dict) and {'l', 'v'} <= set(r) <= {'l', 'v', 'hi'}):
+                errs.append(f'zu.rows[{j}] は {{l, v}}（強調する行だけ "hi": true）の形にしてください')
+                continue
+            check_len(errs, f'zu.rows[{j}].l', r['l'], ZU_BARS_L_MAX)
+            v = r['v']
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                errs.append(f'zu.rows[{j}].v は 0 以上の数値にしてください（文字列にしない）: {v!r}')
+            if 'hi' in r and not isinstance(r['hi'], bool):
+                errs.append(f'zu.rows[{j}].hi は true/false にしてください')
+            texts.append(r.get('l'))
+    f = foreign_in(texts)
+    if f:
+        errs.append(f'zu に日本語以外の文字が混ざっています: {"".join(f)}')
+    return errs
 
 
 def validate_mkt(m, is_idx):
@@ -530,17 +569,20 @@ def validate_mkt(m, is_idx):
 
 
 def validate_deep(dp, is_idx):
-    """きょうの深掘り: {emoji, t, lead, figs, secs, views, watch, rel, srcs} か null。"""
+    """きょうの深掘り: {emoji, t, lead, figs, zu, secs, views, watch, rel, srcs} か null。"""
     errs, warns = [], []
     if dp is None:
         return [], ['deep がありません（きょうの深掘りが出ません）']
-    keys = ['emoji', 'figs', 'lead', 'rel', 'secs', 'srcs', 't', 'views', 'watch']
+    keys = ['emoji', 'figs', 'lead', 'rel', 'secs', 'srcs', 't', 'views', 'watch', 'zu']
     if not (isinstance(dp, dict) and sorted(dp) == keys):
         return [f'deep は {{{", ".join(keys)}}} か null にしてください'], []
     if not (is_str(dp['emoji']) and EMOJI_ONLY_RE.fullmatch(dp['emoji']) and len(dp['emoji']) <= 8):
         errs.append(f'deep.emoji は絵文字1つにしてください: {dp["emoji"]!r}')
     check_len(errs, 'deep.t', dp['t'], DEEP_T_MAX)
     check_len(errs, 'deep.lead', dp['lead'], DEEP_LEAD_MAX)
+    if dp['zu'] is None:
+        warns.append('deep.zu（図解）がありません。深掘りには図解を1つ付けてください')
+    errs += ['deep.' + e for e in validate_zu(dp['zu'])]
     figs = dp['figs']
     if not (isinstance(figs, list) and len(figs) <= 3 and all(
             isinstance(f, dict) and sorted(f) == ['l', 'v'] and is_str(f['v']) and is_str(f['l']) for f in figs)):
@@ -725,77 +767,12 @@ def validate_day(day, data, today=None):
     e, w = validate_ed(day['ed'], is_idx)
     errs += e; warns += w
 
-    dr = day['drill']
-    if dr is not None:
-        if not (isinstance(dr, dict) and sorted(dr) == ['q', 'rel', 'steps', 'view']):
-            errs.append('drill（ニュースをつなげて考える）は {q, rel, steps, view} か null にしてください')
-        else:
-            for k, mx in (('q', DRILL_Q_MAX), ('view', DRILL_VIEW_MAX)):
-                if not is_str(dr[k]):
-                    errs.append(f'drill.{k} は空でない文字列にしてください')
-                elif len(dr[k]) > mx:
-                    errs.append(f'drill.{k} が {len(dr[k])} 字です（最大 {mx} 字）')
-            rel = dr['rel']
-            if not (isinstance(rel, list) and 2 <= len(rel) <= 4 and all(is_idx(i) for i in rel)):
-                errs.append(f'drill.rel はつなげる記事のインデックス2〜4個にしてください（0〜{n - 1}）')
-            elif len(set(rel)) != len(rel):
-                errs.append('drill.rel に重複があります')
-            st = dr['steps']
-            if not (isinstance(st, list) and 2 <= len(st) <= 3 and all(is_str(t) for t in st)):
-                errs.append('drill.steps は考える手順2〜3個（文字列）にしてください')
-            else:
-                for j, t in enumerate(st):
-                    if len(t) > DRILL_STEP_MAX:
-                        errs.append(f'drill.steps[{j}] が {len(t)} 字です（最大 {DRILL_STEP_MAX} 字）')
+    if day['zu'] is None:
+        warns.append('zu（今日のつながり）がありません。今日いちばん太い因果の流れを flow で描いてください')
+    elif isinstance(day['zu'], dict) and day['zu'].get('k') != 'flow':
+        errs.append('zu（今日のつながり）は flow にしてください')
     else:
-        warns.append('drill がありません（ページの「ニュースをつなげて考える」が出ません）')
-
-    wd = day['word']
-    if wd is not None:
-        if not (isinstance(wd, dict) and sorted(wd) == ['d', 't', 'use'] and all(is_str(wd[k]) for k in ('t', 'd', 'use'))):
-            errs.append('word（今日の言葉）は {t, d, use}（すべて空でない文字列）か null にしてください')
-        else:
-            for k, mx in (('t', WORD_T_MAX), ('d', WORD_D_MAX), ('use', WORD_USE_MAX)):
-                if len(wd[k]) > mx:
-                    errs.append(f'word.{k} が {len(wd[k])} 字です（最大 {mx} 字）')
-            alltext = json.dumps(data, ensure_ascii=False)
-            if wd['t'] not in alltext:
-                warns.append(f'word の「{wd["t"]}」が今日の記事に出てきません。記事に出た言葉を選んでください')
-
-    qz = day['quiz']
-    if not (isinstance(qz, list) and len(qz) == QUIZ_N):
-        errs.append(f'quiz は {QUIZ_N} 問の配列にしてください')
-        return errs, warns
-    qkeys = ['q', 'opts', 'a', 'i', 'why']
-    answers = []
-    for j, q in enumerate(qz):
-        p = f'quiz[{j}]'
-        if not isinstance(q, dict) or sorted(q) != sorted(qkeys):
-            errs.append(f'{p} は {{{", ".join(qkeys)}}} の形にしてください')
-            continue
-        if not is_str(q['q']) or not is_str(q['why']):
-            errs.append(f'{p} q と why は空でない文字列にしてください')
-        opts = q['opts']
-        if not (isinstance(opts, list) and len(opts) == QUIZ_OPTS and all(is_str(o) for o in opts)):
-            errs.append(f'{p} opts は文字列 {QUIZ_OPTS} 要素にしてください')
-        elif len(set(opts)) != len(opts):
-            errs.append(f'{p} opts に同じ選択肢があります')
-        a = q['a']
-        if not (isinstance(a, int) and not isinstance(a, bool) and 0 <= a < QUIZ_OPTS):
-            errs.append(f'{p} a は正解の選択肢の番号（0〜{QUIZ_OPTS - 1}）にしてください')
-        else:
-            answers.append(a)
-        if not is_idx(q['i']):
-            errs.append(f'{p} i は答えが書いてある記事のインデックスにしてください（0〜{n - 1}）')
-        texts = [q['q'], q['why']] + (opts if isinstance(opts, list) else [])
-        foreign = sorted({ch for t in texts if isinstance(t, str) for ch in FOREIGN_RE.findall(t)})
-        if foreign:
-            errs.append(f'{p} 日本語以外の文字が混ざっています: {"".join(foreign)}')
-    if len(answers) == QUIZ_N and len(set(answers)) == 1:
-        warns.append('クイズの正解がすべて同じ位置です。位置をばらしてください')
-    qi = [q['i'] for q in qz if isinstance(q, dict) and 'i' in q]
-    if len(set(map(str, qi))) < len(qi):
-        warns.append('クイズの元記事が重複しています。別々の記事から出すと楽しめます')
+        errs += ['今日のつながりの' + e for e in validate_zu(day['zu'], is_idx)]
     return errs, warns
 
 
@@ -869,7 +846,7 @@ def main():
     p.add_argument('--data', required=True)
     p.add_argument('--day', required=True, help='今日の特集データ（JSON）')
     p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
-    p.add_argument('--prev', help='公開中のページ（前回分）。今日の言葉が過去と重なっていないかを確かめる')
+    p.add_argument('--prev', help='公開中のページ（前回分）。省略可（互換のため受け付ける）')
     p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     p = sp.add_parser('build', help='検証して HTML を差し替える')
     p.add_argument('--html', required=True, help='デザインの正本（template/briefing.html）')
@@ -928,10 +905,6 @@ def main():
             for d_, m in mk:
                 print(f'- {d_}: ' + ' / '.join(f'{k} {v}' for k, v in list(m.items())[:8]))
             print()
-        used = past_words(html)
-        if used:
-            print('## これまでの「今日の言葉」（同じ言葉は選ばない。分野が偏っていたら別の分野から選ぶ）')
-            print('・'.join(t for _, t in used))
         return
 
     data = load_json(a.data)
@@ -946,14 +919,9 @@ def main():
     e2, w2 = validate_day(day, data, d)
     errs, warns = errs + e2, warns + w2
     prev = None
-    if a.prev:
+    if getattr(a, 'prev', None):
         with open(a.prev, encoding='utf-8') as f:
             prev = f.read()
-        wt = day['word'].get('t') if isinstance(day, dict) and isinstance(day.get('word'), dict) else None
-        for pd_, t in past_words(prev):
-            if wt == t and pd_ < f'{d:%Y.%m.%d}':
-                warns.append(f'word の「{wt}」は {pd_} の「今日の言葉」と同じです。言葉帳にない言葉を選んでください')
-                break
     report(errs, warns)
     if errs:
         sys.exit(1)
