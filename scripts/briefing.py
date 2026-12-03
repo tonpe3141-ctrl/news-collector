@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""「今日の20本」Artifact の記事データを検証し、HTML を差し替えるツール。
+"""「今日の24本」Artifact の記事データを検証し、HTML を差し替えるツール。
 
 使い方:
   python3 scripts/briefing.py date
@@ -28,21 +28,25 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 FAVCAT = 'お気に入り'
-CATS = [FAVCAT, '国際', '政治', '経済', 'テック', '社会', 'スポーツ']
-CAT_RANGE = {'国際': (3, 5), '政治': (2, 3), '経済': (4, 4), 'テック': (2, 3), '社会': (4, 5), 'スポーツ': (2, 3)}
-TOTAL = 20                 # お気に入り以外の記事数
+CATS = [FAVCAT, '国際', '政治', '経済', '企業', 'テック', '社会', 'スポーツ']
+CAT_RANGE = {'国際': (4, 5), '政治': (2, 3), '経済': (4, 5), '企業': (5, 6), 'テック': (3, 4), '社会': (3, 4), 'スポーツ': (2, 3)}
+TOTAL = 24                 # お気に入り以外の記事数
 FAV_MAX = 10               # お気に入り記事の上限（ワードの上限と同じ）
 FAV_PER_WORD = 2           # 1ワードあたりのお気に入り記事の目安
 FAV_LEN = 30               # ワードの最大文字数（ページ側と同じ）
 TITLE_MAX = 36             # 見出しの最大字数（スマホの一覧で2行に収まる長さ）
 LEAD_MAX = 80              # リード文の目安（これを超えたら注意）
-BODY_MIN, BODY_MAX = 120, 180
+BODY_MIN, BODY_MAX = 120, 200
+BODY_N = (2, 3)            # 本文の段落数（重要な記事は3段落: 何が起きたか／背景・経緯／影響・見通し）
+BODY3_SHARE = 0.4          # 3段落の記事の割合の目安（これを下回ったら注意）
+BIZ_MAX = 80               # ビジネスの視点（biz）の最大字数
 TALK_MAX = 80              # 話のネタ（talk）の最大字数
 UPD_MAX = 80               # 続報（upd）: 前回からの変化の最大字数
 LIFE_MAX = 80              # くらしとのつながり（life）の最大字数
 QA_Q_MAX, QA_A_MAX = 40, 100  # 聞かれたら（qa）: 想定質問・答えの最大字数
 ASK_MAX = 50               # 聞いてみる（ask）の最大字数
 LIFE_SHARE = 0.75          # life を書く記事の割合の目安（これを超えたら注意。全記事に書くと目印の意味がなくなる）
+BIZ_SHARE = 0.75           # biz も同じ
 # 考える（think）: 思考の型。ページにはこの名前がそのまま出る
 THINK_TYPES = ['原因と結果', '立場を変える', '数字を読む', '反対から考える', '比べて考える', '自分が決めるなら', '事実と意見を分ける']
 THINK_Q_MAX, THINK_HINT_MAX, THINK_VIEW_MAX = 60, 80, 160
@@ -50,14 +54,35 @@ THINK_SHARE = 0.5          # think を書く記事の割合の目安（これを
 DRILL_Q_MAX, DRILL_STEP_MAX, DRILL_VIEW_MAX = 80, 60, 220
 WORD_T_MAX, WORD_D_MAX, WORD_USE_MAX = 20, 80, 80
 SUM_N, SUM_MAX = 3, 70     # 今日を3行で: 行数・1行の最大字数
-CAL_N, CAL_T_MAX = 6, 40   # これからの予定: 最大の件数・1件の最大字数
+CAL_N, CAL_T_MAX = 10, 40  # これからの予定: 最大の件数・1件の最大字数
+CAL_KINDS = ['指標', '決算', '金融政策', '政治', '国際', 'くらし', 'スポーツ', 'その他']
+# マーケット（mkt）
+MKT_GROUPS = ['日本株', '米国株', '為替', '金利', '商品', 'その他']
+MKT_ROWS = (8, 16)
+MKT_NOTE_MAX, MKT_WATCH_N, MKT_WATCH_MAX, MKT_ASOF_MAX = 200, 3, 60, 40
+MKT_NUM_RE = re.compile(r'^[+\-−±]?[0-9][0-9,]*(\.[0-9]+)?%?$')
+MKT_REQUIRED = ['日経平均', 'ドル円']   # 必ず入れる指標（名前の一部が一致すればよい）
+# ビジネス短信（brief）
+BRIEF_N = (10, 20)
+BRIEF_T_MAX, BRIEF_S_MAX = 40, 110
+# きょうの深掘り（deep）
+DEEP_T_MAX, DEEP_LEAD_MAX = 40, 120
+DEEP_SECS = (3, 4)
+DEEP_H_MAX, DEEP_P_MIN, DEEP_P_MAX = 24, 150, 400
+DEEP_VIEWS = (2, 4)
+DEEP_WHO_MAX, DEEP_SAY_MAX = 20, 100
+DEEP_WATCH = (2, 3)
+DEEP_WATCH_MAX = 60
+# 社説・論調くらべ（ed）
+ED_TOPIC_MAX, ED_PAPERS = 30, (2, 5)
+ED_N_MAX, ED_T_MAX, ED_SAY_MAX, ED_POINT_MAX = 8, 40, 90, 160
 PAST_DAYS = 60             # 過去の記録（const PAST）に残す日数（言葉帳・過去のまとめ）
 PAST_DETAIL_DAYS = 14      # そのうち見出しとクイズまで残す日数（ページを重くしすぎないため）
 PICKS_N = 3                # まずはこの3本
 QUIZ_N, QUIZ_OPTS = 3, 3   # クイズの問題数・選択肢の数
-KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'tl', 'terms', 'dig',
+KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'body', 'life', 'biz', 'tl', 'terms', 'dig',
         'think', 'talk', 'qa', 'ask', 'upd', 'rel', 'srcs']
-DAY_KEYS = ['sum', 'picks', 'smile', 'cal', 'drill', 'word', 'quiz']
+DAY_KEYS = ['sum', 'picks', 'smile', 'cal', 'mkt', 'deep', 'brief', 'ed', 'drill', 'word', 'quiz']
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
 DATELINE_RE = re.compile(r'(<div class="dateline">\s*<span>)\d{4}\.\d{2}\.\d{2} [A-Z]{3}(</span>)')
@@ -130,7 +155,7 @@ def page_date(html):
 
 
 def past_entry(d, data, day):
-    """1日分の記録: 3行まとめ・今日の言葉・今日の問い・クイズ（元記事の見出しつき）・見出し。"""
+    """1日分の記録: 3行まとめ・今日の言葉・今日の問い・クイズ（元記事の見出しつき）・見出し・深掘り・短信・相場の値。"""
     data = data if isinstance(data, list) else []
     day = day if isinstance(day, dict) else {}
     title = lambda i: data[i].get('title', '') if isinstance(i, int) and 0 <= i < len(data) and isinstance(data[i], dict) else ''
@@ -140,10 +165,16 @@ def past_entry(d, data, day):
             for q in day.get('quiz') or [] if isinstance(q, dict)]
     heads = [{'c': s.get('cat', ''), 'e': s.get('emoji', ''), 't': s.get('title', '')}
              for s in data if isinstance(s, dict)]
+    mkt = day.get('mkt') if isinstance(day.get('mkt'), dict) else {}
+    mk = {r['n']: r['v'] for r in mkt.get('rows') or []
+          if isinstance(r, dict) and isinstance(r.get('n'), str) and isinstance(r.get('v'), str)}
+    deep = day.get('deep') if isinstance(day.get('deep'), dict) else {}
+    brief = [b.get('t', '') for b in day.get('brief') or [] if isinstance(b, dict) and isinstance(b.get('t'), str)]
     return {'d': f'{d:%Y.%m.%d}', 'sum': [t for t in day.get('sum') or [] if isinstance(t, str)],
             'word': word and {k: word.get(k, '') for k in ('t', 'd', 'use')},
             'drill': drill.get('q', '') if isinstance(drill.get('q'), str) else '',
-            'quiz': quiz, 'heads': heads}
+            'deep': deep.get('t', '') if isinstance(deep.get('t'), str) else '',
+            'mk': mk, 'quiz': quiz, 'heads': heads, 'brief': brief}
 
 
 def carry_past(prev_html, d):
@@ -161,7 +192,7 @@ def carry_past(prev_html, d):
     past = past[:PAST_DAYS]
     for k, p in enumerate(past):
         if k >= PAST_DETAIL_DAYS:
-            p['heads'], p['quiz'] = [], []
+            p['heads'], p['quiz'], p['brief'] = [], [], []
     return past, f'過去の記録: {len(past)} 日分（最新 {past[0]["d"] if past else "なし"}）'
 
 
@@ -230,7 +261,7 @@ def validate(data, favs=()):
         else:
             c = CATS.index(s['cat'])
             if c < last_cat and order_ok:
-                errs.append(f'{p} ここで分野の並び順が崩れています（お気に入り→国際→政治→経済→テック→社会→スポーツ）')
+                errs.append(f'{p} ここで分野の並び順が崩れています（お気に入り→国際→政治→経済→企業→テック→社会→スポーツ）')
                 order_ok = False
             last_cat = max(last_cat, c)
 
@@ -262,8 +293,8 @@ def validate(data, favs=()):
         if not is_str(e) or not EMOJI_ONLY_RE.fullmatch(e) or len(e) > 8:
             errs.append(f'{p} emoji は絵文字1つにしてください: {e!r}')
 
-        # talk / life / ask / upd: 字数。life・ask・upd は該当しなければ ""
-        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('ask', ASK_MAX), ('upd', UPD_MAX)):
+        # talk / life / biz / ask / upd: 字数。life・biz・ask・upd は該当しなければ ""
+        for k, mx in (('talk', TALK_MAX), ('life', LIFE_MAX), ('biz', BIZ_MAX), ('ask', ASK_MAX), ('upd', UPD_MAX)):
             v = s[k]
             if not isinstance(v, str):
                 errs.append(f'{p} {k} は文字列にしてください（該当なしは ""）')
@@ -287,9 +318,9 @@ def validate(data, favs=()):
                 if not qa['q'].rstrip().endswith(('？', '?')):
                     warns.append(f'{p} qa.q が問いかけ（？）で終わっていません')
 
-        # body: 2段落・各120〜180字
-        if not (isinstance(s['body'], list) and len(s['body']) == 2 and all(is_str(b) for b in s['body'])):
-            errs.append(f'{p} body は文字列2要素にしてください')
+        # body: 2〜3段落・各120〜200字
+        if not (isinstance(s['body'], list) and BODY_N[0] <= len(s['body']) <= BODY_N[1] and all(is_str(b) for b in s['body'])):
+            errs.append(f'{p} body は文字列{BODY_N[0]}〜{BODY_N[1]}要素にしてください')
         else:
             for j, b in enumerate(s['body']):
                 if not BODY_MIN <= len(b) <= BODY_MAX:
@@ -367,7 +398,7 @@ def validate(data, favs=()):
                 if not th['q'].rstrip().endswith(('？', '?')):
                     warns.append(f'{p} think.q が問いかけ（？）で終わっていません')
 
-        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life'], s['upd']] + list(s['body']) + list(s['dig'])
+        texts = [s['title'], s['lead'], s['talk'], s['ask'], s['life'], s['biz'], s['upd']] + list(s['body']) + list(s['dig'])
         if isinstance(th, dict):
             texts += [th.get(k, '') for k in ('q', 'hint', 'view') if isinstance(th.get(k), str)]
         if isinstance(qa, dict):
@@ -399,11 +430,224 @@ def validate(data, favs=()):
     n_life = sum(1 for s in data if isinstance(s, dict) and is_str(s.get('life')))
     if data and n_life > LIFE_SHARE * len(data):
         warns.append(f'life が {n_life} / {len(data)} 本に書かれています。くらしに具体的につながる記事だけに絞ってください')
+    n_biz = sum(1 for s in data if isinstance(s, dict) and is_str(s.get('biz')))
+    if data and n_biz > BIZ_SHARE * len(data):
+        warns.append(f'biz が {n_biz} / {len(data)} 本に書かれています。仕事や業界に具体的につながる記事だけに絞ってください')
+    n_b3 = sum(1 for s in data if isinstance(s, dict) and isinstance(s.get('body'), list) and len(s['body']) == 3)
+    if data and n_b3 < BODY3_SHARE * len(data):
+        warns.append(f'3段落の記事が {n_b3} / {len(data)} 本です。経済・企業・国際の重要な記事は3段落（背景・見通しまで）で書いてください')
     for w in favs:
         n = sum(1 for s in data if isinstance(s, dict) and s.get('cat') == FAVCAT
                 and isinstance(s.get('kw'), list) and s['kw'][:1] == [w])
         if n > FAV_PER_WORD:
             warns.append(f'お気に入り「{w}」の記事が {n} 本です（目安 {FAV_PER_WORD} 本まで）')
+    return errs, warns
+
+
+def foreign_in(texts):
+    return sorted({ch for t in texts if isinstance(t, str) for ch in FOREIGN_RE.findall(t)})
+
+
+def check_len(errs, name, v, mx, mn=0):
+    """空でない文字列で mn〜mx 字か。"""
+    if not is_str(v):
+        errs.append(f'{name} は空でない文字列にしてください')
+        return False
+    if len(v) > mx:
+        errs.append(f'{name} が {len(v)} 字です（最大 {mx} 字）')
+    elif len(v) < mn:
+        errs.append(f'{name} が {len(v)} 字です（{mn}〜{mx} 字）')
+    return True
+
+
+def check_srcs(errs, name, srcs, lo, hi):
+    if not (isinstance(srcs, list) and lo <= len(srcs) <= hi and all(
+            isinstance(x, dict) and sorted(x) == ['n', 'u'] and is_str(x['n']) and is_str(x['u']) for x in srcs)):
+        errs.append(f'{name} は {{n, u}} の配列 {lo}〜{hi} 件にしてください')
+        return
+    for x in srcs:
+        u = urlparse(x['u'])
+        if u.scheme not in ('http', 'https') or '.' not in u.netloc or re.search(r'\s', x['u']):
+            errs.append(f'{name} の URL の形式が正しくありません: {x["u"]}')
+
+
+def validate_mkt(m, is_idx):
+    """マーケット欄: {asof, rows: [{g, n, v, ch, pct}], note, watch, rel} か null。"""
+    errs, warns = [], []
+    if m is None:
+        return [], ['mkt がありません（マーケット欄が出ません）。調べられなかったときだけ null にしてください']
+    keys = ['asof', 'note', 'rel', 'rows', 'watch']
+    if not (isinstance(m, dict) and sorted(m) == keys):
+        return [f'mkt は {{{", ".join(keys)}}} か null にしてください'], []
+    check_len(errs, 'mkt.asof', m['asof'], MKT_ASOF_MAX)
+    check_len(errs, 'mkt.note', m['note'], MKT_NOTE_MAX)
+    rows = m['rows']
+    if not (isinstance(rows, list) and MKT_ROWS[0] <= len(rows) <= MKT_ROWS[1]):
+        errs.append(f'mkt.rows は {MKT_ROWS[0]}〜{MKT_ROWS[1]} 行の配列にしてください')
+        rows = rows if isinstance(rows, list) else []
+    last_g, names = -1, []
+    for j, r in enumerate(rows):
+        p = f'mkt.rows[{j}]'
+        if not (isinstance(r, dict) and sorted(r) == ['ch', 'g', 'n', 'pct', 'v']):
+            errs.append(f'{p} は {{g, n, v, ch, pct}} の形にしてください')
+            continue
+        if r['g'] not in MKT_GROUPS:
+            errs.append(f'{p}.g は {"・".join(MKT_GROUPS)} のどれかにしてください: {r["g"]!r}')
+        else:
+            gi = MKT_GROUPS.index(r['g'])
+            if gi < last_g:
+                errs.append(f'{p} グループの順（{"→".join(MKT_GROUPS)}）に並べてください')
+            last_g = max(last_g, gi)
+        if not is_str(r['n']) or len(r['n']) > 16:
+            errs.append(f'{p}.n は16字以内の指標名にしてください')
+        else:
+            names.append(r['n'])
+        if not (isinstance(r['v'], str) and MKT_NUM_RE.match(r['v'])):
+            errs.append(f'{p}.v は数値の文字列にしてください（例 "38,512.30"）: {r["v"]!r}')
+        for k in ('ch', 'pct'):
+            if not (isinstance(r[k], str) and (r[k] == '' or MKT_NUM_RE.match(r[k]))):
+                errs.append(f'{p}.{k} は符号つきの数値の文字列か "" にしてください（例 "+120.5" "-0.85%"）: {r[k]!r}')
+        if isinstance(r['pct'], str) and r['pct'] and not r['pct'].endswith('%'):
+            errs.append(f'{p}.pct は % で終えてください: {r["pct"]!r}')
+    if len(set(names)) != len(names):
+        errs.append('mkt.rows に同じ指標名があります（推移のグラフは名前で日をまたいでつなぐ）')
+    for need in MKT_REQUIRED:
+        if names and not any(need in n for n in names):
+            warns.append(f'mkt.rows に「{need}」がありません')
+    w = m['watch']
+    if not (isinstance(w, list) and len(w) <= MKT_WATCH_N and all(is_str(t) for t in w)):
+        errs.append(f'mkt.watch は文字列 0〜{MKT_WATCH_N} 個にしてください')
+    else:
+        for j, t in enumerate(w):
+            check_len(errs, f'mkt.watch[{j}]', t, MKT_WATCH_MAX)
+    rel = m['rel']
+    if not (isinstance(rel, list) and len(rel) <= 4 and all(is_idx(i) for i in rel)):
+        errs.append('mkt.rel は関係する記事のインデックス 0〜4 個にしてください')
+    f = foreign_in([m.get('asof'), m.get('note')] + (w if isinstance(w, list) else []))
+    if f:
+        errs.append(f'mkt に日本語以外の文字が混ざっています: {"".join(f)}')
+    return errs, warns
+
+
+def validate_deep(dp, is_idx):
+    """きょうの深掘り: {emoji, t, lead, figs, secs, views, watch, rel, srcs} か null。"""
+    errs, warns = [], []
+    if dp is None:
+        return [], ['deep がありません（きょうの深掘りが出ません）']
+    keys = ['emoji', 'figs', 'lead', 'rel', 'secs', 'srcs', 't', 'views', 'watch']
+    if not (isinstance(dp, dict) and sorted(dp) == keys):
+        return [f'deep は {{{", ".join(keys)}}} か null にしてください'], []
+    if not (is_str(dp['emoji']) and EMOJI_ONLY_RE.fullmatch(dp['emoji']) and len(dp['emoji']) <= 8):
+        errs.append(f'deep.emoji は絵文字1つにしてください: {dp["emoji"]!r}')
+    check_len(errs, 'deep.t', dp['t'], DEEP_T_MAX)
+    check_len(errs, 'deep.lead', dp['lead'], DEEP_LEAD_MAX)
+    figs = dp['figs']
+    if not (isinstance(figs, list) and len(figs) <= 3 and all(
+            isinstance(f, dict) and sorted(f) == ['l', 'v'] and is_str(f['v']) and is_str(f['l']) for f in figs)):
+        errs.append('deep.figs は {v, l} の配列 0〜3 個にしてください')
+    secs = dp['secs']
+    texts = [dp['t'], dp['lead']]
+    if not (isinstance(secs, list) and DEEP_SECS[0] <= len(secs) <= DEEP_SECS[1]):
+        errs.append(f'deep.secs は {DEEP_SECS[0]}〜{DEEP_SECS[1]} 節にしてください')
+    else:
+        for j, x in enumerate(secs):
+            if not (isinstance(x, dict) and sorted(x) == ['h', 'p']):
+                errs.append(f'deep.secs[{j}] は {{h, p}} にしてください')
+                continue
+            check_len(errs, f'deep.secs[{j}].h', x['h'], DEEP_H_MAX)
+            check_len(errs, f'deep.secs[{j}].p', x['p'], DEEP_P_MAX, DEEP_P_MIN)
+            texts += [x['h'], x['p']]
+    views = dp['views']
+    if not (isinstance(views, list) and DEEP_VIEWS[0] <= len(views) <= DEEP_VIEWS[1]):
+        errs.append(f'deep.views は {DEEP_VIEWS[0]}〜{DEEP_VIEWS[1]} 個にしてください')
+    else:
+        for j, v in enumerate(views):
+            if not (isinstance(v, dict) and sorted(v) == ['say', 'who']):
+                errs.append(f'deep.views[{j}] は {{who, say}} にしてください')
+                continue
+            check_len(errs, f'deep.views[{j}].who', v['who'], DEEP_WHO_MAX)
+            check_len(errs, f'deep.views[{j}].say', v['say'], DEEP_SAY_MAX)
+            texts += [v['who'], v['say']]
+    wt = dp['watch']
+    if not (isinstance(wt, list) and DEEP_WATCH[0] <= len(wt) <= DEEP_WATCH[1]):
+        errs.append(f'deep.watch は {DEEP_WATCH[0]}〜{DEEP_WATCH[1]} 個にしてください')
+    else:
+        for j, t in enumerate(wt):
+            check_len(errs, f'deep.watch[{j}]', t, DEEP_WATCH_MAX)
+            texts.append(t)
+    rel = dp['rel']
+    if not (isinstance(rel, list) and 1 <= len(rel) <= 4 and all(is_idx(i) for i in rel)):
+        errs.append('deep.rel は関係する記事のインデックス 1〜4 個にしてください')
+    check_srcs(errs, 'deep.srcs', dp['srcs'], 2, 5)
+    f = foreign_in(texts)
+    if f:
+        errs.append(f'deep に日本語以外の文字が混ざっています: {"".join(f)}')
+    return errs, warns
+
+
+def validate_brief(br, data):
+    """ビジネス短信: [{c, t, s, n, u}] を 10〜20 件。"""
+    errs, warns = [], []
+    if not (isinstance(br, list) and BRIEF_N[0] <= len(br) <= BRIEF_N[1]):
+        return [f'brief（ビジネス短信）は {BRIEF_N[0]}〜{BRIEF_N[1]} 件の配列にしてください'], []
+    titles = {s.get('title') for s in data if isinstance(s, dict)}
+    cats = [c for c in CATS if c != FAVCAT]
+    n_corp = 0
+    for j, b in enumerate(br):
+        p = f'brief[{j}]'
+        if not (isinstance(b, dict) and sorted(b) == ['c', 'n', 's', 't', 'u']):
+            errs.append(f'{p} は {{c, t, s, n, u}} の形にしてください')
+            continue
+        if b['c'] not in cats:
+            errs.append(f'{p}.c は {"・".join(cats)} のどれかにしてください: {b["c"]!r}')
+        n_corp += b['c'] in ('企業', '経済', 'テック')
+        check_len(errs, f'{p}.t', b['t'], BRIEF_T_MAX)
+        check_len(errs, f'{p}.s', b['s'], BRIEF_S_MAX)
+        check_len(errs, f'{p}.n', b['n'], 30)
+        if b['t'] in titles:
+            warns.append(f'{p} は主要記事と同じ見出しです。短信には主要記事にない出来事を入れてください')
+        check_srcs(errs, p, [{'n': b['n'], 'u': b['u']}] if is_str(b['u']) else [], 1, 1)
+        if EMOJI_RE.search(str(b['t'])):
+            errs.append(f'{p}.t に絵文字が入っています')
+        f = foreign_in([b['t'], b['s']])
+        if f:
+            errs.append(f'{p} 日本語以外の文字が混ざっています: {"".join(f)}')
+    if n_corp < len(br) * 0.6:
+        warns.append(f'brief のうち企業・経済・テックが {n_corp} 件です。短信は企業・業界の動き（決算・人事・提携・新製品など）を中心にしてください')
+    return errs, warns
+
+
+def validate_ed(ed, is_idx):
+    """社説・論調くらべ: {topic, papers: [{n, t, say}], point, i} か null。"""
+    errs, warns = [], []
+    if ed is None:
+        return [], []
+    keys = ['i', 'papers', 'point', 'topic']
+    if not (isinstance(ed, dict) and sorted(ed) == keys):
+        return [f'ed は {{{", ".join(keys)}}} か null にしてください'], []
+    check_len(errs, 'ed.topic', ed['topic'], ED_TOPIC_MAX)
+    check_len(errs, 'ed.point', ed['point'], ED_POINT_MAX)
+    if ed['i'] is not None and not is_idx(ed['i']):
+        errs.append('ed.i は関係する記事のインデックスか null にしてください')
+    ps = ed['papers']
+    texts = [ed['topic'], ed['point']]
+    if not (isinstance(ps, list) and ED_PAPERS[0] <= len(ps) <= ED_PAPERS[1]):
+        errs.append(f'ed.papers は {ED_PAPERS[0]}〜{ED_PAPERS[1]} 紙にしてください')
+    else:
+        for j, x in enumerate(ps):
+            if not (isinstance(x, dict) and sorted(x) == ['n', 'say', 't']):
+                errs.append(f'ed.papers[{j}] は {{n, t, say}} にしてください')
+                continue
+            check_len(errs, f'ed.papers[{j}].n', x['n'], ED_N_MAX)
+            check_len(errs, f'ed.papers[{j}].t', x['t'], ED_T_MAX)
+            check_len(errs, f'ed.papers[{j}].say', x['say'], ED_SAY_MAX)
+            texts += [x['say']]
+        names = [x.get('n') for x in ps if isinstance(x, dict)]
+        if len(set(names)) != len(names):
+            errs.append('ed.papers に同じ新聞があります')
+    f = foreign_in(texts)
+    if f:
+        errs.append(f'ed に日本語以外の文字が混ざっています: {"".join(f)}')
     return errs, warns
 
 
@@ -453,9 +697,11 @@ def validate_day(day, data, today=None):
         last = ''
         for j, c in enumerate(cal):
             p = f'cal[{j}]'
-            if not (isinstance(c, dict) and sorted(c) == ['d', 'i', 't'] and is_str(c['t']) and isinstance(c['d'], str)):
-                errs.append(f'{p} は {{d, t, i}} の形にしてください')
+            if not (isinstance(c, dict) and sorted(c) == ['d', 'i', 'k', 't'] and is_str(c['t']) and isinstance(c['d'], str)):
+                errs.append(f'{p} は {{d, t, k, i}} の形にしてください')
                 continue
+            if c['k'] not in CAL_KINDS:
+                errs.append(f'{p}.k は {"・".join(CAL_KINDS)} のどれかにしてください: {c["k"]!r}')
             if not DATE_RE.match(c['d']):
                 errs.append(f'{p}.d は YYYY.MM.DD にしてください: {c["d"]!r}')
             elif today and c['d'] < f'{today:%Y.%m.%d}':
@@ -469,6 +715,15 @@ def validate_day(day, data, today=None):
                 errs.append(f'{p}.i は関係する記事のインデックスか null にしてください（0〜{n - 1}）')
             if FOREIGN_RE.search(c['t']):
                 errs.append(f'{p} 日本語以外の文字が混ざっています')
+
+    e, w = validate_mkt(day['mkt'], is_idx)
+    errs += e; warns += w
+    e, w = validate_deep(day['deep'], is_idx)
+    errs += e; warns += w
+    e, w = validate_brief(day['brief'], data)
+    errs += e; warns += w
+    e, w = validate_ed(day['ed'], is_idx)
+    errs += e; warns += w
 
     dr = day['drill']
     if dr is not None:
@@ -600,7 +855,7 @@ def build(html, data, favs, day, d, past=()):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='「今日の20本」の検証・差し替えツール')
+    ap = argparse.ArgumentParser(description='「今日の24本」の検証・差し替えツール')
     sp = ap.add_subparsers(dest='cmd', required=True)
     sp.add_parser('date', help='JST の今日の日付を表示')
     p = sp.add_parser('extract', help='既存 HTML から記事データを取り出す')
@@ -657,12 +912,22 @@ def main():
             if shown >= a.days:
                 break
             print(f'## {p["d"]}')
+            if p.get('deep'):
+                print(f'- [深掘り] {p["deep"]}')
             for h in p['heads']:
                 print(f'- [{h.get("c", "")}] {h.get("t", "")}')
+            for t in p.get('brief') or []:
+                print(f'- [短信] {t}')
             print()
             shown += 1
         if not shown:
             print('見出しの記録がありません')
+        mk = [(p['d'], p.get('mk') or {}) for p in days if isinstance(p, dict) and p.get('mk')][:5]
+        if mk:
+            print('## 前回までの相場（前日比を確かめるのに使う。数値は必ず当日の報道で確認する）')
+            for d_, m in mk:
+                print(f'- {d_}: ' + ' / '.join(f'{k} {v}' for k, v in list(m.items())[:8]))
+            print()
         used = past_words(html)
         if used:
             print('## これまでの「今日の言葉」（同じ言葉は選ばない。分野が偏っていたら別の分野から選ぶ）')
