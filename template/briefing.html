@@ -1,4 +1,4 @@
-<title>今日の20本</title>
+<title>今日の24本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho:wght@400;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -21,6 +21,11 @@
   --c-intl:#2F6DB5;
   --c-pol:#7A4FB8;
   --c-eco:#2D8A55;
+  --c-biz:#4757A8;
+  --biz-wash:#E9ECF7;
+  --biz-ink:#3A4890;
+  --up:#C0392B;
+  --down:#2F6DB5;
   --c-tech:#C2477F;
   --c-soc:#C4622D;
   --c-spo:#1C8C8C;
@@ -51,6 +56,11 @@
     --c-intl:#6FA4E8;
     --c-pol:#B08EE6;
     --c-eco:#62C08A;
+    --c-biz:#98A6F0;
+    --biz-wash:#1C2440;
+    --biz-ink:#AAB6F5;
+    --up:#F07A6A;
+    --down:#6FA4E8;
     --c-tech:#E47FAE;
     --c-soc:#E8915C;
     --c-spo:#4FC2C2;
@@ -82,6 +92,11 @@
   --c-intl:#6FA4E8;
   --c-pol:#B08EE6;
   --c-eco:#62C08A;
+  --c-biz:#98A6F0;
+  --biz-wash:#1C2440;
+  --biz-ink:#AAB6F5;
+  --up:#F07A6A;
+  --down:#6FA4E8;
   --c-tech:#E47FAE;
   --c-soc:#E8915C;
   --c-spo:#4FC2C2;
@@ -137,13 +152,19 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 
 /* today's status: streak and what's done — taps through to the record */
 .streak{
-  display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;margin:10px 0 0;text-align:left;
+  display:flex;cursor:default;flex-wrap:wrap;align-items:center;gap:3px 9px;margin:10px 0 0;text-align:left;
   font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink-soft);
   font-variant-numeric:tabular-nums;
 }
 .streak .fire{color:var(--accent);font-weight:600;}
 .streak .sep{font-style:normal;color:var(--rule);}
 .streak .nudge{flex-basis:100%;font-family:var(--gothic);font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.02em;}
+
+/* the page is older than today: say so, and how to get the new one */
+.stale{
+  margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--ng);background:var(--ng-wash);border-radius:0 2px 2px 0;
+  font-size:12px;font-weight:700;line-height:1.65;
+}
 
 .top{padding:0 var(--pad) 18px;}
 
@@ -252,6 +273,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   padding:1px 6px;border-radius:2px;background:var(--life-wash);color:var(--life-ink);
 }
 .tag.fu{background:var(--accent-wash);color:var(--accent);}
+.tag.bz{background:var(--biz-wash);color:var(--biz-ink);}
 
 /* ── favorite words ── */
 .favs{padding:18px var(--pad) 16px;border-bottom:1px solid var(--rule);}
@@ -298,6 +320,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   color:var(--ink-soft);margin:10px 0 0;
 }
 .favs-note[data-err="1"]{color:var(--accent);font-weight:600;}
+.favs-note:empty{display:none;}
+.favs-none{font-size:11.5px;line-height:1.7;color:var(--ink-faint);margin:10px 0 0;}
 
 /* ── article view ── */
 .article{
@@ -310,7 +334,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .article[data-open="1"]{visibility:visible;opacity:1;transform:none;}
 .article[data-scale="0"]{--rs:.92;}
 .article[data-scale="2"]{--rs:1.12;}
-.article-inner{max-width:660px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 56px);}
+.article-inner{max-width:660px;margin:0 auto;padding-bottom:28px;}
 
 .abar{
   position:sticky;top:0;z-index:5;
@@ -374,6 +398,10 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .life{margin:22px var(--pad) 0;padding:14px 16px;background:var(--life-wash);border-radius:2px;}
 .life .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--life-ink);padding-bottom:5px;}
 .life p{font-family:var(--mincho);font-size:calc(14.5px * var(--rs));line-height:1.9;margin:0;}
+.biz{margin:22px var(--pad) 0;padding:14px 16px;background:var(--biz-wash);border-radius:2px;}
+.life:not([hidden]) + .biz{margin-top:10px;}
+.biz .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--biz-ink);padding-bottom:5px;}
+.biz p{font-family:var(--mincho);font-size:calc(14.5px * var(--rs));line-height:1.9;margin:0;}
 
 .abody{padding:0 var(--pad);}
 .abody p{font-family:var(--mincho);font-size:calc(15.5px * var(--rs));line-height:2.06;margin:22px 0 0;}
@@ -427,44 +455,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
   color:var(--accent);padding-top:5px;
 }
 
-/* thinking prompt in the article: write first, then open the hint or a worked view */
-.think{margin:30px var(--pad) 0;padding:16px 18px 16px;border:1.5px solid var(--ink);border-radius:2px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px);}
-.think-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.think .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--ink);}
-.ty{
-  display:inline-flex;align-items:center;gap:4px;
-  font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:2px;
-  background:var(--ink);color:var(--surface);
-}
-button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;}
-.tdesc{margin:10px 0 0;padding:10px 12px;background:var(--surface-2);border-radius:2px;font-size:12.5px;line-height:1.75;color:var(--ink-soft);}
-.tdesc b{display:block;color:var(--ink);margin-bottom:2px;}
-.tdesc .qs,.tguide .qs{display:block;margin-top:4px;color:var(--ink);font-weight:700;}
-.think .tq{font-size:calc(15.5px * var(--rs));font-weight:700;line-height:1.7;margin:10px 0 0;}
-.think .btns{display:flex;gap:7px;flex-wrap:wrap;}
-.think .th{margin:10px 0 0;font-family:var(--mincho);font-size:calc(14px * var(--rs));line-height:1.85;color:var(--ink-soft);}
-.think .th b{font-family:var(--gothic);font-size:11px;letter-spacing:.08em;color:var(--ink-faint);margin-right:6px;}
 
-.talk{margin:30px var(--pad) 0;padding:16px 18px 18px;border:1.5px solid var(--accent-mark);border-radius:2px;}
-.talk .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--accent);}
-.talk .say{
-  font-family:var(--mincho);font-weight:600;font-size:calc(15.5px * var(--rs));line-height:1.9;margin:10px 0 0;
-}
-.talk .say::before{content:'「';color:var(--accent-mark);}
-.talk .say::after{content:'」';color:var(--accent-mark);}
-.talk .ask{
-  display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;
-  margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--rule);
-  font-size:calc(13.5px * var(--rs));font-weight:700;line-height:1.7;
-}
-.talk .ask span{font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);white-space:nowrap;}
-
-/* the follow-up question a listener is likely to ask, answered from the article */
-.follow{margin:12px 0 0;padding:11px 13px 12px;background:var(--surface-2);border-radius:2px;}
-.follow .fq{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;font-size:calc(13.5px * var(--rs));font-weight:700;line-height:1.7;}
-.follow .lb{font-family:var(--gothic);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint);white-space:nowrap;}
-.follow .fq > span:last-child,.follow .fa > span:last-child{min-width:0;}
-.follow .fa{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;margin-top:4px;font-family:var(--mincho);font-size:calc(14px * var(--rs));line-height:1.85;}
 
 /* related stories inside the briefing */
 .rel{list-style:none;padding:0;margin:0;}
@@ -486,16 +477,21 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 }
 .srcs .host{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);flex:0 0 auto;}
 
-/* end of an article: progress and the way on */
-.fin{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:34px var(--pad) 0;padding:13px 14px 13px 16px;border:1px solid var(--rule);border-radius:2px;
+/* always within reach while reading: how far down, how many left, and the way on */
+.adock{
+  position:sticky;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--rule);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
-.fin .s{font-size:13px;font-weight:700;color:var(--ink-soft);}
-.fin .s b{color:var(--ok);margin-right:4px;}
-.fin button{
-  flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:2px;
-  background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:700;
+.adock .bar{display:block;height:2px;margin-top:-1px;width:calc(var(--p,0) * 100%);background:var(--accent-mark);}
+.adock-in{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:660px;margin:0 auto;padding:8px var(--pad);
+}
+.adock .s{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+.adock .s b{color:var(--ok);margin-right:4px;}
+.adock button{
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:40px;padding:0 14px 0 16px;border-radius:2px;
+  background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;
 }
 
 .anav{
@@ -521,7 +517,7 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 /* ── read tab: the day in three lines, where to start, what's coming ── */
 .label{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--accent);}
 .today{margin:0;padding:15px 16px 14px;background:var(--surface-2);border-radius:2px;}
-.today-head,.talk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.today-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
 .copy{
   min-height:30px;padding:0 10px;border:1px solid var(--rule);border-radius:2px;
   font-size:11.5px;font-weight:700;color:var(--ink-soft);background:var(--surface);
@@ -558,18 +554,6 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 .cal .t{font-size:13.5px;font-weight:700;line-height:1.5;}
 .cal svg{color:var(--ink-faint);}
 
-/* after the list: the way on to thinking and the quiz */
-.nextstep{margin:18px var(--pad) 8px;padding:14px 16px 6px;background:var(--surface-2);border-radius:2px;}
-.ns{
-  display:grid;grid-template-columns:30px 1fr 14px;gap:10px;align-items:center;
-  width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--rule);
-}
-.nextstep .label + .ns{margin-top:8px;}
-.ns .ic{font-size:20px;text-align:center;}
-.ns b{display:block;font-size:14.5px;}
-.ns small{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
-.ns svg{color:var(--ink-faint);}
-
 /* ── panes other than reading ── */
 .phead{padding:0 var(--pad) 4px;}
 .phead h2{font-size:22px;font-weight:900;margin:5px 0 0;letter-spacing:.02em;}
@@ -583,32 +567,7 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 .sec-head .n{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
 .sec-note{font-family:var(--mincho);font-size:12.5px;line-height:1.75;color:var(--ink-soft);margin:8px 0 0;}
 
-/* connect the day's stories */
-.drill{margin-top:12px;padding:16px;border:1.5px solid var(--ink);border-radius:2px;}
-.drill .dq{font-size:16px;font-weight:700;line-height:1.65;margin:0;}
-.drel{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
-.drel button{
-  display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;max-width:100%;
-  border:1px solid var(--rule);border-radius:2px;background:var(--surface);
-  font-size:12px;font-weight:700;color:var(--ink-soft);text-align:left;
-}
-.drel button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:st;}
-.steps li{
-  display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--rule-soft);
-  font-family:var(--mincho);font-size:14px;line-height:1.8;
-}
-.steps li::before{
-  content:'STEP ' counter(st);counter-increment:st;
-  font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--accent);padding-top:3px;
-}
-.memo-l{display:block;margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-faint);}
-.memo{
-  display:block;width:100%;min-height:76px;margin-top:6px;padding:9px 11px;resize:vertical;
-  border:1px solid var(--rule);border-radius:2px;background:var(--surface);color:var(--ink);
-  font:inherit;font-size:16px;line-height:1.7;
-}
-.memo:focus{outline:2px solid var(--accent-mark);outline-offset:-1px;}
+
 .reveal{
   margin-top:10px;min-height:36px;padding:0 12px;border:1px solid var(--ink);border-radius:2px;
   font-size:12.5px;font-weight:700;
@@ -620,158 +579,141 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 }
 .view b{font-family:var(--gothic);font-size:11px;letter-spacing:.08em;color:var(--accent);display:block;margin-bottom:2px;}
 
-/* every thinking prompt of the day, filtered by way of thinking */
-.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
-.tchips button{
-  display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;
-  border:1px solid var(--rule);border-radius:2px;font-size:12px;font-weight:700;color:var(--ink-soft);
-}
-.tchips button .n{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink-faint);}
-.tchips button[data-zero="1"]{border-style:dashed;}
-.tchips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);border-style:solid;}
-.tchips button[aria-pressed="true"] .n{color:var(--surface);opacity:.6;}
-.tguide{margin:10px 0 0;padding:11px 13px;background:var(--surface-2);border-radius:2px;font-size:12.5px;line-height:1.75;color:var(--ink-soft);}
-.tguide b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px;}
-.tlist{list-style:none;margin:6px 0 0;padding:0;}
-.tcard{
-  display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;
-  width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--rule-soft);
-}
-.tcard .ty{justify-self:start;}
-.tcard .st{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);}
-.tcard[data-done="1"] .st{color:var(--ok);font-weight:600;}
-.tcard .qq{grid-column:1/-1;font-size:15px;font-weight:700;line-height:1.6;}
-.tcard .src{grid-column:1/-1;font-size:11.5px;line-height:1.5;color:var(--ink-faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.tlist .empty{padding:14px 0;font-size:13px;color:var(--ink-faint);}
-
-/* one word a day */
-.word{margin:12px 0 0;padding:14px 16px;background:var(--surface-2);border-radius:2px;}
-.word dt{font-size:18px;font-weight:900;}
-.word dd{margin:4px 0 0;font-family:var(--mincho);font-size:14px;line-height:1.85;}
-.word .use{color:var(--ink-soft);}
-.word .use b,.wb .use b{font-family:var(--gothic);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink-faint);margin-right:6px;}
-.lnk{
-  display:inline-flex;align-items:center;gap:4px;margin-top:10px;
-  font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px;
-}
-
-/* ── quiz ── */
-.quiz-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
-.score{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
-.q{padding:18px 0 20px;border-bottom:1px solid var(--rule-soft);}
-.q .qn{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.08em;}
-.q .qt{font-size:15.5px;font-weight:700;line-height:1.6;margin:4px 0 0;}
-.opts{display:grid;gap:7px;margin-top:12px;}
-.opt{
-  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 13px;
-  text-align:left;border:1px solid var(--rule);border-radius:2px;background:var(--surface);
-  font-size:14px;font-weight:500;line-height:1.5;transition:background .15s,border-color .15s;
-}
-.opt .k{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-faint);flex:0 0 auto;}
-.opt:disabled{cursor:default;}
-.opt[data-st="ok"]{border-color:var(--ok);background:var(--ok-wash);font-weight:700;}
-.opt[data-st="ok"] .k{color:var(--ok);}
-.opt[data-st="ng"]{border-color:var(--ng);background:var(--ng-wash);}
-.opt[data-st="ng"] .k{color:var(--ng);}
-.opt[data-st="dim"]{opacity:.5;}
-.qa{margin-top:12px;font-family:var(--mincho);font-size:13.5px;line-height:1.85;color:var(--ink-soft);}
-.qa b{font-family:var(--gothic);font-weight:900;margin-right:6px;}
-.qa b.ok{color:var(--ok);}
-.qa b.ng{color:var(--ng);}
-.qa .go{
-  display:inline-flex;align-items:center;gap:4px;margin-left:4px;
-  font-family:var(--gothic);font-size:12.5px;font-weight:700;color:var(--accent);
-  text-decoration:underline;text-underline-offset:3px;
-}
-.qa .src{display:block;margin-top:4px;font-family:var(--gothic);font-size:11.5px;color:var(--ink-faint);}
-.quiz-foot{display:flex;justify-content:flex-end;padding-top:12px;}
+/* ── settings ── */
 .reset{
   font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);
   text-decoration:underline;text-underline-offset:3px;padding:4px 0;
 }
-.qdone{margin:22px var(--pad) 0;padding:15px 16px;border:1.5px solid var(--ok);border-radius:2px;background:var(--ok-wash);}
-.qdone b{display:block;font-size:16px;font-weight:900;color:var(--ok);}
-.qdone p{margin:4px 0 0;font-size:13px;line-height:1.75;color:var(--ink-soft);}
-
-/* ── record ── */
-.rec-top{display:flex;align-items:flex-end;gap:14px;padding:14px 0 12px;}
-.rec-top .big{font-family:var(--mono);font-size:44px;font-weight:600;line-height:.9;color:var(--accent);font-variant-numeric:tabular-nums;}
-.rec-top .big small{font-family:var(--gothic);font-size:13px;font-weight:700;color:var(--ink);margin-left:4px;}
-.rec-top .s{font-size:12px;line-height:1.7;color:var(--ink-soft);padding-bottom:2px;}
-.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-.heat .wd{font-size:10px;font-weight:700;text-align:center;color:var(--ink-faint);padding-bottom:2px;}
-.heat i{display:block;height:26px;border-radius:2px;background:var(--rule-soft);}
-.heat i[data-l="1"]{background:var(--heat-1);}
-.heat i[data-l="2"]{background:var(--heat-2);}
-.heat i[data-l="3"]{background:var(--heat-3);}
-.heat i[data-l="x"]{background:none;border:1px dashed var(--rule-soft);}
-.heat i[data-today="1"]{outline:2px solid var(--ink);outline-offset:1px;}
-.heat-l{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:8px;font-size:10px;color:var(--ink-faint);}
-.heat-l i{display:inline-block;width:11px;height:11px;border-radius:2px;background:var(--rule-soft);}
-.heat-l i:nth-of-type(2){background:var(--heat-1);}
-.heat-l i:nth-of-type(3){background:var(--heat-2);}
-.heat-l i:nth-of-type(4){background:var(--heat-3);}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:16px;background:var(--rule-soft);border:1px solid var(--rule-soft);}
-.tiles div{background:var(--surface);padding:12px 12px 13px;}
-.tiles .v{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums;}
-.tiles .v small{font-family:var(--gothic);font-size:11px;font-weight:700;color:var(--ink-soft);margin-left:2px;}
-.tiles .l{font-size:11px;color:var(--ink-soft);margin-top:4px;}
-.bars{list-style:none;margin:0;padding:8px 0 0;}
-.bars li{display:grid;grid-template-columns:132px 1fr 26px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px;font-weight:700;}
-.bars .bar{height:8px;background:var(--rule-soft);border-radius:1px;overflow:hidden;}
-.bars .bar i{display:block;height:100%;background:var(--accent-mark);}
-.bars .n{font-family:var(--mono);font-size:11px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
-
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden;flex:0 0 auto;}
 .seg button{min-height:32px;padding:0 11px;font-size:12px;font-weight:700;color:var(--ink-soft);}
 .seg button + button{border-left:1px solid var(--rule);}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);}
 
-/* word book: see the word, recall, then open */
-.wb-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;}
-.wb-tools p{margin:0;font-size:11.5px;line-height:1.6;color:var(--ink-faint);}
-.wbl{list-style:none;margin:8px 0 0;padding:0;}
-.wb{border-bottom:1px solid var(--rule-soft);}
-.wb-t{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:12px 0;}
-.wb-t .d{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
-.wb-t b{font-size:16px;font-weight:900;}
-.wb-t .mk{font-size:11px;font-weight:700;color:var(--ink-faint);}
-.wb[data-known="1"] .wb-t .mk{color:var(--ok);}
-.wb-d{padding:0 0 14px 50px;}
-.wb-d p{margin:0;font-family:var(--mincho);font-size:14px;line-height:1.85;}
-.wb-d .use{margin-top:4px;color:var(--ink-soft);}
-.known{
-  margin-top:10px;min-height:32px;padding:0 12px;border:1px solid var(--ok);border-radius:2px;
-  font-size:12px;font-weight:700;color:var(--ok);
-}
-.known[aria-pressed="true"]{background:var(--ok);color:var(--surface);}
-.wbl .empty{padding:14px 0;font-size:13px;color:var(--ink-faint);}
-
-/* past days */
-.day{border-bottom:1px solid var(--rule-soft);}
-.day summary{
-  display:grid;grid-template-columns:40px 1fr 14px;gap:10px;align-items:center;
-  padding:12px 0;cursor:pointer;list-style:none;
-}
-.day summary::-webkit-details-marker{display:none;}
-.day summary .d{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);line-height:1.2;}
-.day summary .d small{display:block;font-family:var(--gothic);font-size:10px;color:var(--ink-faint);}
-.day summary .s{font-size:13px;font-weight:700;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.day summary svg{color:var(--ink-faint);transition:transform .2s;}
-.day[open] summary svg{transform:rotate(90deg);}
-.day-in{padding:0 0 14px 50px;}
-.day-in .dstat{margin:0 0 4px;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);}
-.day-in .sum li{font-size:13.5px;}
-.heads{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--rule-soft);}
-.heads li{display:grid;grid-template-columns:8px 22px 1fr;gap:6px;align-items:center;padding:3px 0;font-size:12.5px;line-height:1.5;color:var(--ink-soft);}
-.heads .e{text-align:center;font-size:14px;}
-.dmemo{margin:10px 0 0;padding:10px 12px;background:var(--surface-2);border-radius:2px;font-size:13px;line-height:1.75;}
-.dmemo b{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--ink-faint);}
-.dmemo p{margin:6px 0 0;white-space:pre-wrap;}
 
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule-soft);font-size:13px;font-weight:700;}
 .set .reset{font-size:11px;}
 .note{font-size:11.5px;line-height:1.7;color:var(--ink-faint);margin:10px 0 0;}
+
+/* ── market: a strip on the cover, the full board on its own tab ── */
+.mstrip-l{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 0 0;}
+.mstrip-l .asof{font-family:var(--mono);font-size:10px;color:var(--ink-faint);letter-spacing:.04em;}
+.mstrip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:6px 0 0;width:100%;text-align:left;
+  background:var(--rule-soft);border:1px solid var(--rule-soft);border-radius:2px;overflow:hidden;
+}
+.mstrip > span{background:var(--surface);padding:9px 10px 10px;min-width:0;}
+.mstrip .n{display:block;font-size:10.5px;font-weight:700;color:var(--ink-soft);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mstrip .v{display:block;font-family:var(--mono);font-size:14.5px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;}
+.mstrip .c{display:block;font-family:var(--mono);font-size:10.5px;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink-faint);}
+
+.mgrp{margin-top:14px;}
+.mgrp .gname{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--ink-faint);padding:0 0 4px;}
+.mrow{
+  display:grid;grid-template-columns:1fr auto 96px;gap:10px;align-items:center;width:100%;text-align:left;
+  padding:10px 4px;border-top:1px solid var(--rule-soft);
+}
+.mrow[aria-pressed="true"]{background:var(--accent-wash);}
+.mrow .n{font-size:13.5px;font-weight:700;min-width:0;}
+.mrow .v{font-family:var(--mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;letter-spacing:-.02em;}
+.mrow .c{font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums;text-align:right;line-height:1.35;color:var(--ink-faint);}
+.mrow .c small{display:block;font-size:10.5px;opacity:.85;}
+.mstrip [data-dir="up"] .c,.mrow[data-dir="up"] .c{color:var(--up);}
+.mstrip [data-dir="down"] .c,.mrow[data-dir="down"] .c{color:var(--down);}
+.chart{margin-top:12px;padding:12px 14px 10px;background:var(--surface-2);border-radius:2px;}
+.chart-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.chart-h b{font-size:13.5px;}
+.chart-h span{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;}
+.chart svg{display:block;width:100%;height:130px;margin-top:6px;overflow:visible;}
+.chart .line{fill:none;stroke:var(--accent-mark);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;}
+.chart .area{fill:var(--accent-mark);opacity:.1;}
+.chart .grid{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;}
+.chart .ax{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-faint);margin-top:4px;font-variant-numeric:tabular-nums;}
+.chart .empty{font-size:12px;line-height:1.7;color:var(--ink-faint);margin:8px 0 2px;}
+.mnote{margin:12px 0 0;font-family:var(--mincho);font-size:14.5px;line-height:1.95;}
+.mwatch{list-style:none;margin:10px 0 0;padding:0;}
+.mwatch li{display:grid;grid-template-columns:16px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--rule-soft);font-size:13.5px;font-weight:700;line-height:1.6;}
+.mwatch li::before{content:'▸';color:var(--accent);}
+.mlinks button{
+  display:grid;grid-template-columns:1fr 14px;gap:10px;align-items:center;width:100%;text-align:left;
+  padding:11px 0;border-top:1px solid var(--rule-soft);font-size:13.5px;font-weight:700;line-height:1.5;
+}
+.mlinks button > span{display:flex;align-items:center;gap:7px;min-width:0;}
+.mlinks svg{color:var(--ink-faint);}
+.disc{font-size:11px;line-height:1.7;color:var(--ink-faint);margin:12px 0 0;}
+.ck{display:inline-block;margin-right:6px;font-size:10px;font-weight:700;padding:1px 5px;border-radius:2px;background:var(--surface-2);color:var(--ink-soft);vertical-align:1px;}
+.cal .ck{background:var(--surface-2);}
+
+/* ── the day's deep read: one long analysis, opened like an article ── */
+.dcard{
+  display:grid;grid-template-columns:30px 1fr 14px;gap:10px;align-items:center;width:100%;text-align:left;
+  margin:16px 0 0;padding:13px 14px 14px;border:1.5px solid var(--ink);border-radius:2px;
+}
+.dcard .em{font-size:24px;line-height:1;text-align:center;}
+.dcard .label i{font-style:normal;font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink-faint);letter-spacing:.06em;margin-left:6px;}
+.dcard .t{display:block;font-size:16.5px;font-weight:900;line-height:1.45;margin-top:4px;}
+.dcard .l{font-family:var(--mincho);font-size:13px;line-height:1.75;color:var(--ink-soft);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.dcard svg{color:var(--ink-faint);}
+.dcard[data-read="1"] .t{color:var(--ink-soft);}
+.dsec h3{font-size:calc(17px * var(--rs));font-weight:900;line-height:1.5;margin:34px 0 0;padding-left:10px;border-left:3px solid var(--accent-mark);}
+.abody .dsec p{margin-top:12px;}
+.views{list-style:none;margin:0;padding:0;}
+.views li{padding:13px 0;border-bottom:1px solid var(--rule-soft);}
+.views b{display:block;font-size:12.5px;font-weight:900;color:var(--accent);letter-spacing:.04em;}
+.views p{margin:4px 0 0;font-family:var(--mincho);font-size:calc(14.5px * var(--rs));line-height:1.9;}
+
+/* ── business briefs: many short items, the density of a business paper ── */
+.brief{margin:6px 0 0;}
+.bgrp{padding:0 var(--pad);}
+.bgrp .gname{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink-faint);padding:14px 0 2px;}
+.bitem{padding:11px 0 12px;border-bottom:1px solid var(--rule-soft);}
+.bitem h3{font-size:14.5px;font-weight:700;line-height:1.5;margin:0;}
+.bitem p{font-family:var(--mincho);font-size:13.5px;line-height:1.8;color:var(--ink-soft);margin:4px 0 0;}
+.bitem a{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px;}
+.brief[data-compact="1"] .bitem p{display:none;}
+
+/* ── editorials side by side ── */
+.ed{padding:0 var(--pad);}
+.ed .topic{font-size:16px;font-weight:900;line-height:1.55;margin:12px 0 0;}
+.ed .go{display:inline-flex;margin-top:4px;font-size:12px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+.eds{list-style:none;margin:10px 0 0;padding:0;}
+.eds li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--rule-soft);}
+.eds .n{font-size:12.5px;font-weight:900;padding-top:1px;}
+.eds .t{display:block;font-size:13px;font-weight:700;line-height:1.55;}
+.eds .s{display:block;font-family:var(--mincho);font-size:13.5px;line-height:1.8;color:var(--ink-soft);margin-top:3px;}
+
+/* ── diagrams: the shape of a story, to remember it by ── */
+.zu{margin:22px var(--pad) 0;padding:14px 14px 15px;border:1px solid var(--rule);border-radius:2px;background:var(--surface);}
+.zu figcaption{display:flex;align-items:baseline;gap:8px;font-size:13.5px;font-weight:900;line-height:1.5;margin-bottom:12px;}
+.zu figcaption::before{content:'図解';flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.12em;padding:2px 6px;border-radius:2px;background:var(--ink);color:var(--surface);}
+.zu .note{font-size:10.5px;color:var(--ink-faint);margin:10px 0 0;line-height:1.6;}
+/* flow: boxes joined by arrows, top to bottom */
+.zf{list-style:none;margin:0;padding:0;}
+.zf li{position:relative;padding:9px 12px 10px;border:1.5px solid var(--ink);border-radius:2px;background:var(--surface);}
+.zf li + li{margin-top:24px;}
+.zf li + li::before{content:'';position:absolute;left:50%;top:-20px;width:1.5px;height:12px;background:var(--accent-mark);transform:translateX(-50%);}
+.zf li + li::after{content:'';position:absolute;left:50%;top:-10px;border:6px solid transparent;border-top:7px solid var(--accent-mark);border-bottom:0;transform:translateX(-50%);}
+.zf li:last-child{background:var(--accent-wash);border-color:var(--accent-mark);}
+.zf b{display:block;font-size:14px;font-weight:900;line-height:1.5;}
+.zf small{display:block;font-family:var(--mincho);font-size:12.5px;line-height:1.65;color:var(--ink-soft);margin-top:2px;}
+.zf button{display:block;width:100%;text-align:left;}
+.zf button b::after{content:' ›';color:var(--ink-faint);font-weight:500;}
+/* versus: two columns, compared row by row */
+.zv{display:grid;grid-template-columns:62px 1fr 1fr;gap:1px;background:var(--rule-soft);border:1px solid var(--rule-soft);}
+.zv > *{background:var(--surface);padding:8px 9px;font-size:12.5px;line-height:1.6;min-width:0;}
+.zv .h{font-size:12.5px;font-weight:900;text-align:center;background:var(--surface-2);}
+.zv .h.a{color:var(--c-intl);}
+.zv .h.b{color:var(--c-soc);}
+.zv .l{font-size:11px;font-weight:700;color:var(--ink-faint);background:var(--surface-2);}
+/* bars: a handful of numbers drawn to scale */
+.zb{display:grid;gap:9px;}
+.zb .r{display:grid;grid-template-columns:minmax(64px,30%) 1fr;gap:10px;align-items:center;}
+.zb .l{font-size:12px;font-weight:700;line-height:1.4;}
+.zb .t{display:flex;align-items:center;gap:7px;min-width:0;}
+.zb .bar{height:14px;border-radius:1px;background:var(--accent-mark);min-width:2px;}
+.zb .r[data-hi="1"] .bar{background:var(--ink);}
+.zb .v{font-family:var(--mono);font-size:11.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.zu-day{margin:16px 0 0;}
+.zu-day .zu{margin:6px 0 0;}
 
 /* ── bottom tabs ── */
 .tabs{
@@ -779,14 +721,14 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
   background:var(--surface);border-top:1px solid var(--rule);
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
-.tabs-in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:660px;}
+.tabs-in{display:grid;grid-template-columns:repeat(2,1fr);width:100%;max-width:660px;}
 .tab{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   min-height:58px;padding:6px 0 7px;color:var(--ink-faint);font-size:11px;font-weight:700;letter-spacing:.06em;
 }
 .tab svg{width:22px;height:22px;}
 .tab[aria-current="page"]{color:var(--ink);}
-.tab[aria-current="page"]::before{content:'';position:absolute;top:-1px;left:24%;right:24%;height:3px;background:var(--accent-mark);}
+.tab[aria-current="page"]::before{content:'';position:absolute;top:-1px;left:30%;right:30%;height:3px;background:var(--accent-mark);}
 .tab .b{
   position:absolute;top:5px;left:calc(50% + 10px);min-width:16px;padding:0 4px;border-radius:8px;
   font-family:var(--mono);font-size:9.5px;font-weight:600;line-height:16px;text-align:center;font-style:normal;
@@ -821,8 +763,9 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
       <span>2026.10.19 MON</span>
       <span id="dl-time"></span>
     </div>
-    <h1>今日の<span class="kicker">20本</span></h1>
-    <button class="streak" id="streak" aria-label="今日の記録を見る"></button>
+    <h1>今日の<span class="kicker" id="kicker">24本</span></h1>
+    <p class="streak" id="streak"></p>
+    <p class="stale" id="stale" role="status" hidden></p>
   </header>
 
   <!-- 読む -->
@@ -836,10 +779,26 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
         <ol class="sum" id="sum"></ol>
       </section>
 
+      <section class="zu-day" id="zu-day" aria-label="今日のつながり" hidden>
+        <span class="label">今日のつながり</span>
+        <figure class="zu" id="day-zu"></figure>
+      </section>
+
+      <div id="mstrip-w" hidden>
+        <div class="mstrip-l"><span class="label">マーケット</span><span class="asof" id="mstrip-asof"></span></div>
+        <button class="mstrip" id="mstrip" data-go="mkt" aria-label="マーケットを詳しく見る"></button>
+      </div>
+
       <section class="picks" id="picks" aria-label="まずはこの3本" hidden>
         <span class="label">まずはこの3本</span>
         <div id="pick-list"></div>
       </section>
+
+      <button class="dcard" id="dcard" hidden>
+        <span class="em" id="dcard-em" aria-hidden="true"></span>
+        <span><span class="label">きょうの深掘り<i id="dcard-min"></i></span><span class="t" id="dcard-t"></span><span class="l" id="dcard-l"></span></span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
 
       <section class="cal" id="cal" aria-label="これからの予定" hidden>
         <span class="label">これからの予定</span>
@@ -863,6 +822,7 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
         <button class="favs-edit" id="fav-edit" aria-pressed="false" hidden>編集</button>
       </div>
       <div class="favs-words" id="fav-words"></div>
+      <p class="favs-none" id="fav-none" hidden></p>
       <form class="favs-form" id="fav-form" hidden>
         <input id="fav-input" type="text" maxlength="30" placeholder="例: 東京ガス" autocomplete="off" enterkeyhint="done" aria-label="追加するワード">
         <button type="submit" id="fav-add">追加</button>
@@ -871,118 +831,68 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
     </section>
     <main class="list" id="list"></main>
 
-    <section class="nextstep" id="nextstep" aria-label="読んだら、次は">
-      <span class="label">読んだら、次は</span>
-      <button class="ns" data-go="think"><span class="ic" aria-hidden="true">🧠</span><span><b>考える</b><small id="ns-think"></small></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="ns" data-go="quiz"><span class="ic" aria-hidden="true">✅</span><span><b>クイズ</b><small id="ns-quiz"></small></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <section class="brief" id="brief" aria-label="ビジネス短信" hidden>
+      <div class="sect"><span class="name"><i class="cd" style="--cc:var(--c-biz)" aria-hidden="true"></i>ビジネス短信</span><span class="n" id="brief-n"></span></div>
+      <div id="brief-list"></div>
     </section>
-  </div>
 
-  <!-- 考える -->
-  <div class="pane" id="p-think" hidden>
-    <div class="phead">
-      <span class="label">今日のスキルアップ</span>
-      <h2>考える</h2>
-      <p>答えはひとつではありません。自分の考えを1〜2行書いてから、考え方の一例と比べてみよう。</p>
-    </div>
-
-    <section class="sec" id="drill-sec" hidden>
-      <div class="sec-head"><span class="name">ニュースをつなげて考える</span><span class="n" id="drill-n"></span></div>
-      <div class="drill">
-        <p class="dq" id="drill-q"></p>
-        <div class="drel" id="drill-rel"></div>
-        <ol class="steps" id="drill-steps"></ol>
-        <label class="memo-l" for="drill-memo">自分の考え（この端末にだけ保存されます）</label>
-        <textarea class="memo" id="drill-memo" placeholder="2〜3行で書いてみる"></textarea>
-        <button class="reveal" id="drill-reveal" aria-expanded="false">考え方の一例を見る</button>
-        <p class="view" id="drill-view" hidden></p>
+    <section class="ed-w" id="ed-sec" aria-label="社説の論調くらべ" hidden>
+      <div class="sect"><span class="name">社説・論調くらべ</span><span class="n" id="ed-n"></span></div>
+      <div class="ed">
+        <p class="topic" id="ed-topic"></p>
+        <button class="go" id="ed-go" hidden>関係する記事を読む</button>
+        <ul class="eds" id="ed-list"></ul>
+        <button class="reveal" id="ed-reveal" aria-expanded="false">論点の整理を見る</button>
+        <p class="view" id="ed-point" hidden></p>
       </div>
     </section>
 
-    <section class="sec" id="tq-sec" hidden>
-      <div class="sec-head"><span class="name">記事の「考える」</span><span class="n" id="tq-n"></span></div>
-      <div class="tchips" id="tchips" aria-label="思考の型で絞り込む"></div>
-      <div class="tguide" id="tguide"></div>
-      <ul class="tlist" id="tlist"></ul>
-    </section>
-
-    <section class="sec" id="word-sec" hidden>
-      <div class="sec-head"><span class="name">今日の言葉</span></div>
-      <dl class="word">
-        <dt id="word-t"></dt>
-        <dd id="word-d"></dd>
-        <dd class="use" id="word-use"></dd>
-      </dl>
-      <button class="lnk" data-go="log" data-to="wb">言葉帳で、これまでの言葉を見る</button>
-    </section>
-  </div>
-
-  <!-- クイズ -->
-  <div class="pane" id="p-quiz" hidden>
-    <div class="phead">
-      <span class="label">記事を読んだら</span>
-      <h2>ニュースクイズ</h2>
-      <p>今日の記事から3問と、前の日のクイズのふりかえり。まちがえた問題は、あとの日にもう一度出ます。</p>
-    </div>
-
-    <section class="sec" id="quiz" hidden>
-      <div class="sec-head"><span class="name">今日の3問</span><span class="score" id="quiz-score"></span></div>
-      <div id="quiz-list"></div>
-      <div class="quiz-foot"><button class="reset" id="quiz-reset">答えをリセット</button></div>
-    </section>
-
-    <section class="sec" id="review" hidden>
-      <div class="sec-head"><span class="name">ふりかえりクイズ</span><span class="score" id="review-score"></span></div>
-      <p class="sec-note">前の日のクイズから。まちがえた問題・答えていない問題を先に出します。</p>
-      <div id="review-list"></div>
-    </section>
-
-    <div class="qdone" id="qdone" hidden></div>
-  </div>
-
-  <!-- 記録 -->
-  <div class="pane" id="p-log" hidden>
-    <div class="phead">
-      <span class="label">あなたの記録</span>
-      <h2>記録</h2>
-      <p>読んだ・考えた・答えた記録と、これまでの言葉やまとめ。この端末のブラウザにだけ保存されます。</p>
-    </div>
-
-    <section class="sec">
-      <div class="sec-head"><span class="name">続けた日</span><span class="n">この4週間</span></div>
-      <div class="rec-top"><div class="big" id="rec-n"></div><div class="s" id="rec-s"></div></div>
-      <div class="heat" id="heat"></div>
-      <div class="heat-l">少ない <i></i><i></i><i></i><i></i> 多い</div>
-      <div class="tiles" id="tiles"></div>
-    </section>
-
-    <section class="sec">
-      <div class="sec-head"><span class="name">使った思考の型</span><span class="n">書いた回数</span></div>
-      <ul class="bars" id="bars"></ul>
-    </section>
-
-    <section class="sec" id="wb">
-      <div class="sec-head"><span class="name">言葉帳</span><span class="n" id="wb-n"></span></div>
-      <div class="wb-tools">
-        <p>言葉を見て意味を思い出してから、押して確かめよう。</p>
-        <div class="seg" id="wb-filter"><button data-v="all" aria-pressed="true">すべて</button><button data-v="todo" aria-pressed="false">まだ</button></div>
-      </div>
-      <ul class="wbl" id="wb-list"></ul>
-    </section>
-
-    <section class="sec" id="arc" hidden>
-      <div class="sec-head"><span class="name">過去のまとめ</span><span class="n" id="arc-n"></span></div>
-      <div id="arc-list"></div>
-    </section>
-
-    <section class="sec">
+    <section class="sec" id="settings" aria-label="設定">
       <div class="sec-head"><span class="name">設定</span></div>
       <div class="set"><span>記事の文字の大きさ</span><div class="seg" id="set-scale"><button data-v="0">小</button><button data-v="1">中</button><button data-v="2">大</button></div></div>
       <div class="set"><span>画面の色</span><div class="seg" id="set-theme"><button data-v="auto">自動</button><button data-v="light">明るい</button><button data-v="dark">暗い</button></div></div>
       <div class="set"><span>今日の既読</span><button class="reset" id="reset">リセット</button></div>
-      <p class="note">記録・メモ・言葉帳のチェックは、この端末のブラウザにだけ保存され、ほかの人には見えません。</p>
+      <p class="note">既読と設定は、この端末のブラウザにだけ保存されます。</p>
     </section>
   </div>
+
+  <!-- マーケット -->
+  <div class="pane" id="p-mkt" hidden>
+    <div class="phead">
+      <span class="label">相場と経済の数字</span>
+      <h2>マーケット</h2>
+      <p id="mkt-asof"></p>
+    </div>
+
+    <section class="sec" id="mkt-none" hidden>
+      <p class="sec-note">今日はマーケットのデータがありません。</p>
+    </section>
+
+    <section class="sec" id="mkt-board-sec" hidden>
+      <div class="sec-head"><span class="name">主要指標</span><span class="n">前日比 · 押すと推移</span></div>
+      <div class="chart" id="mkt-chart"></div>
+      <div id="mkt-board"></div>
+      <p class="disc">数値は配信時点の報道などから集めたものです。売買などの判断には、取引所や金融機関の公式の情報を確かめてください。</p>
+    </section>
+
+    <section class="sec" id="mkt-note-sec" hidden>
+      <div class="sec-head"><span class="name">相場のひとこと</span></div>
+      <p class="mnote" id="mkt-note"></p>
+      <ul class="mwatch" id="mkt-watch"></ul>
+    </section>
+
+    <section class="sec" id="mkt-rel-sec" hidden>
+      <div class="sec-head"><span class="name">相場に関係する記事</span></div>
+      <div class="mlinks" id="mkt-rel"></div>
+    </section>
+
+    <section class="sec cal" id="mkt-cal-sec" hidden>
+      <div class="sec-head"><span class="name">指標・決算・政策の予定</span></div>
+      <ol id="mkt-cal"></ol>
+    </section>
+  </div>
+
+
 </div>
 
 <nav class="tabs" aria-label="ページの切り替え">
@@ -991,17 +901,9 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>読む</span><i class="b" id="tb-read"></i>
     </button>
-    <button class="tab" data-tab="think">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-      <span>考える</span><i class="b" id="tb-think"></i>
-    </button>
-    <button class="tab" data-tab="quiz">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></svg>
-      <span>クイズ</span><i class="b" id="tb-quiz"></i>
-    </button>
-    <button class="tab" data-tab="log">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.5 14.5l2.2 2 4.8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>記録</span><i class="b" id="tb-log"></i>
+    <button class="tab" data-tab="mkt">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19.5h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 15.5l4.5-5 3.5 3 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6.5h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>市場</span><i class="b" id="tb-mkt"></i>
     </button>
   </div>
 </nav>
@@ -1027,8 +929,10 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
 
     <p class="lead" id="a-lead"></p>
     <div class="figs" id="a-figs"></div>
+    <figure class="zu" id="a-zu" hidden></figure>
     <aside class="upd" id="a-upd" hidden><div class="label">続報 · 前回からの変化</div><p id="a-upd-t"></p></aside>
     <aside class="life" id="a-life" hidden><div class="label">くらしとのつながり</div><p id="a-life-t"></p></aside>
+    <aside class="biz" id="a-biz" hidden><div class="label">ビジネスの視点</div><p id="a-biz-t"></p></aside>
     <div class="abody" id="a-body"></div>
 
     <section class="block" id="a-tl-block" hidden>
@@ -1046,33 +950,6 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
       <ol class="dig" id="a-dig"></ol>
     </section>
 
-    <section class="think" id="a-think" aria-label="考える" hidden>
-      <div class="think-head"><span class="label">考える</span><button class="ty" id="a-think-t" aria-expanded="false"></button></div>
-      <div class="tdesc" id="a-think-desc" hidden></div>
-      <p class="tq" id="a-think-q"></p>
-      <label class="memo-l" for="a-think-memo">自分の考え（この端末にだけ保存されます）</label>
-      <textarea class="memo" id="a-think-memo" placeholder="1〜2行で書いてみる"></textarea>
-      <div class="btns">
-        <button class="reveal" id="think-hint-b" aria-expanded="false">ヒント</button>
-        <button class="reveal" id="think-view-b" aria-expanded="false">考え方の一例</button>
-      </div>
-      <p class="th" id="a-think-hint" hidden></p>
-      <p class="view" id="a-think-view" hidden></p>
-    </section>
-
-    <aside class="talk" aria-label="話のネタ">
-      <div class="talk-head">
-        <span class="label">話のネタ</span>
-        <button class="copy" id="talk-copy">コピー</button>
-      </div>
-      <p class="say" id="a-talk"></p>
-      <div class="follow" id="a-qa" hidden>
-        <div class="fq"><span class="lb">聞かれたら</span><span id="a-qa-q"></span></div>
-        <div class="fa"><span class="lb">こう返す</span><span id="a-qa-a"></span></div>
-      </div>
-      <p class="ask" id="a-ask" hidden></p>
-    </aside>
-
     <section class="block" id="a-rel-block" hidden>
       <div class="label">関連する今日のニュース</div>
       <ul class="rel" id="a-rel"></ul>
@@ -1083,14 +960,64 @@ button.ty::after{content:'?';font-family:var(--mono);font-size:9.5px;opacity:.7;
       <ul class="srcs" id="a-srcs"></ul>
     </section>
 
-    <div class="fin"><span class="s" id="fin-s"></span><button id="fin-b"></button></div>
-
     <nav class="anav">
       <button id="prev"><span class="dir">PREV</span><span class="t" id="prev-t"></span></button>
       <button id="next" class="next"><span class="dir">NEXT</span><span class="t" id="next-t"></span></button>
     </nav>
 
     <div class="colophon">2026.10.19 日次ブリーフィング<br>複数の報道機関の記事をもとに構成</div>
+  </div>
+  <div class="adock">
+    <i class="bar" id="a-prog" aria-hidden="true"></i>
+    <div class="adock-in"><span class="s" id="fin-s"></span><button id="fin-b"><span id="fin-t"></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </div>
+</div>
+
+<div class="article" id="deep" role="dialog" aria-modal="true" aria-labelledby="d-title" tabindex="-1" data-scale="1">
+  <div class="article-inner">
+    <div class="abar">
+      <button class="back" id="d-back">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>一覧</span>
+      </button>
+      <div class="right">
+        <span class="pos">DEEP READ</span>
+        <button class="size" id="d-size" aria-label="文字の大きさを変える"><span class="s">A</span><span class="l">A</span></button>
+      </div>
+    </div>
+
+    <div class="ahead">
+      <div class="aemoji" id="d-emoji" aria-hidden="true"></div>
+      <div class="meta"><span class="cat">きょうの深掘り</span><span class="dot"></span><span class="mins" id="d-mins"></span></div>
+      <h2 id="d-title"></h2>
+    </div>
+
+    <p class="lead" id="d-lead"></p>
+    <div class="figs" id="d-figs"></div>
+    <figure class="zu" id="d-zu" hidden></figure>
+    <div class="abody" id="d-body"></div>
+
+    <section class="block" id="d-views-block">
+      <div class="label">それぞれの見方</div>
+      <ul class="views" id="d-views"></ul>
+    </section>
+
+    <section class="block" id="d-watch-block">
+      <div class="label">これからの焦点</div>
+      <ol class="dig" id="d-watch"></ol>
+    </section>
+
+    <section class="block" id="d-rel-block" hidden>
+      <div class="label">関係する今日のニュース</div>
+      <ul class="rel" id="d-rel"></ul>
+    </section>
+
+    <section class="block">
+      <div class="label">参照元</div>
+      <ul class="srcs" id="d-srcs"></ul>
+    </section>
+
+    <div class="colophon">複数の報道機関の記事・公表資料をもとに構成</div>
   </div>
 </div>
 
@@ -1104,7 +1031,7 @@ const S = [
    "JERA"
   ],
   "emoji": "⚡",
-  "title": "JERA、豪州のLNG事業ウィートストーンの関連会社の持ち分を50.1%に引き上げ",
+  "title": "JERA、豪LNG事業ウィートストーン関連会社の持ち分を50.1%に",
   "lead": "JERAが、豪州のLNG事業ウィートストーンに関わる会社の持ち分を50.1%に引き上げ、取得は10月2日に完了しました。",
   "figs": [
    {
@@ -1120,11 +1047,13 @@ const S = [
     "l": "液化プラントの権益比率（変わらず）"
    }
   ],
+  "zu": null,
   "body": [
    "JERAは、石油天然ガス・金属鉱物資源機構（JOGMEC）が持っていた関連会社の株式を取得し、持ち分を50.1%に引き上げました。取得は10月2日に完了し、14日付の報道で伝えられました。ウィートストーンは、豪州でガスを掘り、液化天然ガス（LNG）にして出荷する事業です。",
    "今回の取得で、ガス田と液化プラントそのものの権益の比率（10%と8%）は変わりません。JERAは10月1日付で、LNGと低炭素燃料の事業を担う新会社を二つ設立したと8日に発表しており、燃料の調達や取引の体制づくりを進めています。取得の金額などは、記事では示されていません。"
   ],
   "life": "",
+  "biz": "",
   "tl": [
    {
     "d": "2026.02.03",
@@ -1157,18 +1086,6 @@ const S = [
    "JERAは2026年2月にカタールエナジーと年300万トンを27年間買う契約を、6月にはペトロナスと2028年から20年間、年最大約200万トンの契約を結んでいます。",
    "10月1日付で設立したのは、LNGと低炭素燃料の事業を担う持ち株会社と国内会社の2社です。7月にシンガポールで始めた会社と合わせて体制を整えています。"
   ],
-  "think": {
-   "t": "比べて考える",
-   "q": "LNGを長期契約で買う方法と、事業の持ち分を持つ方法。違いは何だろう？",
-   "hint": "安定して買えること、必要なお金、価格が動いたときの影響の3つで比べよう。",
-   "view": "記事では、JERAはカタールなどと長期の売買契約を結ぶ一方、今回は関連会社の持ち分を増やしました。どちらがよいかは記事では示されていません。調達の安定、必要な資金、価格が動くときの影響を比べるのが一例です。"
-  },
-  "talk": "JERAが、豪州のLNG事業に関わる会社の持ち分を50.1%に増やしたんだって。ガス田などの権益比率は変わらないらしいよ。",
-  "qa": {
-   "q": "持ち分が増えると何が変わるの？",
-   "a": "ガス田と液化プラントの権益比率（10%と8%）は変わりません。ほかに何が変わるかは、記事では示されていません。"
-  },
-  "ask": "電気を作る燃料は、どこから来ていると思う？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -1204,11 +1121,13 @@ const S = [
     "l": "標準家庭のガス料金の上がり幅（月）"
    }
   ],
+  "zu": null,
   "body": [
    "東京ガスは10月13日、海に浮かべて使う15MW級の浮体式洋上風力発電設備で、基本設計の承認（AiP）を取得したと発表しました。AiPは、設計の考え方が実現できるかを確かめる早い段階の承認で、建設や運転の許可ではありません。承認した機関など詳しい内容は、記事では示されていません。",
    "同社は10月8日にも、インドネシアで小型のLNG船を使って島の間をつなぐ輸送網をつくる計画と、ヘリカルフュージョンへの出資を発表しています。一方、都市ガス料金は10月1日から改定され、標準家庭の月額は5,734円から5,884円へ、150円（約2.6%）上がります。"
   ],
   "life": "都市ガス料金は11月の検針分から、標準家庭で月150円（約2.6%）上がる改定が適用されます。",
+  "biz": "",
   "tl": [
    {
     "d": "2026.04.27",
@@ -1241,18 +1160,6 @@ const S = [
    "東京ガスのガス料金の値上げは「46年ぶり」と日本経済新聞が報じています。人件費や資材・機材の値上がりが理由とされています。",
    "東京ガスは10月8日に、託送料金の見直しを低圧の電気料金に反映するとも発表しています。"
   ],
-  "think": {
-   "t": "数字を読む",
-   "q": "月150円の値上げ（約2.6%）。家計にとって大きいと言えるだろうか？",
-   "hint": "1年分に直す、他の出費と比べる、使う量で変わる点の3つで考えよう。",
-   "view": "月150円は年に1,800円で、標準家庭の月額5,884円の約2.6%にあたります。記事では使う量や季節による違いは示されていません。家計での大きさは世帯の使い方で変わると考えるのが一例です。"
-  },
-  "talk": "東京ガスが、海に浮かべる15MW級の洋上風力の基本設計承認を取ったんだって。ガス料金は46年ぶりの値上げでもあるらしいよ。",
-  "qa": {
-   "q": "ガス料金はいくら上がるの？",
-   "a": "標準家庭の月額が5,734円から5,884円へ、150円（約2.6%）上がります。11月の検針分から適用されます。"
-  },
-  "ask": "お風呂や料理は、ガスと電気のどちらが多い？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -1288,11 +1195,13 @@ const S = [
     "l": "エリーパワーの新しい蓄電池ユニット"
    }
   ],
+  "zu": null,
   "body": [
    "東北大学は、光を当てると電気をためられる「光蓄電池」で、従来の方法よりも高い約1ボルトの光電圧を得られる新しい設計をつくったと発表しました。光蓄電池は、太陽電池と蓄電池の働きをあわせ持つ電池です。発表では、従来の方法より高い約1ボルトの光電圧が得られた点が成果とされています。細かい仕組みや実験の条件は、記事では示されていません。",
    "実用化の時期や費用は、記事では示されていません。蓄電池をめぐっては、10月13日の展示会CEATEC 2026で、電池サプライチェーン協議会が「蓄電池産業が拓く日本の未来」と題したトークイベントを開くなど、産業としての成長を探る動きが続いています。"
   ],
   "life": "",
+  "biz": "",
   "tl": [
    {
     "d": "2026.10.05",
@@ -1317,18 +1226,6 @@ const S = [
    "エリーパワーは10月14日、車の電池から家に電気を送るV2Hに対応した家庭用蓄電システム向けに、10.7kWhの蓄電池ユニットを新しく発売すると発表しました。",
    "住友商事は10月5日、インドのカルナータカ州で、太陽光・風力約500MWと蓄電池200MWhを組み合わせた再生可能エネルギー事業への出資に合意したと発表しています。"
   ],
-  "think": {
-   "t": "自分が決めるなら",
-   "q": "自宅に蓄電池を置くなら、何を基準に選ぶだろう？",
-   "hint": "ためられる量、値段、使い方の3つで考えよう。",
-   "view": "エリーパワーの新製品は10.7kWhの大容量で、車の電池とつなぐV2Hにも対応します。大きいほど多くためられますが、値段や置き場所は記事では示されていません。使いたい量と予算を先に決めるのが一例です。"
-  },
-  "talk": "東北大が、太陽光で充電する「光蓄電池」で約1ボルトの光電圧を出す新しい設計をつくったんだって。電池と太陽電池が一体らしいよ。",
-  "qa": {
-   "q": "光蓄電池って普通の蓄電池と何が違うの？",
-   "a": "太陽電池と蓄電池の働きをあわせ持つ電池で、太陽光で充電します。実用化の時期は記事では示されていません。"
-  },
-  "ask": "停電のとき、家で一番ためておきたいのは何の電気？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -1350,7 +1247,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "📢",
-  "title": "フランスで物価高や教育に抗議する55万人デモ　一部が暴徒化し中部リモージュの市庁舎がほぼ全焼",
+  "title": "フランスで55万人が物価高に抗議デモ　リモージュ市庁舎がほぼ全焼",
   "lead": "フランス各地で17日に物価高対策や教育環境の改善を求める大規模なデモがあり、一部が暴徒化して中部リモージュの市庁舎がほぼ全焼しました。",
   "figs": [
    {
@@ -1366,11 +1263,13 @@ const S = [
     "l": "襲撃を受けた小売店（読売新聞）"
    }
   ],
+  "zu": null,
   "body": [
    "共同通信によると、17日に全国で物価高対策と教育環境の改善を求めるデモが開かれ、内相の発表で55万人が参加しました。9月の高校生による抗議以来で最大の規模とされています。労働組合側は約80万人としており、数字には開きがあります。参加者の数は、発表元によって異なります。",
    "中部リモージュでは、一部が暴徒化して19世紀に建てられた市庁舎に火をつけ、強風で燃え広がって鐘楼と屋根が崩れました。商店への襲撃や略奪も相次ぎ、読売新聞は約1500の小売店が被害を受けたと伝えています。マクロン大統領は、略奪などに加わった人を起訴し処罰すると表明しました。"
   ],
   "life": "",
+  "biz": "",
   "tl": [
    {
     "d": "2026.09",
@@ -1399,18 +1298,6 @@ const S = [
    "拘束された人数は報道で食い違います。首相の発表として約1200人と伝える報道がある一方、AFPBBは逮捕者が1800人を超えたと報じています。",
    "テレビ朝日系は、焼けたリモージュ市庁舎を19世紀に建てられた建物と伝えており、火は強風で広がったとされます。"
   ],
-  "think": {
-   "t": "数字を読む",
-   "q": "参加者は55万人（内相）と約80万人（労働組合）。数字が違うのはなぜだろう？",
-   "hint": "誰が数えるか、どこまで数えるか、発表する目的の3つで考えよう。",
-   "view": "記事では、内相の発表が55万人、労働組合側が約80万人です。数え方の違いは記事では示されていません。数える側の立場が違うときは、発表元ごとに並べて読むのが一例です。"
-  },
-  "talk": "フランスのデモで、19世紀に建てられたリモージュの市庁舎がほぼ全焼したんだって。参加者は内相発表で55万人らしいよ。",
-  "qa": {
-   "q": "なんでそんなに怒っているの？",
-   "a": "物価高対策と教育環境の改善を求めるデモでした。9月には高校生による抗議も起きていました。"
-  },
-  "ask": "物価高で、まず削りたい出費は何？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -1432,7 +1319,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "📜",
-  "title": "トランプ氏が対ロシア制裁の大半を免除　ゼレンスキー氏は「攻撃を続けさせるだけ」と反発",
+  "title": "トランプ氏が対ロシア制裁の大半を免除　ウクライナは反発",
   "lead": "トランプ米大統領は、超党派の対ロシア制裁法にもとづく制裁の大部分を適用しない大統領令に署名しました。",
   "figs": [
    {
@@ -1440,11 +1327,13 @@ const S = [
     "l": "買い手の国にかける予定だった関税（報道）"
    }
   ],
+  "zu": null,
   "body": [
    "NHKなどによると、トランプ氏は16日（米国時間）、超党派の対ロシア制裁法で課される予定だった制裁の大部分を、国益にかなうとして免除する大統領令に署名しました。報道では、ロシア産の原油やガスを大量に買う国に最大100%の関税をかける措置で、18日に始まる予定でした。",
    "ゼレンスキー大統領はXで、制裁の停止や圧力の緩和は、プーチン氏に攻撃を続けさせるだけだと批判しました。議会では民主党だけでなく、トランプ氏に近い共和党議員からも批判が出ており、CNNは連邦法に違反するとの警告があると報じています。背景には、燃料価格や中間選挙を意識した判断との見方があります。"
   ],
   "life": "",
+  "biz": "",
   "tl": [
    {
     "d": "2026.10.11",
@@ -1477,18 +1366,6 @@ const S = [
    "この制裁法は、大統領が議会に書面で「国益にかなう」と伝え、理由を示す報告書を出せば、制裁を免除できる仕組みを持っているとされます。",
    "毎日新聞は、記者会見で「スケープゴートにされていると感じるか」と問われたゼレンスキー氏が数秒間黙り、「これが答えだ」と言って会場を去ったと伝えています。"
   ],
-  "think": {
-   "t": "立場を変える",
-   "q": "制裁を免除した米国と、反発するウクライナ。それぞれ何を優先しているのだろう？",
-   "hint": "燃料の値段、中間選挙、戦争の行方の3つで考えよう。",
-   "view": "記事では、背景に燃料価格と中間選挙を意識した判断との見方があります。ウクライナは、圧力の緩和は攻撃を続けさせるだけだと主張しています。米政府の説明は、国益にかなうという点以外は記事では示されていません。"
-  },
-  "talk": "トランプ氏が、対ロシア制裁の大半を発動の2日前に免除したんだって。ゼレンスキー氏は「攻撃を続けさせるだけ」と反発したらしいよ。",
-  "qa": {
-   "q": "免除ってそんなに簡単にできるの？",
-   "a": "法律は、大統領が国益にかなうと議会に書面で伝え、報告書を出せば免除できる仕組みです。ただ、違法との警告も出ています。"
-  },
-  "ask": "ニュースの「制裁」は、誰に一番効くと思う？",
   "upd": "前回（10/12）は、トランプ氏の「エネルギー施設への攻撃停止で合意」投稿にウクライナが「初耳」と反応。その後14日に攻撃再開を表明し、米国は制裁の大半を免除。",
   "rel": [
    6
@@ -1512,7 +1389,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "🚒",
-  "title": "カナダ西部の軍基地で大規模火災　少なくとも7人死亡、首相は「軍にとって最悪の悲劇の一つ」",
+  "title": "カナダ西部の軍基地で大規模火災　少なくとも7人死亡",
   "lead": "カナダ西部アルバータ州のウェインライト基地で17日に大規模な火災があり、少なくとも7人が亡くなり、数十人がけがをしました。",
   "figs": [
    {
@@ -1524,11 +1401,13 @@ const S = [
     "l": "基地にいた軍人や職員（2021年時点）"
    }
   ],
+  "zu": null,
   "body": [
    "NHKなどによると、17日にウェインライト基地で火災が起き、少なくとも7人が死亡し、数十人がけがをしました。当初は訓練中の兵士4人が死亡と伝えた報道もあり、死者の数は報道の時点によって変わっています。けが人の詳しい容体は、記事では示されていません。",
    "テレビ朝日系は、射撃の訓練中に撃った実弾が基地内のガス管に当たって爆発したとみられると伝えています。ただ、カーニー首相は会見で原因には触れず、カナダ軍にとって最悪の悲劇の一つだと述べました。強風で火が基地の外にまで延焼したと報じられています。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -1544,13 +1423,6 @@ const S = [
    "ロイター通信によると、この基地には2021年時点で、軍人や職員など約1300人がいました。",
    "テレビ朝日系は、火が近隣にまで燃え移ったと伝えています。19日時点でも鎮火していないと伝える報道があります。"
   ],
-  "think": null,
-  "talk": "カナダの軍基地で大規模な火災があって、少なくとも7人が亡くなったそうだよ。首相は軍にとって最悪の悲劇の一つと話したらしい。",
-  "qa": {
-   "q": "原因は分かっているの？",
-   "a": "射撃の弾がガス管に当たった可能性を伝える報道がありますが、首相は原因に触れておらず、正式な説明は確認できていません。"
-  },
-  "ask": "",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -1572,7 +1444,7 @@ const S = [
   "cat": "国際",
   "kw": [],
   "emoji": "🛢️",
-  "title": "ブレント原油は105ドル台　ホルムズ海峡の攻撃が続き、週間では上昇の見通し",
+  "title": "ブレント原油は105ドル台　ホルムズ海峡で攻撃続く",
   "lead": "原油の国際的な指標であるブレント原油は1バレル105ドル台で推移し、ホルムズ海峡での攻撃が続くなか、週間では値上がりする見通しです。",
   "figs": [
    {
@@ -1588,11 +1460,30 @@ const S = [
     "l": "11日以降に攻撃された商船（CNBC）"
    }
   ],
+  "zu": {
+   "k": "flow",
+   "t": "原油高の道すじ",
+   "n": [
+    {
+     "t": "ホルムズ海峡で攻撃",
+     "s": "11日以降に商船9隻以上（CNBC）"
+    },
+    {
+     "t": "海峡を通る原油が減る",
+     "s": "戦争前の平均の約70%"
+    },
+    {
+     "t": "ブレント原油が105ドル台",
+     "s": "16日は一時110ドル"
+    }
+   ]
+  },
   "body": [
    "IndexBoxによると、17日ごろのブレント原油は1バレル105.48ドル、米国産のWTIは97.40ドルでした。ホルムズ海峡でのイランによるタンカー攻撃と、米国の原油在庫の大きな減少が相場を支えました。16日には、ブレントが一時110ドルをつけています。",
    "CNBCは、11日以降に少なくとも9隻の商船が攻撃されたと伝えています。調査会社ケプラーのデータでは、海峡を通る原油は水曜までの1週間で戦争前の平均の約70%でした。値段が落ち着くには米国とイランの間で何らかの合意が必要だという見方もありますが、先行きは見通せません。"
   ],
   "life": "原油が高い状態が続くと、ガソリンや灯油など燃料の値段に響きやすくなります。",
+  "biz": "海峡を通る原油は戦争前の平均の約70%に減っており、燃料や原料を中東から調達する企業はコストと調達先の見直しを迫られます。",
   "tl": [
    {
     "d": "2026.09",
@@ -1625,18 +1516,6 @@ const S = [
    "アルジャジーラは、攻撃の急増で海峡を通る原油が減り、9月に戦前の水準まで回復していた流れが再び落ち込んだと伝えています。",
    "ロイター通信の報道として、イランの高官2人は、新しい戦術が米国の中間選挙を前に原油価格を高いままにするねらいと結びついていると語ったとされます。ただし、イラン政府の正式な説明は確認できていません。"
   ],
-  "think": {
-   "t": "原因と結果",
-   "q": "原油が高いままだと、物価や景気にどんな順番で影響が広がるだろう？",
-   "hint": "船、原油の量、値段、私たちの暮らしの順に並べて考えよう。",
-   "view": "記事では、原油が高いと燃料の値段に響きやすいとされています。ただ、暮らしへの影響の大きさは記事では示されていません。船、原油の量、値段、暮らしの順に追って確かめるのが一例です。"
-  },
-  "talk": "ホルムズ海峡の攻撃が続いて、ブレント原油は105ドル台なんだって。海峡を通る原油は戦争前の約7割らしいよ。",
-  "qa": {
-   "q": "原油はこの先も高いままなの？",
-   "a": "値段が落ち着くには米国とイランの合意が必要という見方もありますが、先行きは記事では示されていません。"
-  },
-  "ask": "ガソリン代が上がったら、何を節約する？",
   "upd": "前回（10/12）は、G7が石油備蓄1億バレルの放出で合意した話題。その後も海峡で商船への攻撃が続き、ブレントは16日に一時110ドルをつけました。",
   "rel": [
    4,
@@ -1661,7 +1540,7 @@ const S = [
   "cat": "政治",
   "kw": [],
   "emoji": "📊",
-  "title": "高市内閣の支持率は42.4%で5カ月連続の下落　時事通信10月調査、発足後の最低を更新",
+  "title": "高市内閣の支持率42.4%　5カ月連続で下がり発足後最低",
   "lead": "時事通信の10月の世論調査で、高市内閣の支持率は前月より1.7ポイント低い42.4%となり、5カ月連続で下がりました。",
   "figs": [
    {
@@ -1677,11 +1556,13 @@ const S = [
     "l": "前月からの下がり幅"
    }
   ],
+  "zu": null,
   "body": [
    "時事通信は9日から12日に、全国の18歳以上2000人を面接方式で調査しました。有効回収率は58.4%です。内閣支持率は42.4%、不支持率は29.7%で、支持率は発足後の最低を更新しました。男性は42.0%に下がり、女性は42.9%と、男女の差はほぼなくなりました。",
    "背景には、簗和生前農林水産相を約半月にわたって続投させた首相の判断が影響したとみられています。続投判断を問題視した人は8割にのぼりました。別の調査では共同通信の支持率が49.1%で過去最低とされ、調査会社によって数字に差があります。自民党の支持率は22.1%で、首位です。"
   ],
   "life": "",
+  "biz": "",
   "tl": [
    {
     "d": "2026.10.09",
@@ -1706,18 +1587,6 @@ const S = [
    "時事通信によると、自民党支持層での内閣支持率は81.4%、「支持政党なし」の層では32.0%でした。",
    "共同通信の調査では内閣支持率は49.1%で、過去最低とされています。会社ごとに調査の方法が異なるため、数字を直接比べるときは注意が必要です。"
   ],
-  "think": {
-   "t": "反対から考える",
-   "q": "「5カ月連続の下落」という見出しの、読み方の弱点は何だろう？",
-   "hint": "毎月の下がり幅、調査の方法、他社の調査の3つで確かめよう。",
-   "view": "見出しは「下がり続けた」ことを伝えますが、毎月の下がり幅は記事では今月の1.7ポイントしか示されていません。他社の調査と並べて同じ傾向かを確かめるのが一例です。"
-  },
-  "talk": "高市内閣の支持率が、時事通信の調査で42.4%と5カ月連続で下がったんだって。簗前農相の続投判断を問題視した人は8割らしいよ。",
-  "qa": {
-   "q": "共同通信の調査ではどうなの？",
-   "a": "共同通信の調査では49.1%で、過去最低とされています。会社ごとに数字に差があります。"
-  },
-  "ask": "内閣支持率のニュースは、気にして見る方？",
   "upd": "",
   "rel": [
    8,
@@ -1758,11 +1627,13 @@ const S = [
     "l": "原沢氏がトップだった区（全区）"
    }
   ],
+  "zu": null,
   "body": [
    "時事通信などによると、原沢敦美氏の得票は55万2207票で、2位の福山敦士氏の23万418票、前市長の山中竹春氏の19万9746票を大きく上回りました。神奈川新聞によると、市内全体の得票率は39.5%で、18区すべてでトップでした。2位との差は約32万票でした。",
    "選挙は、前市長がパワハラ問題で辞職したことに伴う出直し選挙でした。原沢氏は自民党、日本維新の会、国民民主党の県組織の推薦を受け、公明党市議団の支持も得ました。投票率は45.56%で、前回の41.64%から3.92ポイント上がりました。選挙結果を受けて、市政の刷新が焦点になります。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -1778,18 +1649,6 @@ const S = [
    "神奈川新聞は、原沢氏の勝利を「盤石な組織戦」と伝え、市政の刷新が焦点になるとしています。",
    "2位の福山敦士氏との差は約32万票で、前市長の山中氏は3位でした。"
   ],
-  "think": {
-   "t": "数字を読む",
-   "q": "投票率は45.56%。半分以上の人が投票しなかった結果を、どう受け止めるだろう？",
-   "hint": "前回との差、投票しなかった人の数、候補の数の3つで考えよう。",
-   "view": "投票率は前回より3.92ポイント上がりましたが、半分以上の人は投票していません。投票しなかった理由は記事では示されていません。理由を調べた調査があるかを確かめるのが次の一歩です。"
-  },
-  "talk": "横浜市長選で、原沢敦美さんが55万票余りで初当選したんだって。18区すべてでトップだったらしいよ。",
-  "qa": {
-   "q": "前の市長はどうなったの？",
-   "a": "パワハラ問題で辞職した前市長の山中竹春氏も立候補し、19万9746票で3位でした。"
-  },
-  "ask": "市長選、投票に行った？",
   "upd": "",
   "rel": [
    7
@@ -1813,7 +1672,7 @@ const S = [
   "cat": "政治",
   "kw": [],
   "emoji": "🛒",
-  "title": "消費減税法案、20日に衆院で審議入り　食料品の消費税を2年間1%に、野党は財源を追及へ",
+  "title": "消費減税法案、20日に衆院で審議入り　野党は財源を追及へ",
   "lead": "食料品の消費税率を2027年4月から2年間、8%から1%に下げる法案が、20日の衆院本会議で審議入りします。",
   "figs": [
    {
@@ -1829,11 +1688,30 @@ const S = [
     "l": "国会の会期末"
    }
   ],
+  "zu": {
+   "k": "vs",
+   "t": "消費減税法案をめぐる立場",
+   "a": "政府・与党",
+   "b": "野党",
+   "rows": [
+    {
+     "l": "中身",
+     "a": "食料品の税率を2年間1%に",
+     "b": "財源と制度設計を追及"
+    },
+    {
+     "l": "財源",
+     "a": "年末の予算編成で決める",
+     "b": "示さないものは認めない"
+    }
+   ]
+  },
   "body": [
    "時事通信などによると、食料品などの消費税率を2027年4月から2年間、8%から1%に下げる関連法案が、20日の衆院本会議で審議入りします。高市首相が出席して答弁します。減税と給付で、2年間におよそ10兆円が必要とされ、法案は赤字国債に頼らないと明記しています。",
    "具体的な財源は年末の予算編成に委ねられており、野党は財源と制度設計を追及する構えです。立憲民主党幹部は「財源を示していないものは認められない」と述べています。与党は衆院で議席の7割超を持ちますが参院は過半数に届かず、会期末の12月12日までの審議が焦点です。"
   ],
   "life": "毎日の食料品の買い物にかかる消費税が、2027年4月から2年間、1%になる予定です。",
+  "biz": "",
   "tl": [
    {
     "d": "2026.10.09",
@@ -1866,18 +1744,6 @@ const S = [
    "法案は、中低所得の勤労者を対象にした「就業者負担軽減支援金」も設けます。2027年度に先に給付を始め、2029年度からの本格実施をめざします。",
    "参院予算委員会は16日に続き19日にも開かれる日程と、日刊ゲンダイが伝えています。"
   ],
-  "think": {
-   "t": "立場を変える",
-   "q": "減税と給付。低所得の人、高所得の人、国の財布から見ると、それぞれどう違うだろう？",
-   "hint": "買い物の回数、受け取る額、国の収入の3つで考えよう。",
-   "view": "記事では、首相は低所得世帯が食料品の支出を削る余地が少ないとして減税を、野党は高所得層ほど恩恵が大きいとして給付を主張しています。必要な約10兆円の財源は年末の予算編成に委ねられ、見通しは示されていません。"
-  },
-  "talk": "食料品の消費税を2年間1%にする法案が、20日に審議入りするんだって。減税と給付で2年間に約10兆円かかるらしいよ。",
-  "qa": {
-   "q": "財源はどうするの？",
-   "a": "法案は赤字国債に頼らないと明記しています。ただ、具体的な財源は年末の来年度予算の編成に委ねられています。"
-  },
-  "ask": "食料品の消費税が下がったら、まず何を買いたい？",
   "upd": "",
   "rel": [
    7
@@ -1900,7 +1766,7 @@ const S = [
    "キオクシア"
   ],
   "emoji": "📉",
-  "title": "日経平均が3318円安、歴代3位の下げ幅　米コアウィーブの信用不安でAI・半導体株が急落",
+  "title": "日経平均が3318円安、歴代3位の下げ幅　AI・半導体株が急落",
   "lead": "15日の日経平均株価は前日より3318円安い6万4425円で終わり、米コアウィーブの信用不安をきっかけにAI・半導体関連株が大きく売られました。",
   "figs": [
    {
@@ -1916,11 +1782,30 @@ const S = [
     "l": "コアウィーブの社債利回り"
    }
   ],
+  "zu": {
+   "k": "flow",
+   "t": "3318円安までの流れ",
+   "n": [
+    {
+     "t": "コアウィーブの社債が急落",
+     "s": "利回りが15%台に"
+    },
+    {
+     "t": "AI投資の資金に信用不安",
+     "s": "米半導体株の指数は4%超安"
+    },
+    {
+     "t": "日経平均が3318円安",
+     "s": "歴代3位の下げ幅（15日）"
+    }
+   ]
+  },
   "body": [
    "15日の日経平均は6日続落で、終値は6万4425.95円でした。下げ幅は歴代3位です。きっかけは、AI向けのクラウドを手がける米新興企業コアウィーブの社債価格の急落です。利回りが15%台に急騰し、AIの設備投資を支える資金の調達に信用不安が広がりました。",
    "米国市場では半導体株の指数が4%超下がり、東京でも売りが続きました。キオクシアは12.32%安の12,880円、フジクラは12.69%安の4,540円と大きく下げました。米国の消費者物価が予想を上回り、金利上昇への警戒も重なりました。16日は898円高の6万5324円と反発しています。"
   ],
   "life": "",
+  "biz": "キオクシアやフジクラなどAI関連の銘柄が1日で1割以上下げ、AI投資を支える資金の調達への不安が株価を左右しています。",
   "tl": [
    {
     "d": "2026.10.14",
@@ -1949,18 +1834,6 @@ const S = [
    "楽天証券などの分析では、日経平均の下落額3318円のうち、技術業種のマイナスの寄与が約2696円で、下落額の約81%を占めました。",
    "同じ時期の半導体大手TSMCの決算は堅調で、AI投資が減速する兆しは乏しいとして、市場が悲観に傾きすぎているとの見方も出ています。"
   ],
-  "think": {
-   "t": "原因と結果",
-   "q": "1社の資金繰りへの不安が、なぜ日本の株価まで大きく動かしたのだろう？",
-   "hint": "AI投資のお金の流れ、半導体の需要、投資家の行動の3つで考えよう。",
-   "view": "記事では、コアウィーブの社債利回りが急騰し、AI投資の資金調達に不安が広がったとされています。日経平均の下げのうち約81%が技術業種でした。つながりの強さは記事では確かめられていません。"
-  },
-  "talk": "15日の日経平均は3318円安で、歴代3位の下げ幅だったんだって。キオクシアやフジクラも1割以上下げたらしいよ。",
-  "qa": {
-   "q": "AI関連はもうダメなの？",
-   "a": "16日は898円高で反発しました。半導体大手の決算は堅調で売られすぎとの見方もありますが、先行きは記事では示されていません。"
-  },
-  "ask": "AIが身近になったと感じる場面はある？",
   "upd": "",
   "rel": [
    11,
@@ -1986,7 +1859,7 @@ const S = [
   "cat": "経済",
   "kw": [],
   "emoji": "🗓️",
-  "title": "週明けの日経平均は大きく下げて始まる可能性　夜間の先物は1890円安、21日の米メタ決算が焦点",
+  "title": "週明けの日経平均は大幅安で始まる可能性　先物は1890円安",
   "lead": "夜間取引の日経平均先物が日中の清算値より1890円安い6万3630円で終わり、19日の東京株式市場は大きく下げて始まる可能性があります。",
   "figs": [
    {
@@ -2002,11 +1875,13 @@ const S = [
     "l": "米メタの決算発表（米国市場の終了後）"
    }
   ],
+  "zu": null,
   "body": [
    "16日の夜間取引で、日経225先物の12月限は日中の清算値より1890円安い6万3630円で終わり、現物の終値を約1700円下回りました。週明けの日経平均は大きく下げて始まる可能性があります。ただ、19日の結果は、この記事の時点ではまだ出ていません。",
    "今週の焦点は、21日の米国市場の終了後に出るメタの決算と、23日発表の日本の9月全国消費者物価指数です。各社の予想レンジは6万2000〜6万8000円、6万3000〜6万5700円などと幅があり、AI関連株への警戒が和らぐかが分かれ目とされています。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2018,18 +1893,6 @@ const S = [
    "外為どっとコムは、メタの決算が、日経平均が6万5000円で踏みとどまれるかのカギになるとみています。",
    "SNSでは「10月19日はブラックマンデー（1987年10月19日の世界的な株価暴落）と同じ日付」という不安が広がっています。ただ、日付が同じだけで暴落が決まるわけではないと指摘されています。"
   ],
-  "think": {
-   "t": "数字を読む",
-   "q": "予想レンジが6万2000〜6万8000円と幅広いのはなぜだろう？",
-   "hint": "上と下の差、決算などの予定、予想する会社の考え方の3つで考えよう。",
-   "view": "記事では、予想レンジは会社ごとに違い、上と下の差は約6000円あります。決算や物価など結果待ちの材料が多いためと考えられますが、理由は記事では示されていません。"
-  },
-  "talk": "日経平均の先物が、夜間取引で1890円安だったんだって。今週は21日のメタ決算が分かれ目らしいよ。",
-  "qa": {
-   "q": "メタの決算がなんで関係あるの？",
-   "a": "AI関連株への警戒が和らぐかが焦点で、日経平均が6万5000円で踏みとどまれるかを左右すると見られています。"
-  },
-  "ask": "決算発表のニュースは、チェックする方？",
   "upd": "",
   "rel": [
    10,
@@ -2054,7 +1917,7 @@ const S = [
   "cat": "経済",
   "kw": [],
   "emoji": "💵",
-  "title": "米9月の消費者物価は前年比3.7%で予想を上回る　ドル円は157円台、日米の利上げ判断は12月に焦点",
+  "title": "米9月の消費者物価は前年比3.7%上昇　市場予想を上回る",
   "lead": "米国の9月の消費者物価は前年比3.7%上がり、市場の予想3.6%を上回りましたが、ドル円は159円に届かず157円台へ戻りました。",
   "figs": [
    {
@@ -2070,11 +1933,28 @@ const S = [
     "l": "来週のドル円の予想レンジ（民間）"
    }
   ],
+  "zu": {
+   "k": "bars",
+   "t": "米9月の物価上昇率（前年比）",
+   "u": "%",
+   "rows": [
+    {
+     "l": "実績",
+     "v": 3.7,
+     "hi": true
+    },
+    {
+     "l": "市場の予想",
+     "v": 3.6
+    }
+   ]
+  },
   "body": [
    "14日に発表された米国の9月の消費者物価指数は、前年より3.7%高く、市場の予想の3.6%を上回りました。金利が上がるとの警戒が強まり、15日の日経平均の急落の一因にもなったとされています。今回の数字は予想より0.1ポイント高いという小さな差ですが、金利の見通しに影響する材料として注目されました。",
    "ところがドル円は159円に届かず、157円台に下がりました。外為どっとコムの見方では、日米とも10月の利上げは見送られるとの観測が強く、関心は12月の利上げ判断に移りつつあります。来週のドル円の予想レンジは156.50〜159.50円ですが、あくまで民間の予想です。"
   ],
   "life": "",
+  "biz": "日米とも10月の利上げは見送り観測が強く、関心は12月の判断に移っています。為替の前提を置く輸出入企業は来週の物価に注目です。",
   "tl": [
    {
     "d": "2026.10.14",
@@ -2103,18 +1983,6 @@ const S = [
    "外為どっとコムの10日付の予想では、ドル円が160円を目指す条件と、156円を割る材料が論点でした。実際は14日の米CPI後も159円には届きませんでした。",
    "来週は日本の9月全国消費者物価指数が23日に発表され、結果次第で日銀の追加利上げ観測が変わる可能性があります。"
   ],
-  "think": {
-   "t": "立場を変える",
-   "q": "物価が上がる中で、利上げを決める中央銀行と、お金を借りる人。それぞれの立場から見ると？",
-   "hint": "返す利子、物価の落ち着き、景気の3つで考えよう。",
-   "view": "利上げは物価の上昇を抑える手段ですが、借りる人の負担は増えます。記事では、日米の10月の利上げは見送られるとの観測が強く、12月の判断が焦点とされています。どちらを重く見るかで立場が分かれます。"
-  },
-  "talk": "米国の9月の物価は前年比3.7%で、予想の3.6%を上回ったんだって。それでもドル円は159円に届かなかったらしいよ。",
-  "qa": {
-   "q": "利上げは10月にあるの？",
-   "a": "日米とも10月の利上げは見送られるとの観測が強く、関心は12月の判断に移りつつあります。"
-  },
-  "ask": "円安と円高、暮らしにはどっちがうれしい？",
   "upd": "",
   "rel": [
    10,
@@ -2140,7 +2008,7 @@ const S = [
   "cat": "経済",
   "kw": [],
   "emoji": "🛍️",
-  "title": "9月の全国消費者物価は23日に発表　総合・コアともに前年比2.1%の上昇が想定",
+  "title": "9月の全国消費者物価は23日発表　前年比2.1%上昇の想定",
   "lead": "23日に発表される日本の9月の全国消費者物価指数は、総合・コアとも前年比2.1%の上昇が想定されています。",
   "figs": [
    {
@@ -2156,11 +2024,33 @@ const S = [
     "l": "前月のコア"
    }
   ],
+  "zu": {
+   "k": "bars",
+   "t": "日本の消費者物価（前年比）",
+   "u": "%",
+   "rows": [
+    {
+     "l": "8月 総合",
+     "v": 1.9
+    },
+    {
+     "l": "8月 コア",
+     "v": 1.7
+    },
+    {
+     "l": "9月の想定",
+     "v": 2.1,
+     "hi": true
+    }
+   ],
+   "note": "9月は発表前の想定（23日発表）"
+  },
   "body": [
    "来週の相場の焦点の一つが、23日に発表される日本の9月の全国消費者物価指数です。前月は総合が前年比1.9%、コアが1.7%でした。今回は総合・コアともに2.1%の上昇が想定されていると伝えられています。これは発表前の予想で、確定した数字ではありません。",
    "物価上昇の勢いが強いと確認されれば、日銀の追加利上げ観測が高まり、円買いにつながる可能性があるとの見方があります。一方、米国では物価が予想を上回っており、日米の金融政策をめぐる見方は、物価の数字を受けて変わりやすい状況です。発表日は23日の予定です。予想と違う結果になることもあります。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2172,18 +2062,6 @@ const S = [
    "同じ週には、米国の景気指数や米主要企業の決算も本格化すると財経新聞は挙げています。",
    "前月のコアは1.7%、今回の想定は2.1%で、0.4ポイントの差があります。"
   ],
-  "think": {
-   "t": "比べて考える",
-   "q": "物価上昇率2.1%。給料の伸びと比べると、暮らしの感じ方はどう変わるだろう？",
-   "hint": "給料の伸び、買う物の種類、物価の上がり方の3つで比べよう。",
-   "view": "記事では給料の伸びは示されていません。物価が2.1%上がっても、給料がそれ以上に増えていれば負担は軽く感じられますが、逆なら重く感じます。賃金の統計と並べて確かめるのが一例です。"
-  },
-  "talk": "23日に9月の全国CPIが出るんだって。総合もコアも前年比2.1%の上昇が想定されているらしいよ。",
-  "qa": {
-   "q": "コアって何のこと？",
-   "a": "生鮮食品を除いた物価のことです。値動きの大きい野菜や魚を外して、全体の流れを見やすくします。"
-  },
-  "ask": "最近、値上がりを一番感じるのは何？",
   "upd": "",
   "rel": [
    11,
@@ -2201,10 +2079,10 @@ const S = [
   ]
  },
  {
-  "cat": "テック",
+  "cat": "企業",
   "kw": [],
   "emoji": "🖥️",
-  "title": "マイクロソフトが自社開発のAI半導体「マイア300」を発表　2027年に本格導入、日本にも配備",
+  "title": "マイクロソフトが自社AI半導体「マイア300」を発表",
   "lead": "マイクロソフトは12日、AIの推論向けの次世代自社チップ「マイア300」を発表し、2027年から導入すると明らかにしました。",
   "figs": [
    {
@@ -2220,11 +2098,33 @@ const S = [
     "l": "電力あたりの演算量の増加（同社の説明）"
    }
   ],
+  "zu": {
+   "k": "bars",
+   "t": "マイア300の前世代比",
+   "u": "倍",
+   "rows": [
+    {
+     "l": "メモリの帯域",
+     "v": 2.5,
+     "hi": true
+    },
+    {
+     "l": "HBMの容量",
+     "v": 1.33
+    },
+    {
+     "l": "前世代",
+     "v": 1
+    }
+   ],
+   "note": "マイクロソフトの説明による"
+  },
   "body": [
    "共同通信などによると、マイクロソフトは12日、AIの推論向けに自社で設計した第3世代の半導体「マイア300」を発表しました。本格的な使用は2027年に米国で始まり、日本にも配備されます。製造は台湾のTSMCの先端工程で行い、HBM4というメモリを8個載せています。",
    "前世代のマイア200と比べ、メモリの帯域は2.5倍、HBMの容量は33%増えたとされます。主要なGPUを使うシステムと比べて、電力あたりの演算が約40%多いと同社は説明していますが、比較対象は明らかにしていません。エヌビディアなどの製品とも併用する予定です。"
   ],
   "life": "",
+  "biz": "マイア300は日本にも配備される予定で、国内でクラウドのAIを使う企業にとって、推論を動かす基盤の選択肢が増えます。",
   "tl": [],
   "terms": [
    {
@@ -2240,18 +2140,6 @@ const S = [
    "秋田魁新報は、処理能力は前世代の最大7倍とされると伝えています。",
    "SBBITによると、マイア300は長い文脈の処理や、複雑な手順をこなすAIエージェントの処理に最適化されています。"
   ],
-  "think": {
-   "t": "自分が決めるなら",
-   "q": "AIの会社が、他社の半導体に頼らず自前のチップを作るメリットとデメリットは？",
-   "hint": "費用、性能、供給の安定の3つで考えよう。",
-   "view": "記事では、マイクロソフトは自社チップで電力あたりの演算が約40%多いと説明しつつ、エヌビディアなどの製品とも併用するとしています。費用や開発の負担は記事では示されていません。自前と他社製を組み合わせる理由を考えるのが一例です。"
-  },
-  "talk": "マイクロソフトが、自社設計のAI用チップ「マイア300」を発表したんだって。2027年に米国で使い始めて、日本にも置くらしいよ。",
-  "qa": {
-   "q": "エヌビディアはもういらないの？",
-   "a": "いいえ。記事では、エヌビディアなどの製品とも引き続き併用する予定とされています。"
-  },
-  "ask": "AIをよく使うのは、仕事と私生活のどっち？",
   "upd": "",
   "rel": [
    10
@@ -2275,7 +2163,7 @@ const S = [
   "cat": "テック",
   "kw": [],
   "emoji": "✨",
-  "title": "グーグルの新AI「Gemini 4 Argon」が一般提供を開始　API料金は入力100万トークンで2ドル",
+  "title": "グーグルの新AI「Gemini 4 Argon」が一般提供を開始",
   "lead": "グーグルは13日（現地時間）、最上位の新AIモデル「Gemini 4 Argon」の一般提供を始めました。",
   "figs": [
    {
@@ -2291,11 +2179,13 @@ const S = [
     "l": "キャッシュ済みの入力の割引"
    }
   ],
+  "zu": null,
   "body": [
    "グーグルは13日（現地時間）、新しいAIモデル「Gemini 4 Argon」の一般提供を始めました。9月30日の発表時は、サイバー防御の担当者向けの限定提供でした。開発者向けの有料プランや企業向けサービスに加え、有料の「Google AI Pro」と「Ultra」の加入者が、Geminiアプリや検索のAIモードで使えます。",
    "グーグルは、金融やコーディング、法務、税務などを評価する指標で1位の性能だと主張しています。手順の多い作業で推論を続ける力を強め、コーディングでは行き詰まったときに許可のない近道をとろうとする試みを2%まで抑えたとしています。ただ、これらは同社の説明です。"
   ],
   "life": "",
+  "biz": "API料金は入力100万トークンあたり2ドルで、業務にAIを組み込む企業は、料金と性能を他社のモデルと比べて選べます。",
   "tl": [],
   "terms": [
    {
@@ -2311,18 +2201,6 @@ const S = [
    "Gemini APIでは、100万トークンの入力・出力に対応するとされています。",
    "ITmedia NEWSは、一部のベンチマークでトップになったと伝えています。同社の説明にもとづく数字なので、第三者の検証は別に確認が必要です。"
   ],
-  "think": {
-   "t": "反対から考える",
-   "q": "「ベンチマークで1位」という発表を、そのまま信じてよいだろうか？",
-   "hint": "誰が測ったか、何を測ったか、他社と同じ条件かの3つで確かめよう。",
-   "view": "記事では、1位という主張はグーグル自身のものです。第三者の検証は記事では示されていません。測る項目の選び方で順位は変わるので、複数の評価を並べて確かめるのが一例です。"
-  },
-  "talk": "グーグルの新AI「Gemini 4 Argon」が一般提供になったんだって。APIは入力100万トークンで2ドルらしいよ。",
-  "qa": {
-   "q": "誰でも使えるの？",
-   "a": "Geminiアプリでは、有料の「Google AI Pro」か「Ultra」の加入者が使えます。開発者向けは有料プランで使えます。"
-  },
-  "ask": "AIに一番任せたい作業は何？",
   "upd": "前回（10/12）は、サイバー防御の担当者に限った提供で、一般向けの時期は未定でした。今回、一般への提供が始まりました。",
   "rel": [
    14,
@@ -2347,7 +2225,7 @@ const S = [
   "cat": "社会",
   "kw": [],
   "emoji": "🌀",
-  "title": "台風30号は18日夜から一時「猛烈な」勢力に発達の予想　23日ごろ沖縄の南へ、その後の進路は不確実",
+  "title": "台風30号、一時「猛烈な」勢力に発達の予想　23日ごろ沖縄の南へ",
   "lead": "非常に強い台風30号（チャンパー）は、18日にマリアナ諸島付近を西へ進み、23日ごろ沖縄の南の海上に達する見込みです。",
   "figs": [
    {
@@ -2363,11 +2241,13 @@ const S = [
     "l": "台風30号の発生は2013年以来"
    }
   ],
+  "zu": null,
   "body": [
    "気象庁によると、台風30号（チャンパー）は18日午前6時、マリアナ諸島付近を時速30kmで西へ進んでいます。ウェザーニュースによると、18日夜から19日にかけて一時的に「猛烈な」勢力まで発達し、その後も非常に強い勢力で、23日ごろ沖縄の南の海上に達する見込みです。",
    "気象庁の予想では最大瞬間風速は70メートル、中心気圧は935ヘクトパスカルです。沖縄に達するまでの進路は計算結果がおおむね一致していますが、その後は不確実性が大きく、北西から北に進むと沖縄や奄美で影響が大きくなるおそれがあります。南シナ海に向かえば日本への影響は小さいとされます。"
   ],
   "life": "沖縄や奄美では風や波の影響が次第に出る見通しです。旅行や荷物の予定は最新の情報を確かめましょう。",
+  "biz": "",
   "tl": [
    {
     "d": "2026.10.15",
@@ -2400,18 +2280,6 @@ const S = [
    "台風30号の発生は2013年以来13年ぶりです。ウェザーニュースが伝えています。",
    "沖縄には、中心が離れていても高波や風の影響が出る見通しです。本州に近づく可能性もあるため、気象庁の情報に注意するよう呼びかけられています。"
   ],
-  "think": {
-   "t": "自分が決めるなら",
-   "q": "進路が定まらない台風。5日後の予定を、いつ、何を基準に決めるだろう？",
-   "hint": "進路の幅、予定を変える費用、安全の3つで考えよう。",
-   "view": "記事では、23日ごろ沖縄の南に達するまでは計算結果がおおむね一致し、その後は不確実性が大きいとされています。確実な情報を待てるかは、予定を変える費用と安全で決めるのが一例です。"
-  },
-  "talk": "台風30号は、18日夜から一時「猛烈な」勢力まで発達する予想なんだって。30号が出るのは13年ぶりらしいよ。",
-  "qa": {
-   "q": "日本に来るの？",
-   "a": "23日ごろ沖縄の南に達する見込みですが、その後の進路は不確実性が大きく、本州に近づく可能性もあります。"
-  },
-  "ask": "台風の前に、必ずやっておく準備は何？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -2433,7 +2301,7 @@ const S = [
   "cat": "社会",
   "kw": [],
   "emoji": "🤒",
-  "title": "インフルエンザの患者が昨年同時期の約5倍に　1医療機関あたり12.81人、学級閉鎖も増える",
+  "title": "インフルエンザ患者が昨年同時期の約5倍に　学級閉鎖も増える",
   "lead": "厚生労働省は16日、10月5〜11日の週のインフルエンザの患者数が、定点医療機関1か所あたり12.81人だったと発表しました。",
   "figs": [
    {
@@ -2449,11 +2317,13 @@ const S = [
     "l": "学級閉鎖"
    }
   ],
+  "zu": null,
   "body": [
    "厚生労働省によると、10月5〜11日の1週間の全国の報告は、定点医療機関1か所あたり12.81人で、前の週の11.35人から増えました。昨年の同じ時期の約5.4〜5.5倍と報じられています。休校が31件、学年閉鎖が333件、学級閉鎖が1339件でした。",
    "都道府県別では沖縄が31.34人で最も多く、神奈川が21.60人、埼玉が20.99人、千葉が19.55人、北海道が16.21人と続きます。今シーズンは8月28日に流行入りが発表され、1999年に感染症法が施行されて以降で、2番目に早い流行入りとなりました。"
   ],
   "life": "学級閉鎖が1週間で1339件あり、子どものいる家庭では急な休みに備える必要が出てきます。",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2469,18 +2339,6 @@ const S = [
    "報告総数は4万7746人です。ウェザーニュースは、昨年同時期の定点医療機関の報告総数と比べて、約5倍以上の規模と説明しています。",
    "昨年との倍率は、報道によって5.4倍と5.5倍の差があります。正確な値は厚生労働省の公表資料での確認が必要です。"
   ],
-  "think": {
-   "t": "数字を読む",
-   "q": "昨年の約5倍。この数字だけで「今年は特にひどい」と言えるだろうか？",
-   "hint": "昨年の数、今年の数、比べた時期の3つで確かめよう。",
-   "view": "5倍という数字は、昨年がとても少なければ大きく見えます。記事では昨年の数そのものは示されていません。昨年の値と今年の値、比べた時期を並べて確かめるのが一例です。"
-  },
-  "talk": "インフルが昨年同時期の約5倍で、定点1か所あたり12.81人なんだって。今年は流行入りが1999年以降で2番目に早かったらしいよ。",
-  "qa": {
-   "q": "どこが一番多いの？",
-   "a": "沖縄が31.34人で最も多く、神奈川21.60人、埼玉20.99人、千葉19.55人、北海道16.21人と続きます。"
-  },
-  "ask": "予防接種、今年はもう受けた？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -2502,7 +2360,7 @@ const S = [
   "cat": "社会",
   "kw": [],
   "emoji": "🐻",
-  "title": "クマによる人身被害、9月までに68人（死者6人）　冬眠前の秋は活発化、宮城は県全域に出没注意報",
+  "title": "クマの人身被害、9月までに68人　宮城は県全域に出没注意報",
   "lead": "環境省の速報値では、今年度のクマによる人身被害は9月時点で死者6人を含む68人にのぼり、冬眠前の秋は注意が必要です。",
   "figs": [
    {
@@ -2518,11 +2376,13 @@ const S = [
     "l": "8月の出没（昨年同月は4069件）"
    }
   ],
+  "zu": null,
   "body": [
    "デイリースポーツによると、環境省の速報値で、ヒグマを含むクマによる今年度の人身被害は、9月時点で死者6人を含む68人でした。4〜8月の本州と四国のツキノワグマの出没は1万9789件で、過去5年間で最多です。一方、8月だけでは2391件で、昨年同月の4069件を下回りました。",
    "宮城県では9月のツキノワグマの目撃などが126件となり、注意報の基準を超えたため、10月1日から30日まで県全域に「クマ出没注意報」が出ています。冬眠前のクマは食べ物を求めて活発に動くとされ、各地で注意が呼びかけられています。注意報の期間は10月30日までです。"
   ],
   "life": "山や林に近い地域で通学や散歩をするときは、クマの出没情報を確かめておくことが大切です。",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2538,13 +2398,6 @@ const S = [
    "中日新聞は、今年度のクマによる死者が10月13日時点で6人だと伝えています。",
    "出没件数は8月に減った一方で、4〜8月の合計では過去5年で最多であり、月ごとの増減だけでは判断しにくい状況です。"
   ],
-  "think": null,
-  "talk": "クマの人身被害が、9月時点で今年度68人になったんだって。8月だけは去年より出没が減ったけど、4〜8月の合計は過去5年で最多らしいよ。",
-  "qa": {
-   "q": "いつ注意すればいい？",
-   "a": "冬眠前の秋は活発になるとして注意が呼びかけられています。宮城県は10月30日まで県全域に出没注意報を出しています。"
-  },
-  "ask": "家の近くで、動物の出没情報を見たことはある？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -2574,11 +2427,13 @@ const S = [
     "l": "集まっていた太鼓台"
    }
   ],
+  "zu": null,
   "body": [
    "時事通信などによると、17日午後5時45分から50分ごろ、西条市の河川敷で、重さ約3トンの太鼓台11台が集まって力を見せ合う「かきくらべ」が行われていました。担ぎ手として加わっていた難波江明広副市長が下敷きになり、約1時間後に搬送先の病院で亡くなりました。",
    "難波江副市長は今年7月に副市長に就任したばかりでした。越智三義市長は、これから共に新しい西条市政を築いていこうとしていた矢先の出来事だとコメントし、突然で信じられないと話したと伝えられています。西条署が、事故の詳しい経緯や原因を調べています。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2590,10 +2445,6 @@ const S = [
    "発生時刻は報道で差があります。NHKやテレビ愛媛は警察の発表として午後5時50分ごろ、読売新聞と時事通信は午後5時45分ごろと伝えています。",
    "副市長が祭りの担ぎ手として参加していたことは、複数の報道が伝えています。"
   ],
-  "think": null,
-  "talk": "愛媛の西条まつりで、約3トンの太鼓台の下敷きになって、副市長が亡くなったそうだよ。",
-  "qa": null,
-  "ask": "",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -2615,7 +2466,7 @@ const S = [
   "cat": "スポーツ",
   "kw": [],
   "emoji": "⚾",
-  "title": "日本シリーズはDeNA対ソフトバンクに　24日に横浜で開幕、2024年と同じ顔合わせ",
+  "title": "日本シリーズはDeNA対ソフトバンク　24日に横浜で開幕",
   "lead": "DeNAが17日に阪神に4連勝して日本シリーズ進出を決め、ソフトバンクとの対戦が決まりました。",
   "figs": [
    {
@@ -2631,11 +2482,13 @@ const S = [
     "l": "第1戦（横浜スタジアム）"
    }
   ],
+  "zu": null,
   "body": [
    "NHKによると、DeNAは17日、クライマックスシリーズのファイナルステージ第4戦で阪神に8対5で勝ち、4連勝で日本シリーズ進出を決めました。レギュラーシーズン3位からの進出は2年ぶりです。阪神はリーグ優勝によるアドバンテージ1勝がありましたが、4連敗で敗退しました。",
    "パ・リーグではソフトバンクが日本ハムを破り、3年連続23度目の日本シリーズ進出を決めました。日本シリーズは10月24日に横浜スタジアムで第1戦があり、11月1日までの日程とされています。2024年の日本シリーズも同じ顔合わせで、DeNAが26年ぶり3回目の日本一になりました。"
   ],
   "life": "",
+  "biz": "",
   "tl": [
    {
     "d": "2024",
@@ -2668,18 +2521,6 @@ const S = [
    "DeNAは2024年の日本シリーズで、リーグ3位から勝ち上がってソフトバンクを破り、26年ぶり3回目の日本一になりました。",
    "ソフトバンクは日本ハムとのファイナルステージで、2勝のアドバンテージを含めて先に日本シリーズ進出に王手をかけたと報じられています。"
   ],
-  "think": {
-   "t": "比べて考える",
-   "q": "2024年と同じ顔合わせ。前回と比べて、今回は何が同じで何が違うだろう？",
-   "hint": "チームの順位、勝ち上がり方、日程の3つで比べよう。",
-   "view": "記事では、DeNAは2024年も今年もレギュラーシーズン3位から勝ち上がっています。ソフトバンクは今年、ファイナルステージで先に進出を決めました。選手の顔ぶれや調子は記事では示されていません。"
-  },
-  "talk": "日本シリーズは、DeNA対ソフトバンクに決まったんだって。2024年と同じ顔合わせで、あのときはDeNAが日本一になったらしいよ。",
-  "qa": {
-   "q": "いつから始まるの？",
-   "a": "10月24日に横浜スタジアムで第1戦があり、日程は11月1日までとされています。"
-  },
-  "ask": "日本シリーズ、どっちを応援する？",
   "upd": "前回（10/12）は、DeNAが巨人に2連勝してファイナルステージ進出を決めた話題。そこで阪神に4連勝し、日本シリーズ進出を決めました。",
   "rel": [],
   "srcs": [
@@ -2717,11 +2558,13 @@ const S = [
     "l": "2着ギャラボーグとの差"
    }
   ],
+  "zu": null,
   "body": [
    "共同通信などによると、18日の第31回秋華賞は、戸崎圭太騎手が乗る1番人気のモンローウォークが1分56秒1で優勝しました。ゴール前で7番人気のギャラボーグが追い上げ、首差の2着でした。3着は2番人気のドリームコアです。通算成績は5戦5勝になりました。",
    "日刊スポーツによると、この勝ちタイムはレースレコードです。無敗での秋華賞制覇は史上4頭目で、見出しでは「令和のファインモーション」と呼ばれました。秋華賞は3歳牝馬の3冠レースの最終戦で、父はキズナ、調教師は上村洋行師です。モンローウォークは、重賞では2勝目、G1は初勝利です。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2737,18 +2580,6 @@ const S = [
    "レース前は、京都コースと2000メートルがどちらも初めてである点が不安材料に挙げられていましたが、最終追い切りでは仕上がり万全と共同通信が伝えていました。",
    "秋華賞は17頭立てで、勝負は最後の直線の接戦で決まりました。"
   ],
-  "think": {
-   "t": "反対から考える",
-   "q": "1番人気の馬が勝った結果を、「当然だった」と言ってよいだろうか？",
-   "hint": "着差、人気、レース前の評価の3つで確かめよう。",
-   "view": "記事では、1番人気が勝ちましたが、2着とは首差の接戦でした。レース前の指標ではモンローウォークが5位評価のものもありました。人気と結果を分けて見て、差の小ささにも目を向けるのが一例です。"
-  },
-  "talk": "秋華賞でモンローウォークが、デビューから5連勝でG1初勝利を決めたんだって。2着とは首差の接戦だったらしいよ。",
-  "qa": {
-   "q": "無敗で勝つのはすごいの？",
-   "a": "無敗での秋華賞制覇は史上4頭目です。勝ちタイムはレースレコードだと日刊スポーツが伝えています。"
-  },
-  "ask": "競馬は見る？　それとも野球派？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -2782,11 +2613,13 @@ const S = [
     "l": "前回の総合優勝から"
    }
   ],
+  "zu": null,
   "body": [
    "共同通信によると、青森で開かれている「青の煌めきあおもり国スポ」は大会第9日の18日、東京の男女総合優勝（天皇杯）が決まりました。2年ぶり19度目です。女子総合優勝の皇后杯も同時に確定したと伝えられています。国スポは、都道府県ごとに代表の選手を出して競う大会です。",
    "陸上では、成年男子の円盤投げで湯上剛輝選手が優勝しました。会場は青森市のカクヒログループアスレチックスタジアムなどです。ほかの都道府県の得点や順位は、記事では示されていません。同じ日、全日本BMXレースの女子では、畠山紗英選手が2年連続3度目の優勝を果たしました。"
   ],
   "life": "",
+  "biz": "",
   "tl": [],
   "terms": [
    {
@@ -2802,13 +2635,6 @@ const S = [
    "共同通信の見出しは「国スポ、東京が2年ぶり総合優勝」です。都道府県別の得点は、続報での確認が必要です。",
    "同じ18日の全日本BMXレース（岩手）では、女子の畠山紗英選手が2年連続3度目の優勝でした。"
   ],
-  "think": null,
-  "talk": "国スポで、東京が2年ぶり19度目の総合優勝を決めたんだって。女子の皇后杯も同時に決まったらしいよ。",
-  "qa": {
-   "q": "天皇杯って何？",
-   "a": "男女総合の成績が最も良かった都道府県におくられる賞です。女子の総合は皇后杯です。"
-  },
-  "ask": "出身の都道府県を応援したくなる大会って何？",
   "upd": "",
   "rel": [],
   "srcs": [
@@ -2840,116 +2666,251 @@ const DAY = {
   3
  ],
  "smile": 21,
+ "zu": {
+  "k": "flow",
+  "t": "株安と物価・金利のつながり",
+  "n": [
+   {
+    "t": "AI・半導体株に売り",
+    "s": "日経平均は15日に3318円安",
+    "i": 10
+   },
+   {
+    "t": "米物価が予想を上回る",
+    "s": "金利上昇への警戒が重なる",
+    "i": 12
+   },
+   {
+    "t": "週明けも下げで始まる可能性",
+    "s": "夜間の先物は1890円安",
+    "i": 11
+   },
+   {
+    "t": "23日の全国物価が焦点",
+    "s": "日銀の利上げ観測が変わるか",
+    "i": 13
+   }
+  ]
+ },
  "cal": [
   {
    "d": "2026.10.20",
    "t": "消費減税法案が衆院本会議で審議入り",
+   "k": "政治",
    "i": 9
   },
   {
    "d": "2026.10.21",
    "t": "米メタの決算発表（米国市場の終了後）",
+   "k": "決算",
    "i": 11
   },
   {
    "d": "2026.10.23",
    "t": "日本の9月全国消費者物価指数の発表",
+   "k": "指標",
    "i": 13
   },
   {
    "d": "2026.10.23",
    "t": "台風30号が沖縄の南の海上に達する見込み",
+   "k": "くらし",
    "i": 16
   },
   {
    "d": "2026.10.24",
    "t": "日本シリーズ開幕（横浜スタジアム）",
+   "k": "スポーツ",
    "i": 20
   }
  ],
- "drill": {
-  "q": "AI投資の資金への不安は、株価・金利・為替・物価をどうつないでいるだろう？",
+ "mkt": {
+  "asof": "東京は16日の終値、原油は17日ごろ",
+  "rows": [
+   {
+    "g": "日本株",
+    "n": "日経平均",
+    "v": "65,324",
+    "ch": "+898",
+    "pct": "+1.39%"
+   },
+   {
+    "g": "日本株",
+    "n": "日経平均先物（夜間）",
+    "v": "63,630",
+    "ch": "-1,890",
+    "pct": "-2.88%"
+   },
+   {
+    "g": "商品",
+    "n": "ブレント原油",
+    "v": "105.48",
+    "ch": "",
+    "pct": ""
+   },
+   {
+    "g": "商品",
+    "n": "WTI原油",
+    "v": "97.40",
+    "ch": "",
+    "pct": ""
+   }
+  ],
+  "note": "15日はコアウィーブの信用不安でAI・半導体株が売られ、日経平均は3318円安と歴代3位の下げ幅に。16日は898円高と反発したものの、夜間の先物は1890円安で終わり、週明けも荒い値動きが続きそうです。原油はホルムズ海峡での攻撃が続き、ブレントは105ドル台です。",
+  "watch": [
+   "21日の米メタ決算で、AI投資への不安が和らぐか",
+   "23日の日本の9月全国消費者物価（想定は前年比2.1%上昇）",
+   "ドル円は159円に届かず157円台。12月の日米の利上げ判断"
+  ],
   "rel": [
    10,
-   12,
    11,
+   12,
+   6
+  ]
+ },
+ "deep": {
+  "emoji": "🔍",
+  "t": "AI株の急落は何を映したか　資金・金利・物価の連鎖",
+  "lead": "日経平均が歴代3位の下げ幅を記録した15日。引き金はAIの「需要」ではなく、AI投資を支える「お金の調達」への不安でした。今週の焦点とあわせて整理します。",
+  "figs": [
+   {
+    "v": "3318円",
+    "l": "15日の日経平均の下げ幅"
+   },
+   {
+    "v": "約81%",
+    "l": "下落額のうち技術業種の割合"
+   },
+   {
+    "v": "1890円安",
+    "l": "16日夜間の先物（清算値比）"
+   }
+  ],
+  "zu": {
+   "k": "flow",
+   "t": "急落から今週の焦点まで",
+   "n": [
+    {
+     "t": "社債の急落で信用不安",
+     "s": "コアウィーブの利回りが15%台"
+    },
+    {
+     "t": "ハイテク株に売りが集中",
+     "s": "下落額の約81%が技術業種"
+    },
+    {
+     "t": "米物価の上振れで金利を警戒",
+     "s": "9月は3.7%、予想は3.6%"
+    },
+    {
+     "t": "焦点は決算と物価",
+     "s": "21日メタ決算・23日全国物価"
+    }
+   ]
+  },
+  "secs": [
+   {
+    "h": "引き金は社債の急落だった",
+    "p": "15日の日経平均は6日続落し、終値は6万4425.95円、下げ幅は歴代3位でした。きっかけは、AI向けのクラウドを手がける米新興企業コアウィーブの社債価格の急落です。利回りが15%台に急騰し、AIの設備投資を支える資金の調達に信用不安が広がりました。米国では半導体株の指数が4%超下がり、東京でもキオクシアが12.32%安、フジクラが12.69%安と大きく売られました。"
+   },
+   {
+    "h": "下げの8割はハイテク株",
+    "p": "楽天証券などの分析では、下落額3318円のうち技術業種のマイナスの寄与が約2696円で、全体の約81%を占めました。指数全体が売られたというより、AIに関係する一部の大型株に売りが集中した形です。一方で、同じ時期の半導体大手TSMCの決算は堅調で、AI投資が減速する兆しは乏しいとして、市場が悲観に傾きすぎているとの見方も出ています。"
+   },
+   {
+    "h": "物価と金利が売りを重ねた",
+    "p": "14日発表の米国の9月の消費者物価は前年比3.7%上昇と、予想の3.6%を上回りました。差は0.1ポイントですが、金利上昇への警戒が強まり、急落の一因になったとされます。ただドル円は159円に届かず157円台に下がりました。日米とも10月の利上げは見送られるとの観測が強く、関心は12月の判断に移りつつあります。"
+   },
+   {
+    "h": "今週は決算と物価が試金石",
+    "p": "16日は898円高と反発しましたが、夜間の先物は清算値より1890円安い6万3630円で終わりました。今週の焦点は、21日の米メタの決算と、23日の日本の9月全国消費者物価です。物価は前年比2.1%上昇が想定されており、勢いが強ければ日銀の追加利上げ観測が高まる可能性があります。各社の日経平均の予想レンジは6万2000〜6万8000円などと幅があります。"
+   }
+  ],
+  "views": [
+   {
+    "who": "悲観しすぎとみる立場",
+    "say": "TSMCの決算は堅調で、AI投資が減速する兆しは乏しい。社債の不安は一社の資金繰りの問題で、需要そのものは崩れていない。"
+   },
+   {
+    "who": "警戒を続ける立場",
+    "say": "AI投資は借り入れに支えられており、資金の出し手が慎重になれば投資の勢いも落ちる。金利が上がれば調達はさらに難しくなる。"
+   },
+   {
+    "who": "為替の専門家（外為どっとコム）",
+    "say": "メタの決算が、日経平均が6万5000円で踏みとどまれるかのカギになる。"
+   }
+  ],
+  "watch": [
+   "21日の米メタ決算で、AIへの投資計画が維持されるか",
+   "23日の全国消費者物価と、日銀の12月の利上げ判断への影響",
+   "コアウィーブの社債など、AI関連の資金調達の動き"
+  ],
+  "rel": [
+   10,
+   11,
+   12,
    13
   ],
-  "steps": [
-   "不安のきっかけと、売られた株を確かめる",
-   "米国の物価と金利の見方が、為替や株にどう響くかを考える",
-   "日本の物価の数字が出る来週に、何が焦点かを考える"
-  ],
-  "view": "コアウィーブの社債が急落し、AI・半導体株が売られて日経平均は3318円安でした。同じころ米国の物価は予想を上回り、金利の見方が動きました。週明けは先物が大きく下げ、メタ決算と日本の全国CPIが焦点です。つながりの強さは確かめが必要です。"
+  "srcs": [
+   {
+    "n": "日経平均、歴代3位の下げ幅（日本経済新聞）",
+    "u": "https://www.nikkei.com/article/DGXZQOUB154DU0V11C26A0000000/"
+   },
+   {
+    "n": "日経平均の下落の寄与度（楽天証券トウシル）",
+    "u": "https://media.rakuten-sec.net/articles/-/53766"
+   },
+   {
+    "n": "来週の相場見通し（外為どっとコム）",
+    "u": "https://www.gaitame.com/media/entry/2026/10/18/070000"
+   }
+  ]
  },
- "word": {
-  "t": "信用不安",
-  "d": "貸したお金が返ってこないのでは、という心配が広がること。",
-  "use": "「コアウィーブの信用不安で、半導体株がまとめて売られたんだね」"
- },
- "quiz": [
+ "brief": [
   {
-   "q": "15日の日経平均の急落のきっかけになった、AI向けクラウドの米国の会社は？",
-   "opts": [
-    "コアウィーブ",
-    "メタ",
-    "マイクロソフト"
-   ],
-   "a": 0,
-   "i": 10,
-   "why": "コアウィーブの社債価格が急落し、利回りが15%台に上がって信用不安が広がりました。"
+   "c": "企業",
+   "t": "JERA、LNGと低炭素燃料の新会社2社を設立",
+   "s": "10月1日付で持ち株会社と国内会社を設立したと8日に発表。7月にシンガポールで始めた会社と合わせ、燃料の調達・取引の体制を整える。",
+   "n": "JERA",
+   "u": "https://www.jera.co.jp/en/news/notice/20261008_2545"
   },
   {
-   "q": "インフルエンザの患者数は、昨年の同じ時期と比べてどのくらい？",
-   "opts": [
-    "約1.5倍",
-    "約3倍",
-    "約5倍"
-   ],
-   "a": 2,
-   "i": 17,
-   "why": "1医療機関あたり12.81人で、昨年同時期の約5.4〜5.5倍と報じられています。"
+   "c": "企業",
+   "t": "東京ガス、インドネシアで小型LNG船の輸送網を計画",
+   "s": "島の間を小型のLNG船でつなぐ輸送網をつくる計画を8日に発表。同日、核融合のヘリカルフュージョンへの出資も明らかにした。",
+   "n": "東京ガス",
+   "u": "https://www.tokyo-gas.co.jp/news/index.html"
   },
   {
-   "q": "秋華賞を勝ったモンローウォークは、デビューから何連勝？",
-   "opts": [
-    "3連勝",
-    "5連勝",
-    "7連勝"
-   ],
-   "a": 1,
-   "i": 21,
-   "why": "通算5戦5勝で、無敗での秋華賞制覇は史上4頭目です。"
+   "c": "企業",
+   "t": "エリーパワー、V2H対応の家庭用蓄電池ユニットを発売へ",
+   "s": "車の電池から家に電気を送るV2Hに対応した家庭用蓄電システム向けに、10.7kWhの蓄電池ユニットを発売すると14日に発表した。",
+   "n": "PR TIMES",
+   "u": "https://prtimes.jp/topics/keywords/%E8%93%84%E9%9B%BB%E6%B1%A0"
+  },
+  {
+   "c": "企業",
+   "t": "住友商事、インドの再エネ・蓄電池事業に出資",
+   "s": "カルナータカ州で太陽光・風力約500MWと蓄電池200MWhを組み合わせた事業への出資に合意したと5日に発表した。",
+   "n": "PR TIMES",
+   "u": "https://prtimes.jp/topics/keywords/%E8%93%84%E9%9B%BB%E6%B1%A0"
   }
- ]
+ ],
+ "ed": null
 };
 const PAST = [
-{"d":"2026.10.12","sum":["米国のICC制裁に日本など21カ国が撤回を要求。トランプ氏の「エネルギー停戦合意」投稿には、ウクライナが「初耳」。","国内は消費税減税の財源が焦点。政府は「無駄な歳出の削減」でまかなう考えで、臨時国会で野党が追及へ。","経済の話題の中心は原油。G7の石油備蓄放出、世銀・IMF総会、企業の一番の心配も原油でした。"],"word":{"t":"協調放出","d":"複数の国が足並みをそろえて、ためておいた石油などの備蓄を市場に出すこと。値段の急な上昇を抑えるねらいがある。","use":"「G7が石油備蓄の協調放出を決めたけど、応急の対策だと言われているね」"},"drill":"中東の紛争による原油高は、どんな道すじで世界の暮らしや経済に広がっているだろう？","quiz":[{"q":"G7が放出することで合意した石油備蓄の量は？","opts":["1000万バレル","1億バレル","10億バレル"],"a":1,"why":"4カ月かけて放出し、最初の20日間は軽油を重点的に出す計画です。","t":"G7が石油備蓄1億バレルを4カ月で放出へ　詳しい中身は14〜15日のIEA理事会で決める見通し"},{"q":"新築の木造一戸建てに占める平屋の割合、2025年はどのくらい？","opts":["約20%","約5%","約50%"],"a":0,"why":"2025年は19.6%で、10年前の8.1%から2倍以上に。熊本県は37.4%です。","t":"新築の木造一戸建てで平屋が2割近くに　10年で8.1%から19.6%へ、九州で特に高く熊本は37.4%"},{"q":"米国が制裁した国際刑事裁判所（ICC）。その所長はどこの国の出身？","opts":["フランス","南アフリカ","日本"],"a":2,"why":"所長は日本出身の赤根智子さんです。南アフリカ出身なのは、ノーベル平和賞に決まったピレイ氏です。","t":"米国のICC制裁に日本を含む21カ国が撤回を要求　ルビオ国務長官は茂木外相に「必要な措置」と伝える"}],"heads":[{"c":"お気に入り","e":"🏃","t":"シカゴ・マラソンで赤崎暁選手が日本勢トップの9位　大迫傑選手は14位、優勝はキプルト選手"},{"c":"国際","e":"⚖️","t":"米国のICC制裁に日本を含む21カ国が撤回を要求　ルビオ国務長官は茂木外相に「必要な措置」と伝える"},{"c":"国際","e":"⚡","t":"トランプ氏が「ロシアとウクライナがエネルギー施設への攻撃停止で合意」と投稿　ゼレンスキー氏は「初耳」"},{"c":"国際","e":"🚢","t":"ジブチ沖で移民を乗せた船が転覆し109人死亡、116人以上が行方不明　イエメンへ向かう途中"},{"c":"国際","e":"🚨","t":"パキスタンが北西部の州に非常事態を宣言　州政府の権限を止め、軍の配備を命じる"},{"c":"政治","e":"🧾","t":"消費税減税の財源は「無駄な歳出の削減」　木原官房長官、赤字国債に頼らない考え"},{"c":"政治","e":"🛣️","t":"簗農相の「道路予算」発言で野党が追及へ　高市首相は更迭を否定、国交相は「影響は一切ない」"},{"c":"政治","e":"🚆","t":"政府が防衛関連の経費に「鉄道の整備」を加える検討　有事に物資を運ぶ道すじを確保するねらい"},{"c":"経済","e":"🛢️","t":"G7が石油備蓄1億バレルを4カ月で放出へ　詳しい中身は14〜15日のIEA理事会で決める見通し"},{"c":"経済","e":"🏦","t":"世界銀行とIMFの年次総会が12日からバンコクで開幕　エネルギー供給の乱れと金利上昇、公的な借金が焦点"},{"c":"経済","e":"🛒","t":"米国の消費者の景況感が悪化　ミシガン大の10月速報値は46.3、中東の紛争による物価高が重荷"},{"c":"経済","e":"📊","t":"10月ロイター企業調査　上期の最終損益は3割超が予想より上振れ、下期は慎重　最大の心配は原油"},{"c":"テック","e":"🖥️","t":"世界の半導体売上高が1〜8月に初めて1兆ドルを超える　8月単月は前年同月の2.4倍、AI向けが牽引"},{"c":"テック","e":"📱","t":"メモリの契約価格は10〜12月期も上昇の見通し　クラウド大手が供給を押さえ、パソコンやスマホのメーカーに値上げの負担"},{"c":"テック","e":"🛡️","t":"Googleが新しいAI「Gemini 4 Argon」を発表　まずはサイバー防御の担当者に限定して提供、一般向けの時期は未定"},{"c":"社会","e":"💪","t":"30〜40代の女性で体力が低下する傾向　スポーツ庁の最新調査、家事や育児の負担の差が影響か"},{"c":"社会","e":"🤝","t":"「ベトちゃんドクちゃん」のドクさんが水俣病の被害地域を初めて訪問　鹿児島の出水市で未認定の患者らと意見交換"},{"c":"社会","e":"🏠","t":"新築の木造一戸建てで平屋が2割近くに　10年で8.1%から19.6%へ、九州で特に高く熊本は37.4%"},{"c":"社会","e":"🏫","t":"静岡県伊東市の中学校のいじめ調査報告書　「生徒に寄り添っていたか疑問」と指摘、市長は調査に約2年かかったとおわび"},{"c":"スポーツ","e":"⚾","t":"DeNAが巨人に2連勝で3年連続のファイナルS進出　度会選手が2試合連続の先頭打者本塁打、巨人は敗退"},{"c":"スポーツ","e":"🏟️","t":"パCSは日本ハムが完封リレーで1勝1敗に　第3戦は12日、西武は引き分け以上でファイナルS進出"}]}
+{"d":"2026.10.12","sum":["米国のICC制裁に日本など21カ国が撤回を要求。トランプ氏の「エネルギー停戦合意」投稿には、ウクライナが「初耳」。","国内は消費税減税の財源が焦点。政府は「無駄な歳出の削減」でまかなう考えで、臨時国会で野党が追及へ。","経済の話題の中心は原油。G7の石油備蓄放出、世銀・IMF総会、企業の一番の心配も原油でした。"],"heads":[{"c":"お気に入り","e":"🏃","t":"シカゴ・マラソンで赤崎暁選手が日本勢トップの9位　大迫傑選手は14位、優勝はキプルト選手"},{"c":"国際","e":"⚖️","t":"米国のICC制裁に日本を含む21カ国が撤回を要求　ルビオ国務長官は茂木外相に「必要な措置」と伝える"},{"c":"国際","e":"⚡","t":"トランプ氏が「ロシアとウクライナがエネルギー施設への攻撃停止で合意」と投稿　ゼレンスキー氏は「初耳」"},{"c":"国際","e":"🚢","t":"ジブチ沖で移民を乗せた船が転覆し109人死亡、116人以上が行方不明　イエメンへ向かう途中"},{"c":"国際","e":"🚨","t":"パキスタンが北西部の州に非常事態を宣言　州政府の権限を止め、軍の配備を命じる"},{"c":"政治","e":"🧾","t":"消費税減税の財源は「無駄な歳出の削減」　木原官房長官、赤字国債に頼らない考え"},{"c":"政治","e":"🛣️","t":"簗農相の「道路予算」発言で野党が追及へ　高市首相は更迭を否定、国交相は「影響は一切ない」"},{"c":"政治","e":"🚆","t":"政府が防衛関連の経費に「鉄道の整備」を加える検討　有事に物資を運ぶ道すじを確保するねらい"},{"c":"経済","e":"🛢️","t":"G7が石油備蓄1億バレルを4カ月で放出へ　詳しい中身は14〜15日のIEA理事会で決める見通し"},{"c":"経済","e":"🏦","t":"世界銀行とIMFの年次総会が12日からバンコクで開幕　エネルギー供給の乱れと金利上昇、公的な借金が焦点"},{"c":"経済","e":"🛒","t":"米国の消費者の景況感が悪化　ミシガン大の10月速報値は46.3、中東の紛争による物価高が重荷"},{"c":"経済","e":"📊","t":"10月ロイター企業調査　上期の最終損益は3割超が予想より上振れ、下期は慎重　最大の心配は原油"},{"c":"テック","e":"🖥️","t":"世界の半導体売上高が1〜8月に初めて1兆ドルを超える　8月単月は前年同月の2.4倍、AI向けが牽引"},{"c":"テック","e":"📱","t":"メモリの契約価格は10〜12月期も上昇の見通し　クラウド大手が供給を押さえ、パソコンやスマホのメーカーに値上げの負担"},{"c":"テック","e":"🛡️","t":"Googleが新しいAI「Gemini 4 Argon」を発表　まずはサイバー防御の担当者に限定して提供、一般向けの時期は未定"},{"c":"社会","e":"💪","t":"30〜40代の女性で体力が低下する傾向　スポーツ庁の最新調査、家事や育児の負担の差が影響か"},{"c":"社会","e":"🤝","t":"「ベトちゃんドクちゃん」のドクさんが水俣病の被害地域を初めて訪問　鹿児島の出水市で未認定の患者らと意見交換"},{"c":"社会","e":"🏠","t":"新築の木造一戸建てで平屋が2割近くに　10年で8.1%から19.6%へ、九州で特に高く熊本は37.4%"},{"c":"社会","e":"🏫","t":"静岡県伊東市の中学校のいじめ調査報告書　「生徒に寄り添っていたか疑問」と指摘、市長は調査に約2年かかったとおわび"},{"c":"スポーツ","e":"⚾","t":"DeNAが巨人に2連勝で3年連続のファイナルS進出　度会選手が2試合連続の先頭打者本塁打、巨人は敗退"},{"c":"スポーツ","e":"🏟️","t":"パCSは日本ハムが完封リレーで1勝1敗に　第3戦は12日、西武は引き分け以上でファイナルS進出"}]}
 ];
-const ORDER = ['お気に入り','国際','政治','経済','テック','社会','スポーツ'];
-const CC = { 'お気に入り':'fav','国際':'intl','政治':'pol','経済':'eco','テック':'tech','社会':'soc','スポーツ':'spo' };
+const ORDER = ['お気に入り','国際','政治','経済','企業','テック','社会','スポーツ'];
+const CC = { 'お気に入り':'fav','国際':'intl','政治':'pol','経済':'eco','企業':'biz','テック':'tech','社会':'soc','スポーツ':'spo' };
 const FAVCAT = 'お気に入り', FAV_MAX = 10, FAV_LEN = 30;
 const KEY = 'brief-20261019-read';
 const DK = KEY.slice(6, 14);                      // 今日（YYYYMMDD）。日ごとの記録はこの日付で分ける
-const QKEY = KEY.replace(/-read$/, '-quiz');
-const MKEY = KEY.replace(/-read$/, '-memo');
-const TKEY = KEY.replace(/-read$/, '-think');
-const RKEY = KEY.replace(/-read$/, '-review');
-const LOGKEY = 'brief-log', KNOWNKEY = 'brief-known', SKEY = 'brief-scale', THEMEKEY = 'brief-theme', CKEY = 'brief-compact';
+const DPKEY = KEY.replace(/-read$/, '-deep');
+const SKEY = 'brief-scale', THEMEKEY = 'brief-theme', CKEY = 'brief-compact';
 const $ = id => document.getElementById(id);
-const D = Object.assign({ sum: [], picks: [], smile: null, cal: [], drill: null, word: null, quiz: [] }, DAY);
-
-/* ways of thinking: what each one is, and the questions to reach for */
-const TYPES = {
-  '原因と結果': { d: '出来事を「原因 → 結果 → その先」の矢印でつなぐ。原因はひとつとは限らない。', q: ['なぜ今、起きた？', '次に何が起きる？', 'いちばん影響を受けるのは？'] },
-  '立場を変える': { d: '当事者・反対側・消費者・将来の人など、別の立場に立って同じ出来事を見る。', q: ['得をする人・損をする人は？', '相手はなぜそう考える？'] },
-  '数字を読む': { d: '数字は比べて初めて意味を持つ。何と比べるか、どう数えたかを確かめる。', q: ['前と比べると？', '1人あたり・割合にすると？', 'だれがどう数えた？'] },
-  '反対から考える': { d: 'あえて反対の立場から弱点を探し、どうすれば確かめられるかを考える。', q: ['本当にそう言える？', '例外や見落としは？'] },
-  '比べて考える': { d: '過去の例や、ほかの国・会社と並べて、同じ点と違う点を分ける。', q: ['前にも似たことは？', 'ほかの国ではどうしている？'] },
-  '自分が決めるなら': { d: '決める立場に立ち、選択肢・基準・リスクを並べて選ぶ。', q: ['選択肢は何がある？', '何をいちばん大事にする？', '失敗したら何が困る？'] },
-  '事実と意見を分ける': { d: '記事の中の「確かめられる事実」と「だれかの見方・予想」を分けて読む。', q: ['それはだれの言葉？', '確かめる方法は？', '予想が外れるとしたら？'] },
-};
-const DRILL_T = 'つなげて考える';
+const D = Object.assign({ sum: [], picks: [], smile: null, cal: [], mkt: null, deep: null, brief: [], ed: null, zu: null }, DAY);
 
 /* storage — every read and write is guarded; the page works without it */
 const store = {
@@ -2963,13 +2924,9 @@ const str = v => typeof v === 'string' ? v : '';
 const arr = v => Array.isArray(v) ? v : [];
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-const talkOf = s => str(s.talk) || str(s.note);
-const qaOf = s => s.qa && str(s.qa.q) && str(s.qa.a) ? s.qa : null;
-const thinkOf = s => s.think && str(s.think.q) ? s.think : null;
 const mins = s => {
-  const n = s.lead.length + s.body.join('').length + s.dig.join('').length + talkOf(s).length
-    + str(s.life).length + str(s.upd).length + (qaOf(s) ? qaOf(s).q.length + qaOf(s).a.length : 0)
-    + (thinkOf(s) ? thinkOf(s).q.length : 0)
+  const n = s.lead.length + s.body.join('').length + s.dig.join('').length
+    + str(s.life).length + str(s.biz).length + str(s.upd).length
     + s.tl.reduce((a, t) => a + t.t.length, 0)
     + s.terms.reduce((a, t) => a + t.t.length + t.d.length, 0);
   return Math.max(1, Math.round(n / 450));
@@ -2997,84 +2954,28 @@ const md = k => `${+k.slice(4, 6)}/${+k.slice(6, 8)}`;
 const wd = k => '日月火水木金土'[ymd(k).getUTCDay()];
 
 /* today's material */
-const quiz = arr(D.quiz).filter(q => q && typeof q.q === 'string' && arr(q.opts).length >= 2 && Number.isInteger(q.a));
-const drill = D.drill && str(D.drill.q) ? D.drill : null;
-const word = D.word && str(D.word.t) && str(D.word.d) ? D.word : null;
 const cal = arr(D.cal).filter(c => c && str(c.t) && isK(dk(c.d)));
-const thinkIds = S.map((s, i) => thinkOf(s) ? i : -1).filter(i => i >= 0);
+const mkt = D.mkt && arr(D.mkt.rows).length ? D.mkt : null;
+const mrows = mkt ? arr(mkt.rows).filter(r => r && str(r.n) && str(r.v)) : [];
+const deep = D.deep && str(D.deep.t) && arr(D.deep.secs).length ? D.deep : null;
+const briefs = arr(D.brief).filter(b => b && str(b.t));
+const ed = D.ed && str(D.ed.topic) && arr(D.ed.papers).length ? D.ed : null;
 
 /* what this reader has done today */
 let read = new Set(arr(store.get(KEY, [])).filter(validIdx));
-let answers = obj(store.get(QKEY, {})), review = obj(store.get(RKEY, {})), thinks = obj(store.get(TKEY, {}));
+let deepRead = store.get(DPKEY, false) === true;
 let scale = [0, 1, 2].includes(store.get(SKEY, 1)) ? store.get(SKEY, 1) : 1;
 let compact = store.get(CKEY, false) === true;
 let theme = ['light', 'dark'].includes(store.raw(THEMEKEY)) ? store.raw(THEMEKEY) : 'auto';
-let known = new Set(arr(store.get(KNOWNKEY, [])).filter(t => typeof t === 'string'));
-let filter = 'すべて', current = -1, tab = 'read', tfilter = 'すべて', wfilter = 'all';
+let filter = 'すべて', current = -1, tab = 'read';
 
 const save = () => {
-  store.set(KEY, [...read]); store.set(QKEY, answers); store.set(RKEY, review);
-  store.set(TKEY, thinks); store.set(SKEY, scale);
+  store.set(KEY, [...read]); store.set(SKEY, scale);
 };
-const wrote = t => str(t).trim().length >= 5;
-const thinkTotal = () => thinkIds.length + (drill ? 1 : 0);
-const thinkDone = () => thinkIds.filter(i => thinks[i] && wrote(thinks[i].m)).length + (drill && wrote(store.raw(MKEY)) ? 1 : 0);
-const tally = (qs, got, id) => qs.reduce((t, q, k) => {
-  const g = got[id(q, k)];
-  if (Number.isInteger(g)) { t.a++; if (g === q.a) t.r++; }
-  return t;
-}, { a: 0, r: 0 });
-
-/* review: questions from earlier days, the missed and unanswered first, spaced about 1, 3, 7 days back */
-const reviewQs = (() => {
-  const pool = [];
-  arr(PAST).forEach(p => {
-    const k = dk(p && p.d); if (!isK(k)) return;
-    const age = dayDiff(DK, k); if (age < 1 || age > 14) return;
-    const prev = obj(store.get(`brief-${k}-quiz`, {}));
-    arr(p.quiz).forEach((q, j) => {
-      if (!q || !str(q.q) || arr(q.opts).length < 2 || !Number.isInteger(q.a)) return;
-      const was = prev[j];
-      const pri = Number.isInteger(was) ? (was === q.a ? 2 : 0) : 1;
-      const sp = Math.min(...[1, 3, 7, 14].map(x => Math.abs(age - x)));
-      pool.push(Object.assign({}, q, { k, id: `${k}:${j}`, j, was, pri, sp, age }));
-    });
-  });
-  pool.sort((a, b) => a.pri - b.pri || a.sp - b.sp || a.age - b.age || a.j - b.j);
-  const out = [], days = new Set();
-  for (const q of pool) if (out.length < 3 && !days.has(q.k)) { out.push(q); days.add(q.k); }
-  for (const q of pool) if (out.length < 3 && !out.includes(q)) out.push(q);
-  return out;
-})();
-const quizStat = () => tally(quiz, answers, (q, k) => k);
-const reviewStat = () => tally(reviewQs, review, q => q.id);
-
-/* the day log — one small entry per day, kept about a year */
-function writeLog() {
-  const log = obj(store.get(LOGKEY, {}));
-  const q = quizStat(), rv = reviewStat();
-  log[DK] = { r: read.size, n: S.length, qa: q.a, qr: q.r, qn: quiz.length, rv: rv.a, rr: rv.r, th: thinkDone() };
-  const ks = Object.keys(log).filter(isK).sort();
-  ks.slice(0, Math.max(0, ks.length - 400)).forEach(k => delete log[k]);
-  store.set(LOGKEY, log);
-}
-function history() {
-  const log = Object.assign({}, obj(store.get(LOGKEY, {})));
-  store.keys().forEach(key => {        // days read before the log existed
-    const m = /^brief-(\d{8})-read$/.exec(key);
-    if (m && !log[m[1]]) { const r = arr(store.get(key, [])).length; if (r) log[m[1]] = { r }; }
-  });
-  return log;
-}
-const active = e => !!e && (e.r || 0) + (e.qa || 0) + (e.th || 0) + (e.rv || 0) > 0;
-function streakOf(log) {
-  const today = active(log[DK]);
-  let k = today ? DK : addDays(DK, -1), n = 0;
-  while (active(log[k])) { n++; k = addDays(k, -1); }
-  return { n, today };
-}
-
-$('dl-time').textContent = `${MAIN} STORIES${NF ? ` + ★${NF}` : ''} · 約${S.reduce((a, s) => a + mins(s), 0)}分`;
+const deepMins = () => Math.max(1, Math.round((str(deep.lead).length + arr(deep.secs).reduce((a, x) => a + str(x && x.p).length, 0)
+  + arr(deep.views).reduce((a, v) => a + str(v && v.say).length, 0)) / 450));
+$('kicker').textContent = `${MAIN}本`;
+$('dl-time').textContent = `${MAIN} STORIES${NF ? ` + ★${NF}` : ''} · 約${S.reduce((a, s) => a + mins(s), 0) + (deep ? deepMins() : 0)}分`;
 
 /* copy to clipboard — falls back to a hidden selection when the clipboard API is refused */
 let toastTimer = 0;
@@ -3101,7 +3002,7 @@ function toggle(btn, panel) {
 }
 
 /* ── tabs ── */
-const TABS = ['read', 'think', 'quiz', 'log'];
+const TABS = ['read', 'mkt'];
 const scrolls = {};
 function setTab(t, to) {
   if (t !== tab) {
@@ -3109,8 +3010,7 @@ function setTab(t, to) {
     TABS.forEach(x => { $('p-' + x).hidden = x !== t; });
     document.querySelectorAll('.tab').forEach(b =>
       b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-    if (t === 'think') renderThink();
-    if (t === 'log') renderLog();
+    if (t === 'mkt') renderMkt();
     window.scrollTo(0, to ? 0 : scrolls[t] || 0);
   } else if (!to) window.scrollTo({ top: 0, behavior: 'smooth' });
   if (to && $(to)) $(to).scrollIntoView({ block: 'start' });
@@ -3121,30 +3021,25 @@ document.querySelector('.tabs').addEventListener('click', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (b) setTab(b.dataset.go, b.dataset.to || 'top');
 });
-$('streak').addEventListener('click', () => setTab('log', 'top'));
 
-/* status: the line under the title, the tab badges, and the day log */
+/* an old page — the morning update has not arrived, or this tab was left open overnight (the update lands about 7:00 JST) */
+function stale() {
+  const now = new Date(Date.now() + 9 * 36e5), k = now.toISOString().slice(0, 10).replace(/-/g, '');
+  const age = dayDiff(k, DK), late = now.getUTCHours() * 60 + now.getUTCMinutes() >= 7 * 60 + 45;
+  const old = age >= 2 || (age === 1 && late);
+  $('stale').hidden = !old;
+  if (old) $('stale').textContent = `この号は${md(DK)}（${wd(DK)}）の版です。新しい号が出ていれば、ページを読み込み直すと表示されます。`;
+}
+stale();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) stale(); });
+
+/* status: the line under the title and the tab badge */
 function status() {
-  writeLog();
-  const st = streakOf(history()), q = quizStat(), rv = reviewStat();
-  const bits = [];
-  if (st.n) bits.push(`<span class="fire">🔥 ${st.n}日連続</span>`);
-  bits.push(`読んだ ${read.size}/${S.length}`);
-  if (thinkDone()) bits.push(`考えた ${thinkDone()}`);
-  if (quiz.length) bits.push(`クイズ ${q.a}/${quiz.length}`);
-  $('streak').innerHTML = bits.join('<i class="sep">·</i>') +
-    (st.n && !st.today ? '<span class="nudge">今日も1本読むと、記録がつながります</span>' : '');
-  const badge = (id, left) => { $(id).textContent = left > 0 ? left : '✓'; $(id).dataset.done = left > 0 ? '0' : '1'; };
-  badge('tb-read', S.length - read.size);
-  // 考える: the connecting question is the day's main exercise; the per-article prompts are optional
-  if (drill) badge('tb-think', wrote(store.raw(MKEY)) ? 0 : 1); else $('tb-think').textContent = thinkDone() ? '✓' : '';
-  if (quiz.length + reviewQs.length) badge('tb-quiz', quiz.length + reviewQs.length - q.a - rv.a); else $('tb-quiz').textContent = '';
-  $('tb-log').textContent = st.n ? `🔥${st.n}` : '';
-  $('tb-log').dataset.done = '0';
-  $('ns-think').textContent = [drill ? 'ニュースをつなげる問い' : '', thinkIds.length ? `記事の問い${thinkIds.length}つ` : '',
-    word ? '今日の言葉' : ''].filter(Boolean).join('・');
-  $('ns-quiz').textContent = [quiz.length ? `今日の${quiz.length}問` : '', reviewQs.length ? `ふりかえり${reviewQs.length}問` : '']
-    .filter(Boolean).join(' + ') + (q.a ? `（${q.a + rv.a}問回答ずみ）` : '');
+  $('streak').innerHTML = [`読んだ ${read.size}/${S.length}`, deep ? (deepRead ? '深掘り ✓' : '深掘り 未読') : '']
+    .filter(Boolean).join('<i class="sep">·</i>');
+  const left = S.length - read.size;
+  $('tb-read').textContent = left > 0 ? left : '✓'; $('tb-read').dataset.done = left > 0 ? '0' : '1';
+  $('tb-mkt').textContent = '';
 }
 
 /* ── read: three lines, where to start, what's coming ── */
@@ -3167,12 +3062,13 @@ $('pick-list').addEventListener('click', e => {
 });
 
 $('cal').hidden = cal.length === 0;
-$('cal-list').innerHTML = cal.map(c => {
+const calItem = c => {
   const k = dk(c.d), n = dayDiff(k, DK);
   const when = n === 0 ? '今日' : n === 1 ? 'あした' : n === 2 ? 'あさって' : `${wd(k)}曜`;
-  const inner = `<span class="d">${md(k)}<small>${when}</small></span><span class="t">${esc(c.t)}</span>`;
+  const inner = `<span class="d">${md(k)}<small>${when}</small></span><span class="t">${str(c.k) ? `<span class="ck">${esc(c.k)}</span>` : ''}${esc(c.t)}</span>`;
   return validIdx(c.i) ? `<li><button data-i="${c.i}">${inner}${CHEV}</button></li>` : `<li><div>${inner}</div></li>`;
-}).join('');
+};
+$('cal-list').innerHTML = cal.map(calItem).join('');
 $('cal-list').addEventListener('click', e => {
   const b = e.target.closest('button'); if (b) open(+b.dataset.i);
 });
@@ -3216,7 +3112,7 @@ $('list').innerHTML = groups().map(([cat, ids]) => {
       <button class="row" data-i="${i}" data-cat="${cat}">
         <span class="idx"><span class="em" aria-hidden="true">${esc(em(s))}</span><span class="no">${num(i)}</span></span>
         <span class="txt">
-          <span class="meta">${cat === FAVCAT ? '' : cat + ' · '}${mins(s)} MIN${str(s.upd) ? '<span class="tag fu">続報</span>' : ''}${str(s.life) ? '<span class="tag">くらし</span>' : ''}${kwTag(s)}</span>
+          <span class="meta">${cat === FAVCAT ? '' : cat + ' · '}${mins(s)} MIN${str(s.upd) ? '<span class="tag fu">続報</span>' : ''}${str(s.biz) ? '<span class="tag bz">ビジネス</span>' : ''}${str(s.life) ? '<span class="tag">くらし</span>' : ''}${kwTag(s)}</span>
           <h2>${esc(s.title)}</h2>
           <p>${esc(s.lead)}</p>
         </span>
@@ -3235,7 +3131,7 @@ function nextUnread(from) {
 }
 $('resume').addEventListener('click', () => {
   const i = nextUnread(-1);
-  if (i >= 0) open(i); else setTab('quiz', 'top');
+  if (i >= 0) open(i); else if (deep && !deepRead) openDeep(); else setTab('mkt', 'top');
 });
 $('compact').addEventListener('click', () => { compact = !compact; store.set(CKEY, compact); paint(); });
 
@@ -3255,198 +3151,215 @@ function paint() {
     h.hidden = !$('list').querySelector(`.row[data-cat="${h.dataset.cat}"]:not([hidden])`);
   });
   $('list').dataset.compact = compact ? '1' : '0';
+  $('brief').dataset.compact = compact ? '1' : '0';
+  let nb = 0;
+  $('brief-list').querySelectorAll('.bgrp').forEach(g => {
+    const on = filter === 'すべて' || g.dataset.cat === filter;
+    g.hidden = !on; if (on) nb += g.querySelectorAll('.bitem').length;
+  });
+  $('brief').hidden = nb === 0;
+  $('brief-n').textContent = `${nb} 本`;
+  $('ed-sec').hidden = !ed || filter !== 'すべて';
+  $('dcard').dataset.read = deepRead ? '1' : '0';
   $('compact').setAttribute('aria-pressed', compact);
   const left = S.length - read.size;
   $('prog-text').textContent = left === 0 ? `${S.length}/${S.length} 読了` : `${read.size}/${S.length} 読了 · 残り${left}本`;
-  $('resume').textContent = left === 0 ? 'クイズへ' : read.size === 0 ? '読みはじめる' : '続きから';
+  $('resume').textContent = left === 0 ? (deep && !deepRead ? '深掘りへ' : '市場を見る') : read.size === 0 ? '読みはじめる' : '続きから';
   status();
 }
 
-/* ── quiz: today's three, then the review ── */
-function qHTML(q, k, got, label, tail) {
-  const answered = Number.isInteger(got);
-  const opts = q.opts.map((o, j) => {
-    const st = !answered ? '' : j === q.a ? 'ok' : j === got ? 'ng' : 'dim';
-    return `<button class="opt" data-q="${k}" data-o="${j}"${st ? ` data-st="${st}"` : ''}${answered ? ' disabled' : ''}>` +
-      `<span class="k">${'ABC'[j] || j + 1}</span><span>${esc(o)}</span></button>`;
-  }).join('');
-  return `<div class="q"><div class="qn">${label}</div><p class="qt">${esc(q.q)}</p><div class="opts">${opts}</div>` +
-    `<p class="qa"${answered ? '' : ' hidden'}>${answered ? (got === q.a ? '<b class="ok">正解</b>' : '<b class="ng">ざんねん</b>') : ''}${esc(str(q.why))}${tail}</p></div>`;
-}
-$('quiz').hidden = quiz.length === 0;
-$('review').hidden = reviewQs.length === 0;
-function renderQuiz() {
-  $('quiz-list').innerHTML = quiz.map((q, k) => qHTML(q, k, answers[k], `Q${k + 1}`,
-    validIdx(q.i) ? `<button class="go" data-i="${q.i}">記事を読む</button>` : '')).join('');
-  $('review-list').innerHTML = reviewQs.map((q, k) => qHTML(q, k, review[q.id],
-    `${md(q.k)}の問題 · ${Number.isInteger(q.was) ? (q.was === q.a ? '前回は正解' : '前回はまちがい') : '前回は未回答'}`,
-    str(q.t) ? `<span class="src">${md(q.k)}の記事「${esc(q.t)}」より</span>` : '')).join('');
-  const q = quizStat(), rv = reviewStat();
-  $('quiz-score').textContent = q.a === 0 ? `${quiz.length}問` : q.a < quiz.length ? `${q.a}/${quiz.length} 回答` : `${quiz.length}問中 ${q.r}問正解`;
-  $('review-score').textContent = rv.a === 0 ? `${reviewQs.length}問` : `${rv.a}/${reviewQs.length} 回答 · ${rv.r}問正解`;
-  const all = quiz.length > 0 && q.a === quiz.length && rv.a === reviewQs.length;
-  $('qdone').hidden = !all;
-  if (all) {
-    const n = quiz.length + reviewQs.length, r = q.r + rv.r;
-    $('qdone').innerHTML = `<b>${r === n ? '全問正解！' : `${n}問中 ${r}問正解`}</b><p>${r === n
-      ? 'よく読めています。あしたは、今日の問題もふりかえりに出てきます。'
-      : 'まちがえた問題は、あとの日のふりかえりクイズでもう一度出ます。記事を読み返しておこう。'}</p>`;
+/* ── diagrams: flow (A → B → C), versus (two columns), bars (numbers to scale) ── */
+function zuHTML(z, links) {
+  if (!z || !str(z.k)) return '';
+  const cap = str(z.t) ? `<figcaption>${esc(z.t)}</figcaption>` : '';
+  const note = str(z.note) ? `<p class="note">${esc(z.note)}</p>` : '';
+  if (z.k === 'flow') {
+    const ns = arr(z.n).filter(n => n && str(n.t));
+    if (ns.length < 2) return '';
+    return cap + '<ol class="zf">' + ns.map(n => {
+      const inner = `<b>${esc(n.t)}</b>${str(n.s) ? `<small>${esc(n.s)}</small>` : ''}`;
+      return `<li>${links && validIdx(n.i) ? `<button data-i="${n.i}">${inner}</button>` : inner}</li>`;
+    }).join('') + '</ol>' + note;
   }
+  if (z.k === 'vs') {
+    const rows = arr(z.rows).filter(r => r && (str(r.a) || str(r.b)));
+    if (!rows.length) return '';
+    return cap + `<div class="zv"><span class="h"></span><span class="h a">${esc(str(z.a))}</span><span class="h b">${esc(str(z.b))}</span>` +
+      rows.map(r => `<span class="l">${esc(str(r.l))}</span><span>${esc(str(r.a))}</span><span>${esc(str(r.b))}</span>`).join('') + '</div>' + note;
+  }
+  if (z.k === 'bars') {
+    const rows = arr(z.rows).filter(r => r && str(r.l) && typeof r.v === 'number' && isFinite(r.v) && r.v >= 0);
+    if (rows.length < 2) return '';
+    const mx = Math.max(...rows.map(r => r.v)) || 1, u = str(z.u);
+    const fmt = v => v.toLocaleString('ja-JP', { maximumFractionDigits: 2 });
+    return cap + '<div class="zb">' + rows.map(r =>
+      `<div class="r"${r.hi ? ' data-hi="1"' : ''}><span class="l">${esc(r.l)}</span><span class="t"><i class="bar" style="width:${(r.v / mx * 78).toFixed(1)}%"></i><span class="v">${esc(fmt(r.v))}${esc(u)}</span></span></div>`).join('') + '</div>' + note;
+  }
+  return '';
 }
-$('quiz-list').addEventListener('click', e => {
-  const g = e.target.closest('.go'); if (g) { open(+g.dataset.i); return; }
-  const b = e.target.closest('.opt'); if (!b || b.disabled) return;
-  answers[+b.dataset.q] = +b.dataset.o; save(); renderQuiz(); status();
+function zu(el, z, links) {
+  const h = zuHTML(z, links);
+  el.innerHTML = h; el.hidden = !h;
+}
+zu($('day-zu'), D.zu, true);
+$('zu-day').hidden = $('day-zu').hidden;
+$('day-zu').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) open(+b.dataset.i); });
+
+/* ── the day's deep read ── */
+if (deep) {
+  $('dcard').hidden = false;
+  $('dcard-em').textContent = str(deep.emoji);
+  $('dcard-t').textContent = deep.t;
+  $('dcard-l').textContent = str(deep.lead);
+  $('dcard-min').textContent = `${deepMins()} MIN`;
+}
+$('dcard').addEventListener('click', openDeep);
+function openDeep() {
+  if (!deep) return;
+  $('d-emoji').textContent = str(deep.emoji);
+  $('d-mins').textContent = `${deepMins()} MIN READ`;
+  $('d-title').textContent = deep.t;
+  $('d-lead').textContent = str(deep.lead);
+  const figs = arr(deep.figs).filter(f => f && str(f.v));
+  $('d-figs').hidden = figs.length === 0;
+  $('d-figs').innerHTML = figs.map(f => `<div><div class="v">${esc(f.v)}</div><div class="l">${esc(str(f.l))}</div></div>`).join('');
+  zu($('d-zu'), deep.zu);
+  $('d-body').innerHTML = arr(deep.secs).filter(x => x && str(x.p)).map(x =>
+    `<div class="dsec">${str(x.h) ? `<h3>${esc(x.h)}</h3>` : ''}<p>${esc(x.p)}</p></div>`).join('');
+  const views = arr(deep.views).filter(v => v && str(v.say));
+  $('d-views-block').hidden = views.length === 0;
+  $('d-views').innerHTML = views.map(v => `<li><b>${esc(str(v.who))}</b><p>${esc(v.say)}</p></li>`).join('');
+  const watch = arr(deep.watch).filter(t => typeof t === 'string' && t);
+  $('d-watch-block').hidden = watch.length === 0;
+  $('d-watch').innerHTML = watch.map(t => `<li>${esc(t)}</li>`).join('');
+  const rel = arr(deep.rel).filter(validIdx);
+  $('d-rel-block').hidden = rel.length === 0;
+  $('d-rel').innerHTML = rel.map(r => `
+    <li><button data-i="${r}">
+      <span><span class="c">${esc(S[r].cat)} · ${num(r)}</span><span class="t">${esc(S[r].title)}</span></span>
+      ${CHEV}
+    </button></li>`).join('');
+  $('d-srcs').innerHTML = arr(deep.srcs).filter(x => x && str(x.u)).map(x =>
+    `<li><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span>${esc(str(x.n))}</span><span class="host">${esc(host(x.u))}</span></a></li>`).join('');
+  deepRead = true; store.set(DPKEY, true); paint();
+  $('deep').dataset.open = '1';
+  document.documentElement.style.overflow = 'hidden';
+  $('deep').scrollTop = 0;
+  $('deep').focus({ preventScroll: true });
+  if (!pushed) try { history.pushState({ brief: 'deep' }, ''); pushed = true; } catch (e) {}
+}
+function closeDeep() {
+  $('deep').dataset.open = '0';
+  if ($('article').dataset.open !== '1') document.documentElement.style.overflow = '';
+}
+function leaveDeep() {
+  const p = pushed; pushed = false; closeDeep();
+  if (p) try { history.back(); } catch (e) {}
+}
+$('d-back').addEventListener('click', leaveDeep);
+$('d-size').addEventListener('click', () => {
+  scale = (scale + 1) % 3; $('article').dataset.scale = scale; $('deep').dataset.scale = scale; save();
 });
-$('review-list').addEventListener('click', e => {
-  const b = e.target.closest('.opt'); if (!b || b.disabled) return;
-  review[reviewQs[+b.dataset.q].id] = +b.dataset.o; save(); renderQuiz(); status();
-});
-$('quiz-reset').addEventListener('click', () => { answers = {}; review = {}; save(); renderQuiz(); status(); });
-
-/* ── think: connect the day's stories, every prompt by way of thinking, one word ── */
-if (drill) {
-  $('drill-sec').hidden = false;
-  $('drill-q').textContent = drill.q;
-  $('drill-rel').innerHTML = arr(drill.rel).filter(validIdx).map(i =>
-    `<button data-i="${i}">${dot(S[i].cat)}<span>${esc(S[i].title)}</span></button>`).join('');
-  $('drill-steps').innerHTML = arr(drill.steps).filter(t => typeof t === 'string' && t).map(t => `<li>${esc(t)}</li>`).join('');
-  $('drill-view').innerHTML = `<b>考え方の一例</b>${esc(str(drill.view))}`;
-  $('drill-memo').value = store.raw(MKEY);
-}
-$('drill-rel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); });
-$('drill-memo').addEventListener('input', () => { store.set(MKEY, $('drill-memo').value); status(); $('drill-n').textContent = wrote($('drill-memo').value) ? '✓ 書いた' : ''; });
-$('drill-reveal').addEventListener('click', () => toggle($('drill-reveal'), $('drill-view')));
-
-$('tq-sec').hidden = thinkIds.length === 0;
-const typeGuide = t => `<b>${esc(t)}</b>${esc(TYPES[t].d)}<span class="qs">定番の問い: ${TYPES[t].q.map(esc).join(' / ')}</span>`;
-function renderThink() {
-  $('drill-n').textContent = drill && wrote(store.raw(MKEY)) ? '✓ 書いた' : '';
-  const ids = thinkIds.filter(i => tfilter === 'すべて' || S[i].think.t === tfilter);
-  const nDone = thinkIds.filter(i => thinks[i] && wrote(thinks[i].m)).length;
-  $('tq-n').textContent = `${thinkIds.length}問 · 書いた ${nDone}`;
-  $('tchips').innerHTML = ['すべて', ...Object.keys(TYPES)].map(t => {
-    const n = t === 'すべて' ? thinkIds.length : thinkIds.filter(i => S[i].think.t === t).length;
-    return `<button data-t="${t}" aria-pressed="${t === tfilter}" data-zero="${n ? 0 : 1}">${t}<span class="n">${n}</span></button>`;
-  }).join('');
-  $('tguide').innerHTML = tfilter === 'すべて'
-    ? '型を選ぶと、その考え方のコツと定番の問いが出ます。型は、ほかのニュースにもそのまま使える「考えるための道具」です。'
-    : typeGuide(tfilter);
-  $('tlist').innerHTML = ids.length ? ids.map(i => {
-    const s = S[i], th = s.think, done = !!(thinks[i] && wrote(thinks[i].m));
-    return `<li><button class="tcard" data-i="${i}" data-done="${done ? 1 : 0}"><span class="ty">${esc(str(th.t))}</span>` +
-      `<span class="st">${done ? '✓ 書いた' : '未回答'}</span><span class="qq">${esc(th.q)}</span>` +
-      `<span class="src">${esc(em(s))} ${esc(s.title)}</span></button></li>`;
-  }).join('') : '<li class="empty">今日はこの型の問いはありません。コツだけ覚えておこう。</li>';
-}
-$('tchips').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (b) { tfilter = b.dataset.t; renderThink(); }
-});
-$('tlist').addEventListener('click', e => {
-  const b = e.target.closest('.tcard'); if (b) open(+b.dataset.i, 'think');
+// a related story replaces the deep read; the history entry it added is reused
+$('d-rel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  closeDeep(); open(+b.dataset.i);
 });
 
-if (word) {
-  $('word-sec').hidden = false;
-  $('word-t').textContent = word.t;
-  $('word-d').textContent = word.d;
-  $('word-use').innerHTML = str(word.use) ? `<b>使い方</b>${esc(word.use)}` : '';
+/* ── business briefs, grouped by section ── */
+$('brief-list').innerHTML = ORDER.filter(c => c !== FAVCAT).map(c => {
+  const items = briefs.filter(b => b.c === c);
+  if (!items.length) return '';
+  return `<div class="bgrp" data-cat="${c}"><div class="gname">${dot(c)}${c}</div>` + items.map(b =>
+    `<div class="bitem"><h3>${esc(b.t)}</h3>${str(b.s) ? `<p>${esc(b.s)}</p>` : ''}` +
+    (str(b.u) ? `<a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">${esc(str(b.n) || host(b.u))}</a>` : '') + '</div>').join('') + '</div>';
+}).join('');
+
+/* ── editorials: how the papers see one issue ── */
+if (ed) {
+  $('ed-topic').textContent = ed.topic;
+  $('ed-n').textContent = `${arr(ed.papers).length}紙`;
+  $('ed-go').hidden = !validIdx(ed.i);
+  $('ed-list').innerHTML = arr(ed.papers).filter(x => x && str(x.say)).map(x =>
+    `<li><span class="n">${esc(str(x.n))}</span><span><span class="t">${esc(str(x.t))}</span><span class="s">${esc(x.say)}</span></span></li>`).join('');
+  $('ed-point').innerHTML = `<b>論点の整理</b>${esc(str(ed.point))}`;
+  $('ed-reveal').hidden = !str(ed.point);
 }
+$('ed-go').addEventListener('click', () => { if (ed && validIdx(ed.i)) open(ed.i); });
+$('ed-reveal').addEventListener('click', () => toggle($('ed-reveal'), $('ed-point')));
 
-/* ── record: streak, four weeks, totals, ways of thinking, word book, past days ── */
-const WORDS = (() => {
-  const out = [], seen = new Set();
-  const add = (k, w) => { if (w && str(w.t) && str(w.d) && !seen.has(w.t)) { seen.add(w.t); out.push({ k, t: w.t, d: w.d, use: str(w.use) }); } };
-  add(DK, word);
-  arr(PAST).forEach(p => add(dk(p && p.d), p && p.word));
-  return out;
-})();
-function typeCounts() {
-  const c = {}; Object.keys(TYPES).forEach(t => { c[t] = 0; }); c[DRILL_T] = 0;
-  store.keys().forEach(key => {
-    if (/^brief-\d{8}-think$/.test(key)) Object.values(obj(store.get(key, {}))).forEach(v => {
-      if (v && c[v.t] !== undefined && wrote(v.m)) c[v.t]++;
-    });
-    else if (/^brief-\d{8}-memo$/.test(key) && wrote(store.raw(key))) c[DRILL_T]++;
-  });
-  return c;
+/* ── market: the cover strip, the board, a trend built up from the past days ── */
+const sign = t => /^[+＋]/.test(str(t)) ? 'up' : /^[-−－▲]/.test(str(t)) && !/^[-−]?0*(\.0+)?%?$/.test(str(t)) ? 'down' : 'flat';
+const numOf = t => { const n = parseFloat(str(t).replace(/[,%＋+]/g, '').replace(/[−－]/g, '-')); return isFinite(n) ? n : null; };
+const chg = r => [str(r.ch), str(r.pct)].filter(Boolean);
+let mpick = '';
+if (mkt) {
+  const want = ['日経平均', 'ダウ', 'ドル円'], top = [];
+  want.forEach(w => { const r = mrows.find(x => x.n.includes(w) && !top.includes(x)); if (r) top.push(r); });
+  mrows.forEach(r => { if (top.length < 3 && !top.includes(r)) top.push(r); });
+  $('mstrip-w').hidden = false;
+  $('mstrip-asof').textContent = str(mkt.asof);
+  $('mstrip').innerHTML = top.map(r =>
+    `<span data-dir="${sign(r.ch || r.pct)}"><span class="n">${esc(r.n)}</span><span class="v">${esc(r.v)}</span><span class="c">${esc(chg(r).join(' ') || '—')}</span></span>`).join('');
+  mpick = (top[0] || mrows[0]).n;
 }
-function renderLog() {
-  const log = history(), st = streakOf(log);
-  const days = Object.keys(log).filter(k => isK(k) && active(log[k])).sort();
-  let best = 0, run = 0, prev = '';
-  days.forEach(k => { run = prev && dayDiff(k, prev) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = k; });
-  $('rec-n').innerHTML = `${st.n}<small>日連続</small>`;
-  $('rec-s').innerHTML = `これまで ${days.length}日 · 最長 ${best}日<br>${st.today ? '今日の記録はついています' : '今日はまだ記録がありません'}`;
-
-  const off = (ymd(DK).getUTCDay() + 6) % 7, start = addDays(DK, -(off + 21));
-  $('heat').innerHTML = '月火水木金土日'.split('').map(w => `<span class="wd">${w}</span>`).join('') +
-    Array.from({ length: 28 }, (_, j) => {
-      const k = addDays(start, j);
-      if (k > DK) return '<i data-l="x"></i>';
-      const e = log[k], r = e ? e.r || 0 : 0;
-      const l = !active(e) ? 0 : r >= 15 || ((e.qa || 0) >= 3 && (e.th || 0) >= 1) ? 3 : r >= 6 ? 2 : 1;
-      const tip = `${md(k)}（${wd(k)}）` + (active(e) ? ` 読んだ${r}本${e.qn ? ` · クイズ${e.qr || 0}/${e.qn}` : ''}${e.th ? ` · 考えた${e.th}` : ''}` : ' 記録なし');
-      return `<i data-l="${l}"${k === DK ? ' data-today="1"' : ''} title="${tip}"></i>`;
-    }).join('');
-
-  const tot = Object.values(log).reduce((t, e) => {
-    t.r += e.r || 0; t.qa += (e.qa || 0) + (e.rv || 0); t.qr += (e.qr || 0) + (e.rr || 0); t.th += e.th || 0; return t;
-  }, { r: 0, qa: 0, qr: 0, th: 0 });
-  $('tiles').innerHTML = [
-    [tot.r, '本', '読んだ記事'],
-    [tot.qa ? Math.round(tot.qr / tot.qa * 100) : '–', tot.qa ? '%' : '', `クイズ正答率（${tot.qa}問）`],
-    [tot.th, '問', '考えて書いた'],
-  ].map(([v, u, l]) => `<div><div class="v">${v}<small>${u}</small></div><div class="l">${l}</div></div>`).join('');
-
-  const tc = typeCounts(), mx = Math.max(1, ...Object.values(tc));
-  $('bars').innerHTML = Object.keys(tc).map(t =>
-    `<li><span>${t}</span><span class="bar"><i style="width:${tc[t] / mx * 100}%"></i></span><span class="n">${tc[t]}</span></li>`).join('');
-
-  renderWords();
-
-  const past = arr(PAST).filter(p => p && isK(dk(p.d)));
-  $('arc').hidden = past.length === 0;
-  $('arc-n').textContent = `${past.length}日分`;
-  $('arc-list').innerHTML = past.map(p => {
-    const k = dk(p.d), e = log[k], memo = store.raw(`brief-${k}-memo`), heads = arr(p.heads), sm = arr(p.sum).filter(t => typeof t === 'string');
-    const stat = active(e) ? `読んだ ${e.r || 0}本${e.qn ? ` · クイズ ${e.qr || 0}/${e.qn}` : ''}${e.th ? ` · 考えた ${e.th}` : ''}` : '';
-    return `<details class="day"><summary><span class="d">${md(k)}<small>${wd(k)}</small></span>` +
-      `<span class="s">${esc(sm[0] || `${heads.length}本のニュース`)}</span>${CHEV}</summary><div class="day-in">` +
-      (stat ? `<p class="dstat">${stat}</p>` : '') +
-      (sm.length ? `<ol class="sum">${sm.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '') +
-      (heads.length ? `<ul class="heads">${heads.map(h => `<li>${dot(h.c)}<span class="e" aria-hidden="true">${esc(str(h.e))}</span><span>${esc(str(h.t))}</span></li>`).join('')}</ul>` : '') +
-      (str(p.drill) ? `<div class="dmemo"><b>その日の問い</b>${esc(p.drill)}${wrote(memo) ? `<p><b>あなたの考え</b>${esc(memo)}</p>` : ''}</div>` : '') +
-      '</div></details>';
-  }).join('');
-  paintSettings();
+function series(name) {
+  const pts = arr(PAST).map(p => [dk(p && p.d), numOf(p && p.mk && p.mk[name])])
+    .filter(([k, v]) => isK(k) && v !== null && k < DK);
+  const r = mrows.find(x => x.n === name), v = r ? numOf(r.v) : null;
+  if (v !== null) pts.push([DK, v]);
+  return pts.sort((a, b) => a[0] < b[0] ? -1 : 1);
 }
-function renderWords() {
-  const list = WORDS.filter(w => wfilter === 'all' || !known.has(w.t));
-  $('wb-n').textContent = `${WORDS.length}語 · 覚えた ${WORDS.filter(w => known.has(w.t)).length}`;
-  $('wb-filter').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === wfilter));
-  $('wb-list').innerHTML = list.length ? list.map(w => {
-    const k = known.has(w.t);
-    return `<li class="wb" data-known="${k ? 1 : 0}"><button class="wb-t" aria-expanded="false"><span class="d">${md(w.k)}</span><b>${esc(w.t)}</b><span class="mk">${k ? '✓ 覚えた' : '意味を見る'}</span></button>` +
-      `<div class="wb-d" hidden><p>${esc(w.d)}</p>${w.use ? `<p class="use"><b>使い方</b>${esc(w.use)}</p>` : ''}` +
-      `<button class="known" data-t="${esc(w.t)}" aria-pressed="${k}">${k ? '✓ 覚えた' : '覚えた'}</button></div></li>`;
-  }).join('') : `<li class="empty">${WORDS.length ? 'すべて覚えました。' : 'まだ言葉がありません。'}</li>`;
+function renderChart() {
+  const pts = series(mpick), r = mrows.find(x => x.n === mpick);
+  if (pts.length < 2) {
+    $('mkt-chart').innerHTML = `<div class="chart-h"><b>${esc(mpick)}</b><span>${esc(r ? r.v : '')}</span></div>` +
+      '<p class="empty">推移のグラフは、毎日の値がたまると表示されます（2日目から）。</p>';
+    return;
+  }
+  const vs = pts.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs), span = hi - lo || Math.abs(hi) * .01 || 1;
+  const W = 300, H = 100, x = j => j / (pts.length - 1) * W, y = v => H - 6 - (v - lo) / span * (H - 12);
+  const line = pts.map((p, j) => `${x(j).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ');
+  const first = vs[0], last = vs[vs.length - 1], d = last - first, pct = first ? d / Math.abs(first) * 100 : 0;
+  const fmt = n => n.toLocaleString('ja-JP', { maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0 });
+  $('mkt-chart').innerHTML = `<div class="chart-h"><b>${esc(mpick)}</b><span>${pts.length}日間 ${d >= 0 ? '+' : ''}${fmt(d)}（${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%）</span></div>` +
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(mpick)}の${pts.length}日間の推移">` +
+    `<line class="grid" x1="0" x2="${W}" y1="${y(hi).toFixed(1)}" y2="${y(hi).toFixed(1)}"/><line class="grid" x1="0" x2="${W}" y1="${y(lo).toFixed(1)}" y2="${y(lo).toFixed(1)}"/>` +
+    `<polygon class="area" points="0,${H} ${line} ${W},${H}"/><polyline class="line" points="${line}"/></svg>` +
+    `<div class="ax"><span>${md(pts[0][0])}</span><span>高 ${fmt(hi)} · 安 ${fmt(lo)}</span><span>${md(pts[pts.length - 1][0])}</span></div>`;
 }
-$('wb-filter').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (b) { wfilter = b.dataset.v; renderWords(); }
+function renderMkt() {
+  $('mkt-none').hidden = !!mkt;
+  ['mkt-note-sec', 'mkt-board-sec'].forEach(id => { $(id).hidden = !mkt; });
+  $('mkt-asof').textContent = mkt ? `${str(mkt.asof)}。数字の動きと、その理由をまとめました。` : '';
+  if (mkt) {
+    $('mkt-note').textContent = str(mkt.note);
+    $('mkt-note').hidden = !str(mkt.note);
+    $('mkt-watch').innerHTML = arr(mkt.watch).filter(t => typeof t === 'string' && t).map(t => `<li>${esc(t)}</li>`).join('');
+    const groups = [...new Set(mrows.map(r => str(r.g) || 'その他'))];
+    $('mkt-board').innerHTML = groups.map(g => `<div class="mgrp"><div class="gname">${esc(g)}</div>` +
+      mrows.filter(r => (str(r.g) || 'その他') === g).map(r =>
+        `<button class="mrow" data-n="${esc(r.n)}" data-dir="${sign(r.ch || r.pct)}" aria-pressed="${r.n === mpick}">` +
+        `<span class="n">${esc(r.n)}</span><span class="v">${esc(r.v)}</span>` +
+        `<span class="c">${esc(str(r.ch) || '—')}${str(r.pct) ? `<small>${esc(r.pct)}</small>` : ''}</span></button>`).join('') + '</div>').join('');
+    renderChart();
+  }
+  const rel = mkt ? arr(mkt.rel).filter(validIdx) : [];
+  const ids = rel.length ? rel : S.map((s, i) => i).filter(i => S[i].cat === '経済').slice(0, 4);
+  $('mkt-rel-sec').hidden = ids.length === 0;
+  $('mkt-rel').innerHTML = ids.map(i => `<button data-i="${i}"><span>${dot(S[i].cat)}<span>${esc(S[i].title)}</span></span>${CHEV}</button>`).join('');
+  const mc = cal.filter(c => ['指標', '決算', '金融政策'].includes(str(c.k)));
+  $('mkt-cal-sec').hidden = mc.length === 0;
+  $('mkt-cal').innerHTML = mc.map(calItem).join('');
+}
+$('mkt-board').addEventListener('click', e => {
+  const b = e.target.closest('.mrow'); if (!b) return;
+  mpick = b.dataset.n;
+  $('mkt-board').querySelectorAll('.mrow').forEach(x => x.setAttribute('aria-pressed', x.dataset.n === mpick));
+  renderChart();
 });
-$('wb-list').addEventListener('click', e => {
-  const t = e.target.closest('.wb-t'); if (t) { toggle(t, t.nextElementSibling); return; }
-  const b = e.target.closest('.known'); if (!b) return;
-  const w = b.dataset.t, on = !known.has(w);
-  if (on) known.add(w); else known.delete(w);
-  store.set(KNOWNKEY, [...known]);
-  const li = b.closest('.wb');
-  li.dataset.known = on ? '1' : '0';
-  b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ 覚えた' : '覚えた';
-  li.querySelector('.mk').textContent = on ? '✓ 覚えた' : '意味を見る';
-  $('wb-n').textContent = `${WORDS.length}語 · 覚えた ${WORDS.filter(x => known.has(x.t)).length}`;
-});
+$('mkt-rel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); });
+$('mkt-cal').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); });
 
 /* settings */
 function applyTheme() {
@@ -3459,7 +3372,7 @@ function paintSettings() {
 }
 $('set-scale').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  scale = +b.dataset.v; $('article').dataset.scale = scale; save(); paintSettings();
+  scale = +b.dataset.v; $('article').dataset.scale = scale; $('deep').dataset.scale = scale; save(); paintSettings();
 });
 $('set-theme').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -3468,14 +3381,16 @@ $('set-theme').addEventListener('click', e => {
 $('reset').addEventListener('click', () => { read.clear(); save(); paint(); toast('今日の既読をリセットしました'); });
 
 /* glossary words in the body: the first mention of each term becomes a tap-to-open word */
+let marked = new Set();
 function markTerms(paras, terms) {
   const marks = paras.map(() => []);
+  marked = new Set();
   terms.forEach((t, k) => {
     const inner = (t.t.match(/[（(](.+?)[）)]/) || [])[1];
     const names = [t.t, t.t.split(/[（(]/)[0], inner].filter(n => n && n.length >= 2);
     for (const n of names) for (let p = 0; p < paras.length; p++) {
       const at = paras[p].indexOf(n);
-      if (at >= 0 && !marks[p].some(m => at < m.e && at + n.length > m.s)) { marks[p].push({ s: at, e: at + n.length, k }); return; }
+      if (at >= 0 && !marks[p].some(m => at < m.e && at + n.length > m.s)) { marks[p].push({ s: at, e: at + n.length, k }); marked.add(k); return; }
     }
   });
   let any = false;
@@ -3500,9 +3415,15 @@ $('a-body').addEventListener('click', e => {
 });
 
 /* ── article ── */
+let pushed = false;
+function progress() {
+  const a = $('article'), max = a.scrollHeight - a.clientHeight;
+  $('a-prog').style.setProperty('--p', max > 0 ? Math.min(1, a.scrollTop / max).toFixed(3) : 1);
+}
+$('article').addEventListener('scroll', progress, { passive: true });
 function open(i, focus) {
   const s = S[i]; current = i;
-  $('back-t').textContent = { read: '一覧', think: '考える', quiz: 'クイズ', log: '記録' }[tab];
+  $('back-t').textContent = { read: '一覧', mkt: '市場' }[tab];
   $('a-pos').textContent = pos(i);
   $('a-emoji').textContent = em(s);
   $('a-emoji').hidden = !em(s);
@@ -3520,43 +3441,23 @@ function open(i, focus) {
   $('a-upd-t').textContent = str(s.upd);
   $('a-life').hidden = !str(s.life);
   $('a-life-t').textContent = str(s.life);
+  $('a-biz').hidden = !str(s.biz);
+  $('a-biz-t').textContent = str(s.biz);
 
+  zu($('a-zu'), s.zu);
   $('a-body').innerHTML = markTerms(s.body, s.terms);
 
   $('a-tl-block').hidden = s.tl.length === 0;
   $('a-tl').innerHTML = s.tl.map(t =>
     `<li><span class="d">${esc(t.d)}</span><span class="t">${esc(t.t)}</span></li>`).join('');
 
-  $('a-terms-block').hidden = s.terms.length === 0;
-  $('a-terms').innerHTML = s.terms.map(t =>
+  const rest = s.terms.filter((t, k) => !marked.has(k));
+  $('a-terms-block').hidden = rest.length === 0;
+  $('a-terms').innerHTML = rest.map(t =>
     `<div class="term"><dt>${esc(t.t)}</dt><dd>${esc(t.d)}</dd></div>`).join('');
 
   $('a-dig').innerHTML = s.dig.map(d => `<li>${esc(d)}</li>`).join('');
 
-  $('a-talk').textContent = talkOf(s);
-  $('a-ask').hidden = !str(s.ask);
-  $('a-ask').innerHTML = str(s.ask) ? `<span>聞いてみる</span>${esc(s.ask)}` : '';
-  const th = thinkOf(s), ty = th && TYPES[str(th.t)] ? str(th.t) : '';
-  $('a-think').hidden = !th;
-  $('a-think-t').textContent = th ? str(th.t) : '';
-  $('a-think-t').hidden = !(th && str(th.t));
-  $('a-think-t').setAttribute('aria-expanded', 'false');
-  $('a-think-desc').hidden = true;
-  $('a-think-desc').innerHTML = ty ? typeGuide(ty) : '';
-  $('a-think-q').textContent = th ? th.q : '';
-  $('a-think-memo').value = thinks[i] ? str(thinks[i].m) : '';
-  $('a-think-hint').innerHTML = th && str(th.hint) ? `<b>ヒント</b>${esc(th.hint)}` : '';
-  $('a-think-view').innerHTML = th && str(th.view) ? `<b>考え方の一例</b>${esc(th.view)}` : '';
-  $('think-hint-b').hidden = !(th && str(th.hint));
-  $('think-view-b').hidden = !(th && str(th.view));
-  [['think-hint-b', 'a-think-hint'], ['think-view-b', 'a-think-view']].forEach(([b, p]) => {
-    $(b).setAttribute('aria-expanded', 'false'); $(p).hidden = true;
-  });
-
-  const qa = qaOf(s);
-  $('a-qa').hidden = !qa;
-  $('a-qa-q').textContent = qa ? qa.q : '';
-  $('a-qa-a').textContent = qa ? qa.a : '';
 
   const rel = s.rel.filter(r => r !== i && S[r]);
   $('a-rel-block').hidden = rel.length === 0;
@@ -3576,37 +3477,26 @@ function open(i, focus) {
 
   read.add(i); save(); paint();
   const left = S.length - read.size, nx = nextUnread(i);
-  $('fin-s').innerHTML = left ? `<b>✓</b>読了 · 残り${left}本` : '<b>✓</b>今日の記事をすべて読みました';
-  $('fin-b').textContent = nx >= 0 ? '次の未読へ' : 'クイズに挑戦';
+  $('fin-s').innerHTML = left ? `残り${left}本` : '<b>✓</b>すべて読みました';
+  $('fin-t').textContent = nx >= 0 ? '次の未読へ' : deep && !deepRead ? '深掘りを読む' : '市場を見る';
   $('fin-b').dataset.i = nx;
+  $('fin-b').setAttribute('aria-label', nx >= 0 ? `次の未読へ: ${S[nx].title}` : $('fin-t').textContent);
 
   $('article').dataset.open = '1';
   document.documentElement.style.overflow = 'hidden';
   $('article').scrollTop = 0;
+  progress();
   $('article').focus({ preventScroll: true });
-  if (focus === 'think' && th) requestAnimationFrame(() => $('a-think').scrollIntoView({ block: 'start' }));
+  // the phone's back gesture closes the article instead of leaving the page
+  if (!pushed) try { history.pushState({ brief: 'article' }, ''); pushed = true; } catch (e) {}
 }
 
-$('a-think-t').addEventListener('click', () => toggle($('a-think-t'), $('a-think-desc')));
-$('think-hint-b').addEventListener('click', () => toggle($('think-hint-b'), $('a-think-hint')));
-$('think-view-b').addEventListener('click', () => toggle($('think-view-b'), $('a-think-view')));
-$('a-think-memo').addEventListener('input', () => {
-  const s = S[current], th = s && thinkOf(s); if (!th) return;
-  const m = $('a-think-memo').value;
-  if (m.trim()) thinks[current] = { t: str(th.t), m }; else delete thinks[current];
-  store.set(TKEY, thinks); status();
-});
 $('a-rel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (b) open(+b.dataset.i);
 });
-$('talk-copy').addEventListener('click', () => {
-  const s = S[current]; if (!s) return;
-  const qa = qaOf(s);
-  copy([`【${s.title}】`, talkOf(s), qa ? `Q. ${qa.q}\nA. ${qa.a}` : '', str(s.ask)].filter(Boolean).join('\n'));
-});
 $('fin-b').addEventListener('click', () => {
   const i = +$('fin-b').dataset.i;
-  if (i >= 0) open(i); else { close(); setTab('quiz', 'top'); }
+  if (i >= 0) open(i); else if (deep && !deepRead) { close(); openDeep(); } else { leave(); setTab('mkt', 'top'); }
 });
 
 function close() {
@@ -3615,20 +3505,31 @@ function close() {
   const row = $('list').querySelector(`.row[data-i="${current}"]`);
   current = -1; paint();
   if (tab === 'read' && row && !row.hidden) row.scrollIntoView({ block: 'center' });
-  if (tab === 'think') renderThink();
-  if (tab === 'log') renderLog();
+  if (tab === 'mkt') renderMkt();
 }
 
-$('back').addEventListener('click', close);
+/* leaving by the button also takes back the history entry that open() added */
+function leave() {
+  const p = pushed; pushed = false; close();
+  if (p) try { history.back(); } catch (e) {}
+}
+window.addEventListener('popstate', () => {
+  if (!pushed) return;
+  pushed = false;
+  if ($('article').dataset.open === '1') close();
+  else if ($('deep').dataset.open === '1') closeDeep();
+});
+$('back').addEventListener('click', leave);
 $('prev').addEventListener('click', () => current > 0 && open(current - 1));
 $('next').addEventListener('click', () => current < S.length - 1 && open(current + 1));
 $('size').addEventListener('click', () => {
-  scale = (scale + 1) % 3; $('article').dataset.scale = scale; save();
+  scale = (scale + 1) % 3; $('article').dataset.scale = scale; $('deep').dataset.scale = scale; save();
 });
 document.addEventListener('keydown', e => {
+  if ($('deep').dataset.open === '1' && $('article').dataset.open !== '1') { if (e.key === 'Escape') leaveDeep(); return; }
   if ($('article').dataset.open !== '1') return;
   if (e.target.closest && e.target.closest('textarea')) return;
-  if (e.key === 'Escape') close();
+  if (e.key === 'Escape') leave();
   if (e.key === 'ArrowLeft' && current > 0) open(current - 1);
   if (e.key === 'ArrowRight' && current < S.length - 1) open(current + 1);
 });
@@ -3648,7 +3549,10 @@ function renderFavs() {
   $('fav-form').hidden = !(editable && editing);
   $('fav-add').disabled = saving || words.length >= FAV_MAX;
   $('fav-input').disabled = saving || words.length >= FAV_MAX;
-  $('fav-words').innerHTML = words.map(w => {
+  const none = editing ? [] : words.filter(w => FAV.includes(w) && !hits(w));
+  $('fav-none').hidden = none.length === 0;
+  $('fav-none').textContent = none.length ? `今日は該当なし: ${none.join('・')}` : '';
+  $('fav-words').innerHTML = words.filter(w => !none.includes(w)).map(w => {
     const n = hits(w);
     const st = !FAV.includes(w) ? '<span class="st">次回から</span>'
       : n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
@@ -3664,7 +3568,7 @@ function renderFavs() {
     ? (editable ? '「編集」から会社名や人名などを登録すると、毎朝7時の更新でそのワードに関するニュースを探して「お気に入り」に載せます。'
                 : 'お気に入りワードはまだ登録されていません。')
     : editing ? `最大${FAV_MAX}個まで。追加・削除したワードは次の朝7時の更新から反映されます。`
-    : '数字は今日の該当ニュースの本数です。押すとそのワードの記事だけを表示します。');
+    : none.length < words.length ? '数字は今日の該当ニュースの本数です。押すとそのワードの記事だけを表示します。' : '');
 }
 
 async function saveWords(next) {
@@ -3727,7 +3631,8 @@ $('fav-words').addEventListener('click', e => {
 
 applyTheme();
 $('article').dataset.scale = scale;
-renderQuiz();
+$('deep').dataset.scale = scale;
+paintSettings();
 paint();
 renderFavs();
 </script>
