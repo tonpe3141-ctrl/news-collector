@@ -97,6 +97,14 @@ python3 scripts/briefing.py build --html template/briefing.html --prev work/curr
 ニュースの本数・分野の内訳・文章のルールなどは `BRIEFING_TASK.md` を編集して main に push すれば、次回の実行から反映されます。
 本数や字数の機械チェックを変えるときは、`scripts/briefing.py` の先頭にある定数（`TOTAL`、`TITLE_MAX`、`BODY_MIN`、`BODY_MAX`、`UPD_MAX`、`CAL_N`、`MKT_ROWS`、`BRIEF_N`、`DEEP_SECS`、`ZU_SHARE`、`ZU_FLOW_N` など）もあわせて直してください。図解の種類を増やすときは、`ZU_KINDS` と `validate_zu`、`template/briefing.html` の `zuHTML` を一緒に直してください。
 
-デザインを変えたいときは `template/briefing.html` を編集して main に push します。次の朝の実行から公開中のページに反映されます。書き換えの目印（`const S = [`〜`\n];`、`const DAY = {`〜`\n};`、`const FAV = [...]`、`const PAST = [`〜`\n];`、日付2か所、`const KEY`）は消さないでください。
+デザインを変えたいときは `template/briefing.html` を編集して main に push します。読みやすさのために、次の決まりを守ってください。
+
+- 書体は端末の日本語ゴシック（ヒラギノ・Noto Sans JP・游ゴシック）1つだけ。Web フォントは読み込まない
+- 文字の大きさは 12・13・14・15・17・19・24・28px の8段階だけ（記事の本文は17px）。12px より小さくしない
+- 文字の色は `--ink`・`--ink-2`・`--ink-3` の3段階。`--ink-3` がいちばん薄く、これでも背景との差（コントラスト）4.5:1 以上
+- 日本語の見出しやラベルに字間（letter-spacing）を広げない。英語のラベル（MIN、PREV など）は使わない
+- 囲みの形は角丸の面（`--surface-2` など）1種類。区切りは細い線、見出しの下だけ太い線
+
+次の朝の実行から公開中のページに反映されます。書き換えの目印（`const S = [`〜`\n];`、`const DAY = {`〜`\n};`、`const FAV = [...]`、`const PAST = [`〜`\n];`、日付2か所、`const KEY`）は消さないでください。
 
 既読と設定は、閲覧した端末のブラウザ（localStorage）に保存されます。日ごとのキーは `brief-YYYYMMDD-read`（既読）・`-deep`（深掘りを読んだ）、日をまたぐものは `brief-scale`・`brief-theme`・`brief-compact` です。
