@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""「今日の24本」Artifact の記事データを検証し、HTML を差し替えるツール。
+"""「今日のニュース」Artifact の記事データを検証し、HTML を差し替えるツール。
 
 使い方:
   python3 scripts/briefing.py date
@@ -28,9 +28,10 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 FAVCAT = 'お気に入り'
-CATS = [FAVCAT, '国際', '政治', '経済', '企業', 'テック', '社会', 'スポーツ']
-CAT_RANGE = {'国際': (4, 5), '政治': (2, 3), '経済': (4, 5), '企業': (5, 6), 'テック': (3, 4), '社会': (3, 4), 'スポーツ': (2, 3)}
-TOTAL = 24                 # お気に入り以外の記事数
+CATS = [FAVCAT, '国際', '政治', '経済', '企業', '電力', 'AI', 'テック', '社会', '家族', 'スポーツ', 'ランニング']
+CAT_RANGE = {'国際': (4, 5), '政治': (2, 3), '経済': (4, 5), '企業': (5, 6), '電力': (3, 4), 'AI': (3, 4),
+             'テック': (2, 3), '社会': (3, 4), '家族': (2, 3), 'スポーツ': (2, 3), 'ランニング': (2, 3)}
+TOTAL = (36, 40)           # お気に入り以外の記事数（最小・最大）
 FAV_MAX = 10               # お気に入り記事の上限（ワードの上限と同じ）
 FAV_PER_WORD = 2           # 1ワードあたりのお気に入り記事の目安
 FAV_LEN = 30               # ワードの最大文字数（ページ側と同じ）
@@ -61,8 +62,9 @@ MKT_NOTE_MAX, MKT_WATCH_N, MKT_WATCH_MAX, MKT_ASOF_MAX = 200, 3, 60, 40
 MKT_NUM_RE = re.compile(r'^[+\-−±]?[0-9][0-9,]*(\.[0-9]+)?%?$')
 MKT_REQUIRED = ['日経平均', 'ドル円']   # 必ず入れる指標（名前の一部が一致すればよい）
 # ビジネス短信（brief）
-BRIEF_N = (10, 20)
+BRIEF_N = (15, 25)
 BRIEF_T_MAX, BRIEF_S_MAX = 40, 110
+BRIEF_CORP = ('企業', '経済', '電力', 'AI', 'テック')   # 短信の6割以上をこの分野にする
 # きょうの深掘り（deep）
 DEEP_T_MAX, DEEP_LEAD_MAX = 40, 120
 DEEP_SECS = (3, 4)
@@ -214,8 +216,8 @@ def validate(data, favs=()):
         return ['記事データが配列（[...]）になっていません'], []
     n_main = sum(1 for s in data if not (isinstance(s, dict) and s.get('cat') == FAVCAT))
     n_fav = len(data) - n_main
-    if n_main != TOTAL:
-        errs.append(f'お気に入り以外の記事数が {n_main} 本です（{TOTAL} 本必要）')
+    if not TOTAL[0] <= n_main <= TOTAL[1]:
+        errs.append(f'お気に入り以外の記事数が {n_main} 本です（{TOTAL[0]}〜{TOTAL[1]} 本必要）')
     if n_fav > FAV_MAX:
         errs.append(f'お気に入り記事が {n_fav} 本です（最大 {FAV_MAX} 本）')
     if n_fav and not favs:
@@ -241,7 +243,7 @@ def validate(data, favs=()):
         else:
             c = CATS.index(s['cat'])
             if c < last_cat and order_ok:
-                errs.append(f'{p} ここで分野の並び順が崩れています（お気に入り→国際→政治→経済→企業→テック→社会→スポーツ）')
+                errs.append(f'{p} ここで分野の並び順が崩れています（{"→".join(CATS)}）')
                 order_ok = False
             last_cat = max(last_cat, c)
 
@@ -605,7 +607,7 @@ def validate_deep(dp, is_idx):
 
 
 def validate_brief(br, data):
-    """ビジネス短信: [{c, t, s, n, u}] を 10〜20 件。"""
+    """ビジネス短信: [{c, t, s, n, u}] を BRIEF_N 件。"""
     errs, warns = [], []
     if not (isinstance(br, list) and BRIEF_N[0] <= len(br) <= BRIEF_N[1]):
         return [f'brief（ビジネス短信）は {BRIEF_N[0]}〜{BRIEF_N[1]} 件の配列にしてください'], []
@@ -619,7 +621,7 @@ def validate_brief(br, data):
             continue
         if b['c'] not in cats:
             errs.append(f'{p}.c は {"・".join(cats)} のどれかにしてください: {b["c"]!r}')
-        n_corp += b['c'] in ('企業', '経済', 'テック')
+        n_corp += b['c'] in BRIEF_CORP
         check_len(errs, f'{p}.t', b['t'], BRIEF_T_MAX)
         check_len(errs, f'{p}.s', b['s'], BRIEF_S_MAX)
         check_len(errs, f'{p}.n', b['n'], 30)
@@ -632,7 +634,7 @@ def validate_brief(br, data):
         if f:
             errs.append(f'{p} 日本語以外の文字が混ざっています: {"".join(f)}')
     if n_corp < len(br) * 0.6:
-        warns.append(f'brief のうち企業・経済・テックが {n_corp} 件です。短信は企業・業界の動き（決算・人事・提携・新製品など）を中心にしてください')
+        warns.append(f'brief のうち{"・".join(BRIEF_CORP)}が {n_corp} 件です。短信は企業・業界の動き（決算・人事・提携・新製品など）を中心にしてください')
     return errs, warns
 
 
@@ -809,7 +811,7 @@ def build(html, data, favs, day, d, past=()):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='「今日の24本」の検証・差し替えツール')
+    ap = argparse.ArgumentParser(description='「今日のニュース」の検証・差し替えツール')
     sp = ap.add_subparsers(dest='cmd', required=True)
     sp.add_parser('date', help='JST の今日の日付を表示')
     p = sp.add_parser('extract', help='既存 HTML から記事データを取り出す')
