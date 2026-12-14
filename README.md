@@ -1,7 +1,15 @@
 # news-collector — 今日のニュース
 
-Claude のルーティン「日次ニュースブリーフィング」（毎日 7:00 JST）が使うリポジトリです。
-国内外のニュース36〜40本と、相場・企業短信・深掘り・社説の論調までを、忙しい大人が短時間で理解できるようにまとめた Artifact「今日のニュース」を毎朝更新します。
+Claude のルーティン「日次ニュースブリーフィング」が使うリポジトリです。
+国内外のニュース36〜40本と、相場・企業短信・深掘り・社説の論調までを、忙しい大人が短時間で理解できるようにまとめた Artifact「今日のニュース」を、日経新聞のように1日3回更新します。
+
+| 刊 | ルーティン | 中身 |
+|---|---|---|
+| 朝刊 | 毎日 7:00 JST | その日のページを作り直す。主要36〜40本・マーケット・深掘り・短信15〜25本・社説の論調くらべ |
+| 昼刊 | 平日 11:45 JST | 朝刊のあとのニュース8〜12本を**足す**。東京市場の前場の値・短信0〜10本・昼刊の3行まとめ |
+| 夕刊 | 平日 17:00 JST | 昼刊のあとのニュース10〜15本を**足す**。大引けの値・午後の決算などの短信0〜10本・夕刊の3行まとめ |
+
+ページは1つで URL も変わりません。昼刊・夕刊は朝刊の記事を消さずに足すので、朝に読み残した記事も夕方まで読め、既読の印もそのままです。ページの上に「夕刊の新着」「昼刊の新着」が3行まとめつきで出て、「N本を読む」でその刊の記事だけに絞れます。記事と短信には「昼刊」「夕刊」の印が付きます。マーケット欄はいちばん新しい刊の値を見せ、推移のグラフは毎朝（朝刊）の値でつなぎます。今日の朝刊が出ていないときは、昼刊・夕刊のルーティンが代わりに朝刊を作ります。
 
 一般のニュースに加えて、読者の関心が強い **電力**（電力業界）・**AI**・**家族**（家族と過ごす時間の幸せ）・**ランニング** を独立した分野にして、毎朝2〜4本ずつ載せます。
 
@@ -16,6 +24,7 @@ Claude のルーティン「日次ニュースブリーフィング」（毎日 
 | 記事の「仕事への意味」 | 記事ごとの「ビジネスの視点」（一覧では「ビジネス」の印） |
 | 解説の図・グラフ | 図解。「今日のつながり」の流れ図と、記事・深掘りごとの流れ・比べる表・数字の棒 |
 | 経済カレンダー | 「これからの予定」に種類（指標・決算・金融政策など）を付け、市場タブにも指標・決算・政策の予定を並べる |
+| 夕刊・電子版の速報 | 昼刊（前場の値と午前のニュース）と夕刊（大引けの値と午後の決算・発表）。朝刊のページに新しい記事を足す |
 
 日経の独自取材（スクープ・調査報道）や記事の全文、企業データベースの代わりにはなりません。参照元のリンクから各社の記事を読めます。
 
@@ -88,7 +97,13 @@ python3 scripts/briefing.py extract --html work/current.html --out work/previous
 python3 scripts/briefing.py history --html work/current.html             # 前回と過去の見出し（続報さがし用）
 python3 scripts/briefing.py check --data work/articles.json --day work/day.json --favs work/favorites.json [--prev work/current.html]   # 検証のみ
 python3 scripts/briefing.py build --html template/briefing.html --prev work/current.html --data work/articles.json --day work/day.json --favs work/favorites.json --out work/briefing.html
+
+# 昼刊・夕刊（--edition 夕刊 も同じ）
+python3 scripts/briefing.py edition --html work/current.html --edition 昼刊      # 今日の朝刊が出ているか・新しい記事の番号・今日の見出し
+python3 scripts/briefing.py build --edition 昼刊 --html template/briefing.html --prev work/current.html --data work/articles.json --day work/day.json --favs work/favorites.json --out work/briefing.html
 ```
+
+昼刊・夕刊の `--data` はその刊で足す記事だけ（8〜12本・10〜15本。`ED_TOTAL`）、`--day` は `{sum, mkt, brief, cal}` だけです。スクリプトが今日のページの記事のあとに足し、刊の記録を `DAY.eds`（`[{e, at, from, sum, mkt}]`。`from` はその刊の最初の記事の番号）に、足した短信には `e`（刊の名前）を付けます。同じ刊をもう一度作ると、その刊（とそれより後の刊）の分を入れ替えます。
 
 `work/` は作業用で、git には入りません。
 

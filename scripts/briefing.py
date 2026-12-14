@@ -8,11 +8,15 @@
       既存 HTML から記事データ（const S）を JSON として取り出す。
   python3 scripts/briefing.py history --html work/current.html
       既存 HTML から、前回と過去の日の見出しを日付ごとに表示する（続報さがし・重複よけ用）。
-  python3 scripts/briefing.py check --data work/articles.json --day work/day.json [--favs work/favorites.json] [--prev work/current.html]
+  python3 scripts/briefing.py edition --html work/current.html --edition 昼刊
+      公開中のページが今日の何刊まで出ているか、新しい記事の番号がいくつから始まるか、今日の見出しを表示する（昼刊・夕刊用）。
+  python3 scripts/briefing.py check --data work/articles.json --day work/day.json [--favs work/favorites.json] [--prev work/current.html] [--edition 昼刊]
       記事データと「今日の特集」データを手順書のルールで検証する。エラーがあれば終了コード 1。
   python3 scripts/briefing.py build --html template/briefing.html --prev work/current.html --data work/articles.json --day work/day.json [--favs work/favorites.json] --out work/briefing.html
       検証に通ったら、許可された7か所（記事データ・特集データ・お気に入りワード・過去の記録・日付2か所・既読キー）だけを書き換えた HTML を出力する。
       --prev には公開中のページ（前回分）を渡す。前回分を「過去の記録」（const PAST）の先頭に足して引き継ぐ。
+      --edition 昼刊・夕刊 のときは、--prev（今日の朝刊が出ているページ）の記事のあとに新しい記事を足し、
+      --day には昼刊・夕刊の分（{sum, mkt, brief, cal}）だけを渡す。同じ刊をもう一度作ると、前の分と入れ替える。
 
 --favs は今朝調べたお気に入りワードの JSON 配列（例: ["東京ガス"]）。省略時は登録なし（[]）として扱う。
 --day は「今日を3行で」「まずはこの3本」「今日のつながり」「マーケット」「深掘り」「短信」などのデータ（JSON オブジェクト）。
@@ -58,6 +62,7 @@ CAL_KINDS = ['指標', '決算', '金融政策', '政治', '国際', 'くらし'
 # マーケット（mkt）
 MKT_GROUPS = ['日本株', '米国株', '為替', '金利', '商品', 'その他']
 MKT_ROWS = (8, 16)
+ED_MKT_ROWS = (4, 16)       # 昼刊・夕刊のマーケット欄（東京市場と為替が中心なので少なくてよい）
 MKT_NOTE_MAX, MKT_WATCH_N, MKT_WATCH_MAX, MKT_ASOF_MAX = 200, 3, 60, 40
 MKT_NUM_RE = re.compile(r'^[+\-−±]?[0-9][0-9,]*(\.[0-9]+)?%?$')
 MKT_REQUIRED = ['日経平均', 'ドル円']   # 必ず入れる指標（名前の一部が一致すればよい）
@@ -79,9 +84,15 @@ ED_N_MAX, ED_T_MAX, ED_SAY_MAX, ED_POINT_MAX = 8, 40, 90, 160
 PAST_DAYS = 60             # 過去の記録（const PAST）に残す日数（言葉帳・過去のまとめ）
 PAST_DETAIL_DAYS = 14      # そのうち見出しとクイズまで残す日数（ページを重くしすぎないため）
 PICKS_N = 3                # まずはこの3本
+# 朝刊・昼刊・夕刊。朝刊がその日のページを作り、昼刊・夕刊は同じページに新しい記事を足す
+EDITIONS = ['朝刊', '昼刊', '夕刊']
+ED_TOTAL = {'昼刊': (8, 12), '夕刊': (10, 15)}   # 昼刊・夕刊で足す記事の数（最小・最大）
+ED_BRIEF_N = (0, 10)       # 昼刊・夕刊で足す短信の数
+EDAY_KEYS = ['brief', 'cal', 'mkt', 'sum']       # 昼刊・夕刊の特集データ
 KEYS = ['cat', 'kw', 'emoji', 'title', 'lead', 'figs', 'zu', 'body', 'life', 'biz', 'tl', 'terms', 'dig',
         'upd', 'rel', 'srcs']
 DAY_KEYS = ['sum', 'picks', 'smile', 'zu', 'cal', 'mkt', 'deep', 'brief', 'ed']
+DAY_OPT = ['eds']          # 昼刊・夕刊の記録（スクリプトが足す。朝刊の day.json には書かない）
 PAST_KEYS = ['d', 'sum', 'deep', 'mk', 'heads', 'brief']   # 過去の記録に残す項目
 
 S_RE = re.compile(r'const S = \[.*?\n\];', re.S)
@@ -209,22 +220,27 @@ def validate_favs(favs):
     return errs
 
 
-def validate(data, favs=()):
-    """(errors, warnings) を返す。"""
+def validate(data, favs=(), edition='朝刊', base=0):
+    """(errors, warnings) を返す。
+    昼刊・夕刊では data はその刊で足す記事だけ。base はその前にある記事の数（新しい記事の番号は base から始まる）。"""
     errs, warns = [], []
     if not isinstance(data, list):
         return ['記事データが配列（[...]）になっていません'], []
+    n_all = base + len(data)
     n_main = sum(1 for s in data if not (isinstance(s, dict) and s.get('cat') == FAVCAT))
     n_fav = len(data) - n_main
-    if not TOTAL[0] <= n_main <= TOTAL[1]:
-        errs.append(f'お気に入り以外の記事数が {n_main} 本です（{TOTAL[0]}〜{TOTAL[1]} 本必要）')
+    lo, hi = TOTAL if edition == '朝刊' else ED_TOTAL[edition]
+    if not lo <= n_main <= hi:
+        errs.append(f'{"お気に入り以外の記事数" if edition == "朝刊" else edition + "で足す記事数"}が {n_main} 本です（{lo}〜{hi} 本必要）')
+    if edition != '朝刊' and n_fav:
+        errs.append(f'{edition}にはお気に入り記事（cat: "お気に入り"）を入れられません。ワードの記事は分野に入れて kw にワードを書いてください')
     if n_fav > FAV_MAX:
         errs.append(f'お気に入り記事が {n_fav} 本です（最大 {FAV_MAX} 本）')
     if n_fav and not favs:
         errs.append('お気に入り記事がありますが、--favs でワードが渡されていません')
 
     last_cat, order_ok = -1, True
-    for i, s in enumerate(data):
+    for i, s in enumerate(data, base):
         p = f'[{i}]'
         if not isinstance(s, dict):
             errs.append(f'{p} オブジェクトではありません')
@@ -329,8 +345,8 @@ def validate(data, favs=()):
             for r in rel:
                 if r == i:
                     errs.append(f'{p} rel が自分自身（{r}）を指しています')
-                elif not 0 <= r < len(data):
-                    errs.append(f'{p} rel の {r} は存在しない記事です（0〜{len(data) - 1}）')
+                elif not 0 <= r < n_all:
+                    errs.append(f'{p} rel の {r} は存在しない記事です（0〜{n_all - 1}）')
             if len(set(rel)) != len(rel):
                 errs.append(f'{p} rel に重複があります')
 
@@ -366,7 +382,7 @@ def validate(data, favs=()):
 
     counts = {c: sum(1 for s in data if isinstance(s, dict) and s.get('cat') == c) for c in CATS}
     for c, (lo, hi) in CAT_RANGE.items():
-        if not lo <= counts[c] <= hi:
+        if edition == '朝刊' and not lo <= counts[c] <= hi:
             warns.append(f'{c} が {counts[c]} 本です（目安 {lo}〜{hi} 本）')
     zus = [s['zu'] for s in data if isinstance(s, dict) and isinstance(s.get('zu'), dict)]
     if data and len(zus) < ZU_SHARE * len(data):
@@ -381,7 +397,7 @@ def validate(data, favs=()):
     if data and n_biz > BIZ_SHARE * len(data):
         warns.append(f'biz が {n_biz} / {len(data)} 本に書かれています。仕事や業界に具体的につながる記事だけに絞ってください')
     n_b3 = sum(1 for s in data if isinstance(s, dict) and isinstance(s.get('body'), list) and len(s['body']) == 3)
-    if data and n_b3 < BODY3_SHARE * len(data):
+    if edition == '朝刊' and data and n_b3 < BODY3_SHARE * len(data):
         warns.append(f'3段落の記事が {n_b3} / {len(data)} 本です。経済・企業・国際の重要な記事は3段落（背景・見通しまで）で書いてください')
     for w in favs:
         n = sum(1 for s in data if isinstance(s, dict) and s.get('cat') == FAVCAT
@@ -489,7 +505,7 @@ def validate_zu(z, is_idx=None):
     return errs
 
 
-def validate_mkt(m, is_idx):
+def validate_mkt(m, is_idx, nrows=MKT_ROWS):
     """マーケット欄: {asof, rows: [{g, n, v, ch, pct}], note, watch, rel} か null。"""
     errs, warns = [], []
     if m is None:
@@ -500,8 +516,8 @@ def validate_mkt(m, is_idx):
     check_len(errs, 'mkt.asof', m['asof'], MKT_ASOF_MAX)
     check_len(errs, 'mkt.note', m['note'], MKT_NOTE_MAX)
     rows = m['rows']
-    if not (isinstance(rows, list) and MKT_ROWS[0] <= len(rows) <= MKT_ROWS[1]):
-        errs.append(f'mkt.rows は {MKT_ROWS[0]}〜{MKT_ROWS[1]} 行の配列にしてください')
+    if not (isinstance(rows, list) and nrows[0] <= len(rows) <= nrows[1]):
+        errs.append(f'mkt.rows は {nrows[0]}〜{nrows[1]} 行の配列にしてください')
         rows = rows if isinstance(rows, list) else []
     last_g, names = -1, []
     for j, r in enumerate(rows):
@@ -606,16 +622,18 @@ def validate_deep(dp, is_idx):
     return errs, warns
 
 
-def validate_brief(br, data):
-    """ビジネス短信: [{c, t, s, n, u}] を BRIEF_N 件。"""
+def validate_brief(br, data, rng=BRIEF_N):
+    """ビジネス短信: [{c, t, s, n, u}] を rng 件。昼刊・夕刊で足した短信には、スクリプトが e（刊の名前）を付ける。"""
     errs, warns = [], []
-    if not (isinstance(br, list) and BRIEF_N[0] <= len(br) <= BRIEF_N[1]):
-        return [f'brief（ビジネス短信）は {BRIEF_N[0]}〜{BRIEF_N[1]} 件の配列にしてください'], []
+    if not (isinstance(br, list) and rng[0] <= len(br) <= rng[1]):
+        return [f'brief（ビジネス短信）は {rng[0]}〜{rng[1]} 件の配列にしてください'], []
     titles = {s.get('title') for s in data if isinstance(s, dict)}
     cats = [c for c in CATS if c != FAVCAT]
     n_corp = 0
     for j, b in enumerate(br):
         p = f'brief[{j}]'
+        if isinstance(b, dict) and 'e' in b and b['e'] in EDITIONS[1:]:
+            b = {k: v for k, v in b.items() if k != 'e'}
         if not (isinstance(b, dict) and sorted(b) == ['c', 'n', 's', 't', 'u']):
             errs.append(f'{p} は {{c, t, s, n, u}} の形にしてください')
             continue
@@ -633,7 +651,7 @@ def validate_brief(br, data):
         f = foreign_in([b['t'], b['s']])
         if f:
             errs.append(f'{p} 日本語以外の文字が混ざっています: {"".join(f)}')
-    if n_corp < len(br) * 0.6:
+    if br and n_corp < len(br) * 0.6:
         warns.append(f'brief のうち{"・".join(BRIEF_CORP)}が {n_corp} 件です。短信は企業・業界の動き（決算・人事・提携・新製品など）を中心にしてください')
     return errs, warns
 
@@ -678,7 +696,7 @@ def validate_day(day, data, today=None):
     if not isinstance(day, dict):
         return ['特集データがオブジェクト（{...}）になっていません'], []
     missing = [k for k in DAY_KEYS if k not in day]
-    extra = [k for k in day if k not in DAY_KEYS]
+    extra = [k for k in day if k not in DAY_KEYS + DAY_OPT]
     if missing:
         return [f'特集データの項目が足りません: {", ".join(missing)}'], []
     if extra:
@@ -688,16 +706,7 @@ def validate_day(day, data, today=None):
     is_idx = lambda i: isinstance(i, int) and not isinstance(i, bool) and 0 <= i < n
     is_main = lambda i: is_idx(i) and isinstance(data[i], dict) and data[i].get('cat') != FAVCAT
 
-    sm = day['sum']
-    if not (isinstance(sm, list) and len(sm) == SUM_N and all(is_str(t) for t in sm)):
-        errs.append(f'sum（今日を3行で）は文字列 {SUM_N} 要素にしてください')
-    else:
-        for j, t in enumerate(sm):
-            if len(t) > SUM_MAX:
-                errs.append(f'sum[{j}] が {len(t)} 字です（最大 {SUM_MAX} 字）')
-        foreign = sorted({ch for t in sm for ch in FOREIGN_RE.findall(t)})
-        if foreign:
-            errs.append(f'sum に日本語以外の文字が混ざっています: {"".join(foreign)}')
+    errs += validate_sum(day['sum'])
 
     pk = day['picks']
     if not (isinstance(pk, list) and len(pk) == PICKS_N and all(is_main(i) for i in pk)):
@@ -711,37 +720,21 @@ def validate_day(day, data, today=None):
     elif isinstance(pk, list) and sl in pk:
         warns.append('smile が picks と同じ記事です。別の記事にすると読み物が増えます')
 
-    cal = day['cal']
-    if not (isinstance(cal, list) and len(cal) <= CAL_N):
-        errs.append(f'cal（これからの予定）は最大 {CAL_N} 件の配列にしてください（なければ []）')
-    else:
-        last = ''
-        for j, c in enumerate(cal):
-            p = f'cal[{j}]'
-            if not (isinstance(c, dict) and sorted(c) == ['d', 'i', 'k', 't'] and is_str(c['t']) and isinstance(c['d'], str)):
-                errs.append(f'{p} は {{d, t, k, i}} の形にしてください')
-                continue
-            if c['k'] not in CAL_KINDS:
-                errs.append(f'{p}.k は {"・".join(CAL_KINDS)} のどれかにしてください: {c["k"]!r}')
-            if not DATE_RE.match(c['d']):
-                errs.append(f'{p}.d は YYYY.MM.DD にしてください: {c["d"]!r}')
-            elif today and c['d'] < f'{today:%Y.%m.%d}':
-                warns.append(f'{p} の日付 {c["d"]} は今日より前です。これからの予定だけを載せてください')
-            elif c['d'] < last:
-                errs.append(f'{p} 日付の早い順に並べてください')
-            last = c['d'] if DATE_RE.match(c['d']) else last
-            if len(c['t']) > CAL_T_MAX:
-                errs.append(f'{p}.t が {len(c["t"])} 字です（最大 {CAL_T_MAX} 字）')
-            if c['i'] is not None and not is_idx(c['i']):
-                errs.append(f'{p}.i は関係する記事のインデックスか null にしてください（0〜{n - 1}）')
-            if FOREIGN_RE.search(c['t']):
-                errs.append(f'{p} 日本語以外の文字が混ざっています')
+    e, w = validate_cal(day['cal'], n, today)
+    errs += e; warns += w
 
     e, w = validate_mkt(day['mkt'], is_idx)
     errs += e; warns += w
     e, w = validate_deep(day['deep'], is_idx)
     errs += e; warns += w
-    e, w = validate_brief(day['brief'], data)
+    br = day['brief']
+    if isinstance(br, list) and any(isinstance(b, dict) and 'e' in b for b in br):   # 昼刊・夕刊の短信が足されたページ
+        n_am = sum(1 for b in br if not (isinstance(b, dict) and 'e' in b))
+        if not BRIEF_N[0] <= n_am <= BRIEF_N[1]:
+            errs.append(f'朝刊の brief（ビジネス短信）は {BRIEF_N[0]}〜{BRIEF_N[1]} 件にしてください')
+        e, w = validate_brief(br, data, (0, BRIEF_N[1] + ED_BRIEF_N[1] * 2))
+    else:
+        e, w = validate_brief(br, data)
     errs += e; warns += w
     e, w = validate_ed(day['ed'], is_idx)
     errs += e; warns += w
@@ -752,7 +745,143 @@ def validate_day(day, data, today=None):
         errs.append('zu（今日のつながり）は flow にしてください')
     else:
         errs += ['今日のつながりの' + e for e in validate_zu(day['zu'], is_idx)]
+
+    if 'eds' in day:
+        e, w = validate_eds(day['eds'], n, is_idx)
+        errs += e; warns += w
     return errs, warns
+
+
+def validate_sum(sm, name='sum（今日を3行で）'):
+    if not (isinstance(sm, list) and len(sm) == SUM_N and all(is_str(t) for t in sm)):
+        return [f'{name} は文字列 {SUM_N} 要素にしてください']
+    errs = []
+    for j, t in enumerate(sm):
+        if len(t) > SUM_MAX:
+            errs.append(f'sum[{j}] が {len(t)} 字です（最大 {SUM_MAX} 字）')
+    foreign = sorted({ch for t in sm for ch in FOREIGN_RE.findall(t)})
+    if foreign:
+        errs.append(f'sum に日本語以外の文字が混ざっています: {"".join(foreign)}')
+    return errs
+
+
+def validate_cal(cal, n, today=None):
+    """これからの予定: [{d, t, k, i}] を最大 CAL_N 件。n は記事の数。"""
+    errs, warns = [], []
+    is_idx = lambda i: isinstance(i, int) and not isinstance(i, bool) and 0 <= i < n
+    if not (isinstance(cal, list) and len(cal) <= CAL_N):
+        return [f'cal（これからの予定）は最大 {CAL_N} 件の配列にしてください（なければ []）'], []
+    last = ''
+    for j, c in enumerate(cal):
+        p = f'cal[{j}]'
+        if not (isinstance(c, dict) and sorted(c) == ['d', 'i', 'k', 't'] and is_str(c['t']) and isinstance(c['d'], str)):
+            errs.append(f'{p} は {{d, t, k, i}} の形にしてください')
+            continue
+        if c['k'] not in CAL_KINDS:
+            errs.append(f'{p}.k は {"・".join(CAL_KINDS)} のどれかにしてください: {c["k"]!r}')
+        if not DATE_RE.match(c['d']):
+            errs.append(f'{p}.d は YYYY.MM.DD にしてください: {c["d"]!r}')
+        elif today and c['d'] < f'{today:%Y.%m.%d}':
+            warns.append(f'{p} の日付 {c["d"]} は今日より前です。これからの予定だけを載せてください')
+        elif c['d'] < last:
+            errs.append(f'{p} 日付の早い順に並べてください')
+        last = c['d'] if DATE_RE.match(c['d']) else last
+        if len(c['t']) > CAL_T_MAX:
+            errs.append(f'{p}.t が {len(c["t"])} 字です（最大 {CAL_T_MAX} 字）')
+        if c['i'] is not None and not is_idx(c['i']):
+            errs.append(f'{p}.i は関係する記事のインデックスか null にしてください（0〜{n - 1}）')
+        if FOREIGN_RE.search(c['t']):
+            errs.append(f'{p} 日本語以外の文字が混ざっています')
+    return errs, warns
+
+
+def validate_eds(eds, n, is_idx):
+    """昼刊・夕刊の記録: [{e, at, from, sum, mkt?}]。スクリプトが作るので、壊れていないかだけを見る。"""
+    errs, warns = [], []
+    if not isinstance(eds, list):
+        return ['eds は配列にしてください'], []
+    last_e, last_from = 0, 0
+    for j, x in enumerate(eds):
+        p = f'eds[{j}]'
+        if not (isinstance(x, dict) and {'e', 'at', 'from', 'sum'} <= set(x) <= {'e', 'at', 'from', 'sum', 'mkt'}):
+            errs.append(f'{p} は {{e, at, from, sum, mkt}} の形にしてください')
+            continue
+        if x['e'] not in EDITIONS[1:] or EDITIONS.index(x['e']) <= last_e:
+            errs.append(f'{p}.e は昼刊・夕刊の順にしてください: {x["e"]!r}')
+        else:
+            last_e = EDITIONS.index(x['e'])
+        f = x['from']
+        if not (isinstance(f, int) and not isinstance(f, bool) and last_from <= f <= n):
+            errs.append(f'{p}.from（その刊の最初の記事の番号）が正しくありません: {f!r}')
+        else:
+            last_from = f
+        if not (isinstance(x['at'], str) and re.fullmatch(r'\d{2}:\d{2}', x['at'])):
+            errs.append(f'{p}.at は HH:MM にしてください')
+        errs += [f'{p}.' + e for e in validate_sum(x['sum'])]
+        if 'mkt' in x:
+            me, _ = validate_mkt(x['mkt'], is_idx, ED_MKT_ROWS)
+            errs += [f'{p}.' + m for m in me]
+    return errs, warns
+
+
+def validate_eday(eday, data, base, edition, today=None):
+    """昼刊・夕刊の特集データ {sum, mkt, brief, cal} を検証する。
+    data はその刊で足す記事、base はその前の記事の数。mkt・cal は null なら朝刊（前の刊）のものを残す。"""
+    if not isinstance(eday, dict):
+        return ['特集データがオブジェクト（{...}）になっていません'], []
+    if sorted(eday) != EDAY_KEYS:
+        return [f'{edition}の特集データは {{{", ".join(EDAY_KEYS)}}} の4項目にしてください（mkt・cal は変えないなら null）'], []
+    n = base + (len(data) if isinstance(data, list) else 0)
+    is_idx = lambda i: isinstance(i, int) and not isinstance(i, bool) and 0 <= i < n
+    errs, warns = validate_sum(eday['sum'], f'sum（{edition}を3行で）'), []
+    if eday['mkt'] is None:
+        warns.append(f'mkt が null です。{edition}のマーケット欄は前の刊の値のままになります')
+    else:
+        e, w = validate_mkt(eday['mkt'], is_idx, ED_MKT_ROWS)
+        errs += e; warns += w
+    e, w = validate_brief(eday['brief'], data, ED_BRIEF_N)
+    errs += e; warns += w
+    if eday['cal'] is not None:
+        e, w = validate_cal(eday['cal'], n, today)
+        errs += e; warns += w
+    return errs, warns
+
+
+def jst_hhmm():
+    return datetime.datetime.now(ZoneInfo('Asia/Tokyo')).strftime('%H:%M')
+
+
+def edition_base(html, edition):
+    """昼刊・夕刊を足す前のページの状態: (記事, 特集, 残す刊の記録, 消す刊の名前)。
+    同じ刊やそれより後の刊がもう載っていれば（作り直し）、その分を落とす。"""
+    data, day = extract_s(html), extract_day(html)
+    if day is None:
+        raise SystemExit('エラー: 公開中のページに特集データ（const DAY）がありません。朝刊として作り直してください')
+    k = EDITIONS.index(edition)
+    eds = [x for x in day.get('eds') or [] if isinstance(x, dict)]
+    keep = [x for x in eds if x.get('e') in EDITIONS and EDITIONS.index(x['e']) < k]
+    drop = [x for x in eds if x not in keep]
+    cut = min([x.get('from', len(data)) for x in drop] + [len(data)])
+    return data[:cut], day, keep, [x.get('e') for x in drop]
+
+
+def merge_edition(html, data, eday, edition, at):
+    """今日のページに昼刊・夕刊を足す。(記事, 特集) を返す。"""
+    base, day, keep, dropped = edition_base(html, edition)
+    cut = len(base)
+    day = json.loads(json.dumps(day))
+    for c in day.get('cal') or []:   # 作り直しで消えた記事を指す予定は、つながりを外す
+        if isinstance(c, dict) and isinstance(c.get('i'), int) and c['i'] >= cut:
+            c['i'] = None
+    entry = {'e': edition, 'at': at, 'from': cut, 'sum': eday['sum']}
+    if eday['mkt'] is not None:
+        entry['mkt'] = eday['mkt']
+    day['eds'] = keep + [entry]
+    if eday['cal'] is not None:
+        day['cal'] = eday['cal']
+    day['brief'] = [b for b in day.get('brief') or [] if not (isinstance(b, dict) and b.get('e') in dropped + [edition])] \
+        + [dict(b, e=edition) for b in eday['brief']]
+    return base + data, day
 
 
 def report(errs, warns):
@@ -821,11 +950,16 @@ def main():
     p = sp.add_parser('history', help='既存 HTML から前回と過去の見出しを表示する')
     p.add_argument('--html', required=True)
     p.add_argument('--days', type=int, default=7, help='表示する日数（前回分を含む）')
+    p = sp.add_parser('edition', help='公開中のページが今日の何刊まで出ているかと、今日の見出しを表示する（昼刊・夕刊用）')
+    p.add_argument('--html', required=True)
+    p.add_argument('--edition', required=True, choices=EDITIONS[1:])
+    p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     p = sp.add_parser('check', help='記事データを検証する')
     p.add_argument('--data', required=True)
     p.add_argument('--day', required=True, help='今日の特集データ（JSON）')
     p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
-    p.add_argument('--prev', help='公開中のページ（前回分）。省略可（互換のため受け付ける）')
+    p.add_argument('--prev', help='公開中のページ（前回分）。昼刊・夕刊では必須')
+    p.add_argument('--edition', choices=EDITIONS, default='朝刊')
     p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     p = sp.add_parser('build', help='検証して HTML を差し替える')
     p.add_argument('--html', required=True, help='デザインの正本（template/briefing.html）')
@@ -834,6 +968,9 @@ def main():
     p.add_argument('--day', required=True, help='今日の特集データ（JSON）')
     p.add_argument('--favs', help='今朝調べたお気に入りワード（JSON 配列）。省略時は []')
     p.add_argument('--out', required=True, help='公開用 HTML の出力先')
+    p.add_argument('--edition', choices=EDITIONS, default='朝刊',
+                   help='朝刊（ページを作る）・昼刊・夕刊（--prev の今日のページに記事を足す）')
+    p.add_argument('--time', help='HH:MM（昼刊・夕刊の時刻。省略時は JST の今）')
     p.add_argument('--date', help='YYYY.MM.DD（省略時は JST の今日）')
     a = ap.parse_args()
 
@@ -886,6 +1023,36 @@ def main():
             print()
         return
 
+    if a.cmd == 'edition':
+        with open(a.html, encoding='utf-8') as f:
+            html = f.read()
+        d, pd = parse_date(a.date), page_date(html)
+        if pd != d:
+            print(f'今日（{d:%Y.%m.%d}）の朝刊はまだ出ていません（公開中のページは {pd:%Y.%m.%d} 版）。' if pd else
+                  '公開中のページの日付が読めません。')
+            print('→ 手順書の「今日の朝刊が出ていないとき」に従い、朝刊として作ってください。')
+            sys.exit(2)
+        base, day, keep, dropped = edition_base(html, a.edition)
+        print(f'今日（{d:%Y.%m.%d}）のページ: 朝刊' + ''.join(f'・{x["e"]}（{x.get("at", "")}）' for x in keep))
+        if dropped:
+            print(f'注意: {"・".join(dropped)}はもう出ています。作り直すと、その分の記事と短信を入れ替えます')
+        print(f'いまの記事: {len(base)} 本（番号 0〜{len(base) - 1}）。{a.edition}の記事の番号は {len(base)} から始まる（rel・cal・mkt.rel に使う）')
+        mkt = (keep[-1].get('mkt') if keep and keep[-1].get('mkt') else None) or day.get('mkt') or {}
+        if mkt:
+            print(f'いまのマーケット欄: {mkt.get("asof", "")}')
+            print('  ' + ' / '.join(f'{r.get("n")} {r.get("v")}（{r.get("ch") or "—"}）' for r in mkt.get('rows') or [] if isinstance(r, dict)))
+        froms = [x['from'] for x in keep]
+        print('\n## 今日すでに載せた記事（同じ出来事は新しい動きがあるときだけ、upd を付けて書く）')
+        for i, s_ in enumerate(base):
+            e_ = EDITIONS[sum(1 for f in froms if i >= f)]
+            print(f'- [{i}] {e_}・{s_.get("cat", "")}: {s_.get("title", "")}')
+        br = [b for b in day.get('brief') or [] if isinstance(b, dict) and b.get('e') not in dropped]
+        if br:
+            print('\n## 今日すでに載せた短信')
+            for b in br:
+                print(f'- {b.get("t", "")}')
+        return
+
     data = load_json(a.data)
     favs = load_json(a.favs) if a.favs else []
     errs = validate_favs(favs)
@@ -893,14 +1060,28 @@ def main():
         report(errs, [])
         sys.exit(1)
     day = load_json(a.day)
-    errs, warns = validate(data, favs)
     d = parse_date(a.date)
-    e2, w2 = validate_day(day, data, d)
-    errs, warns = errs + e2, warns + w2
     prev = None
     if getattr(a, 'prev', None):
         with open(a.prev, encoding='utf-8') as f:
             prev = f.read()
+    if a.edition == '朝刊':
+        errs, warns = validate(data, favs)
+        e2, w2 = validate_day(day, data, d)
+    else:
+        if prev is None:
+            raise SystemExit(f'エラー: {a.edition}には --prev（今日の朝刊が出ている公開中のページ）が必要です')
+        if page_date(prev) != d:
+            raise SystemExit(f'エラー: --prev のページは今日（{d:%Y.%m.%d}）の版ではありません。今日の朝刊が出ていないので、朝刊として作ってください')
+        base = edition_base(prev, a.edition)[0]
+        errs, warns = validate(data, favs, a.edition, len(base))
+        e2, w2 = validate_eday(day, data, len(base), a.edition, d)
+        if not errs and not e2:   # 足したあとのページ全体も確かめる
+            data, day = merge_edition(prev, data, day, a.edition, getattr(a, 'time', None) or jst_hhmm())
+            n = len(data)
+            e3, _ = validate_eds(day['eds'], n, lambda i: isinstance(i, int) and not isinstance(i, bool) and 0 <= i < n)
+            e2 += ['足したあとのページ: ' + e for e in e3]
+    errs, warns = errs + e2, warns + w2
     report(errs, warns)
     if errs:
         sys.exit(1)
@@ -912,7 +1093,7 @@ def main():
         out = build(html, data, favs, day, d, past)
         with open(a.out, 'w', encoding='utf-8') as f:
             f.write(out)
-        print(f'{label(d)} 版を {a.out} に書き出しました')
+        print(f'{label(d)} {a.edition}（記事 {len(data)} 本）を {a.out} に書き出しました')
 
 
 if __name__ == '__main__':

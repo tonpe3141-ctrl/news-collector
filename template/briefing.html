@@ -200,6 +200,11 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
 .sum li + li{border-top:1px solid var(--line);}
 .sum li::before{content:counter(sm);counter-increment:sm;font-size:15px;font-weight:800;color:var(--accent);}
 
+/* 昼刊・夕刊: what came in since the morning */
+.edn .label small{font-size:13px;font-weight:500;color:var(--ink-3);margin-left:8px;}
+.edn .ed1 + .ed1{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
+.edn .ed1[data-old="1"] .sum{display:none;}
+
 /* market strip */
 .mstrip-l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;}
 .mstrip{
@@ -303,6 +308,7 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
 }
 .tag.fu{background:var(--accent-wash);color:var(--accent);}
 .tag.bz{background:var(--biz-wash);color:var(--biz-ink);}
+.tag.ed{background:var(--ink);color:var(--surface);}
 
 /* ── favorite words ── */
 .favs{padding:16px var(--pad);border-bottom:1px solid var(--line);}
@@ -571,6 +577,7 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
 .chart .grid{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;}
 .chart .ax{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:6px;}
 .chart .empty{font-size:14px;line-height:1.7;color:var(--ink-2);margin:6px 0 2px;}
+.chart .cnote{font-size:12px;line-height:1.6;color:var(--ink-3);margin:6px 0 0;}
 .mnote{margin:14px 0 0;font-size:16px;line-height:1.85;}
 .mwatch{list-style:none;margin:12px 0 0;padding:0;}
 .mwatch li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600;line-height:1.6;}
@@ -713,9 +720,11 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
   <!-- 読む -->
   <div class="pane" id="p-read">
     <div class="top">
+      <section class="today edn" id="edn" aria-label="昼刊・夕刊の新着" hidden></section>
+
       <section class="today" id="today" aria-label="今日を3行で" hidden>
         <div class="today-head">
-          <span class="label">今日を3行で</span>
+          <span class="label" id="sum-label">今日を3行で</span>
           <button class="copy" id="sum-copy">コピー</button>
         </div>
         <ol class="sum" id="sum"></ol>
@@ -2847,7 +2856,7 @@ const DK = KEY.slice(6, 14);                      // 今日（YYYYMMDD）。日�
 const DPKEY = KEY.replace(/-read$/, '-deep');
 const SKEY = 'brief-scale', THEMEKEY = 'brief-theme', CKEY = 'brief-compact';
 const $ = id => document.getElementById(id);
-const D = Object.assign({ sum: [], picks: [], smile: null, cal: [], mkt: null, deep: null, brief: [], ed: null, zu: null }, DAY);
+const D = Object.assign({ sum: [], picks: [], smile: null, cal: [], mkt: null, deep: null, brief: [], ed: null, zu: null, eds: [] }, DAY);
 
 /* storage — every read and write is guarded; the page works without it */
 const store = {
@@ -2879,6 +2888,12 @@ const num = i => i < NF ? `★${i + 1}` : String(i - NF + 1).padStart(2, '0');
 const pos = i => i < NF ? `★ ${i + 1} / ${NF}` : `${num(i)} / ${MAIN}`;
 const validIdx = i => Number.isInteger(i) && i >= 0 && i < S.length;
 const kwTag = s => kw(s).length ? `<span class="kw">★ ${kw(s).map(esc).join('・')}</span>` : '';
+/* 朝刊が記事をそろえ、昼刊・夕刊はそのあとに新しい記事を足す。eds[k].from がその刊の最初の記事 */
+const EDS = arr(D.eds).filter(e => e && ['昼刊', '夕刊'].includes(e.e) && Number.isInteger(e.from) && e.from >= 0 && e.from <= S.length);
+const EDN = EDS.map(e => e.e);
+const edOf = i => { let e = '朝刊'; EDS.forEach(x => { if (i >= x.from) e = x.e; }); return e; };
+const edTag = i => edOf(i) !== '朝刊' ? `<span class="tag ed">${edOf(i)}</span>` : '';
+const edNow = EDS.length ? EDS[EDS.length - 1] : null;
 const dateLabel = document.querySelector('.dateline span').textContent.trim();
 
 /* dates as YYYYMMDD keys */
@@ -2892,8 +2907,12 @@ const wd = k => '日月火水木金土'[ymd(k).getUTCDay()];
 
 /* today's material */
 const cal = arr(D.cal).filter(c => c && str(c.t) && isK(dk(c.d)));
-const mkt = D.mkt && arr(D.mkt.rows).length ? D.mkt : null;
-const mrows = mkt ? arr(mkt.rows).filter(r => r && str(r.n) && str(r.v)) : [];
+const okM = m => m && arr(m.rows).length ? m : null;
+const mkt0 = okM(D.mkt);                                             // 朝刊の値。推移のグラフはこれでつなぐ
+const edM = [...EDS].reverse().find(e => okM(e.mkt));
+const mkt = edM ? edM.mkt : mkt0;                                    // いちばん新しい刊の値を見せる
+const rowsOf = m => m ? arr(m.rows).filter(r => r && str(r.n) && str(r.v)) : [];
+const mrows = rowsOf(mkt), mrows0 = rowsOf(mkt0);
 const deep = D.deep && str(D.deep.t) && arr(D.deep.secs).length ? D.deep : null;
 const briefs = arr(D.brief).filter(b => b && str(b.t));
 const ed = D.ed && str(D.ed.topic) && arr(D.ed.papers).length ? D.ed : null;
@@ -2913,7 +2932,7 @@ const deepMins = () => Math.max(1, Math.round((str(deep.lead).length + arr(deep.
   + arr(deep.views).reduce((a, v) => a + str(v && v.say).length, 0)) / 450));
 $('kicker').textContent = `${MAIN}本`;
 document.querySelector('.dateline span').textContent = `${DK.slice(0, 4)}年${+DK.slice(4, 6)}月${+DK.slice(6, 8)}日（${wd(DK)}）`;
-$('dl-time').textContent = `全部で約${S.reduce((a, s) => a + mins(s), 0) + (deep ? deepMins() : 0)}分`;
+$('dl-time').textContent = `${edNow ? `${edNow.e} ${str(edNow.at)}` : '朝刊'} · 全部で約${S.reduce((a, s) => a + mins(s), 0) + (deep ? deepMins() : 0)}分`;
 
 /* copy to clipboard — falls back to a hidden selection when the clipboard API is refused */
 let toastTimer = 0;
@@ -2990,6 +3009,22 @@ $('sum').innerHTML = sum.map(t => `<li>${esc(t)}</li>`).join('');
 $('sum-copy').addEventListener('click', () =>
   copy(`今日のニュース（${dateLabel.slice(0, 10)}）\n` + sum.map((t, k) => `${k + 1}. ${t}`).join('\n')));
 
+/* 昼刊・夕刊の新着: 新しい刊を上に。前の刊は見出しの行だけ */
+if (EDS.length) $('sum-label').textContent = '朝刊を3行で';
+$('edn').hidden = EDS.length === 0;
+$('edn').innerHTML = [...EDS].reverse().map((e, k) => {
+  const n = S.filter((s, i) => edOf(i) === e.e).length;
+  return `<div class="ed1" data-old="${k ? 1 : 0}"><div class="today-head">` +
+    `<span class="label">${e.e}の新着 ${n}本<small>${esc(str(e.at))}</small></span>` +
+    `<button class="copy" data-ed="${e.e}">${n}本を読む</button></div>` +
+    `<ol class="sum">${arr(e.sum).filter(t => typeof t === 'string' && t).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>`;
+}).join('');
+$('edn').addEventListener('click', e => {
+  const b = e.target.closest('[data-ed]'); if (!b) return;
+  setFilter(b.dataset.ed);
+  window.scrollTo({ top: document.querySelector('.listhead').getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+});
+
 const picks = arr(D.picks).filter(validIdx).map(i => [i, '']);
 if (validIdx(D.smile) && !picks.some(([i]) => i === D.smile)) picks.push([D.smile, 'ほっとひと息']);
 $('picks').hidden = picks.length === 0;
@@ -3016,14 +3051,16 @@ $('cal-list').addEventListener('click', e => {
 
 /* filter rail */
 const vis = i => filter === 'すべて' ? true
+  : EDN.includes(filter) ? edOf(i) === filter
   : filter === FAVCAT ? kw(S[i]).length > 0
   : filter.startsWith('★') ? kw(S[i]).includes(filter.slice(1))
   : S[i].cat === filter;
 const groups = () => ORDER.map(cat => [cat, S.map((s, i) => [s, i]).filter(([s]) => s.cat === cat)])
   .filter(([, ids]) => ids.length > 0);
-$('rail').innerHTML = ['すべて', ...ORDER].map(c => {
-  const n = c === 'すべて' ? S.length : c === FAVCAT ? S.filter(s => kw(s).length).length : S.filter(s => s.cat === c).length;
-  return `<button class="chip" data-cat="${c}" aria-pressed="${c === filter}">${c === 'すべて' || c === FAVCAT ? '' : dot(c)}${c === FAVCAT ? '★ ' + c : c}<span class="n">${n}</span></button>`;
+$('rail').innerHTML = ['すべて', ...EDN, ...ORDER].map(c => {
+  const n = c === 'すべて' ? S.length : EDN.includes(c) ? S.filter((s, i) => edOf(i) === c).length
+    : c === FAVCAT ? S.filter(s => kw(s).length).length : S.filter(s => s.cat === c).length;
+  return `<button class="chip" data-cat="${c}" aria-pressed="${c === filter}">${c === 'すべて' || c === FAVCAT || EDN.includes(c) ? '' : dot(c)}${c === FAVCAT ? '★ ' + c : c}<span class="n">${n}</span></button>`;
 }).join('');
 function setFilter(f) {
   filter = f;
@@ -3042,7 +3079,7 @@ $('list').innerHTML = groups().map(([cat, ids]) => {
   return `<div class="sect" data-cat="${cat}"><span class="name">${cat === FAVCAT ? '<b class="star">★</b>' + cat : dot(cat) + cat}</span><span class="n">${ids.length}本</span></div>` +
     ids.map(([s, i]) => `
       <button class="row" data-i="${i}" data-cat="${cat}">
-        <span class="meta">${em(s) ? `<span class="em" aria-hidden="true">${esc(em(s))}</span>` : ''}<span class="no">${num(i)}</span><span>約${mins(s)}分</span>${str(s.upd) ? '<span class="tag fu">続報</span>' : ''}${str(s.biz) ? '<span class="tag bz">ビジネス</span>' : ''}${str(s.life) ? '<span class="tag">くらし</span>' : ''}${kwTag(s)}<span class="done">✓ 既読</span></span>
+        <span class="meta">${em(s) ? `<span class="em" aria-hidden="true">${esc(em(s))}</span>` : ''}<span class="no">${num(i)}</span><span>約${mins(s)}分</span>${edTag(i)}${str(s.upd) ? '<span class="tag fu">続報</span>' : ''}${str(s.biz) ? '<span class="tag bz">ビジネス</span>' : ''}${str(s.life) ? '<span class="tag">くらし</span>' : ''}${kwTag(s)}<span class="done">✓ 既読</span></span>
         <h2>${esc(s.title)}</h2>
         <p>${esc(s.lead)}</p>
       </button>`).join('');
@@ -3053,6 +3090,7 @@ $('list').addEventListener('click', e => {
 
 /* the next story not yet read: today's picks first, then the list order */
 function nextUnread(from) {
+  if (from < 0 && edNow) for (let i = edNow.from; i < S.length; i++) if (!read.has(i)) return i;   // 新しい刊から
   if (from < 0) { const p = picks.find(([i]) => !read.has(i)); if (p) return p[0]; }
   for (let k = 1; k <= S.length; k++) { const i = (from + k + S.length) % S.length; if (!read.has(i) && vis(i)) return i; }
   for (let k = 1; k <= S.length; k++) { const i = (from + k + S.length) % S.length; if (!read.has(i)) return i; }
@@ -3073,14 +3111,19 @@ function paint() {
   });
   $('pick-list').querySelectorAll('.pick').forEach(p => { p.dataset.read = read.has(+p.dataset.i) ? '1' : '0'; });
   $('list').querySelectorAll('.sect').forEach(h => {
-    h.hidden = !$('list').querySelector(`.row[data-cat="${h.dataset.cat}"]:not([hidden])`);
+    const k = $('list').querySelectorAll(`.row[data-cat="${h.dataset.cat}"]:not([hidden])`).length;
+    h.hidden = k === 0; h.querySelector('.n').textContent = `${k}本`;
   });
   $('list').dataset.compact = compact ? '1' : '0';
   $('brief').dataset.compact = compact ? '1' : '0';
   let nb = 0;
   $('brief-list').querySelectorAll('.bgrp').forEach(g => {
-    const on = filter === 'すべて' || g.dataset.cat === filter;
-    g.hidden = !on; if (on) nb += g.querySelectorAll('.bitem').length;
+    let k = 0;
+    g.querySelectorAll('.bitem').forEach(b => {
+      const on = filter === 'すべて' || g.dataset.cat === filter || b.dataset.e === filter;
+      b.hidden = !on; if (on) k++;
+    });
+    g.hidden = k === 0; nb += k;
   });
   $('brief').hidden = nb === 0;
   $('brief-n').textContent = `${nb} 本`;
@@ -3197,7 +3240,7 @@ $('brief-list').innerHTML = ORDER.filter(c => c !== FAVCAT).map(c => {
   const items = briefs.filter(b => b.c === c);
   if (!items.length) return '';
   return `<div class="bgrp" data-cat="${c}"><div class="gname">${dot(c)}${c}</div>` + items.map(b =>
-    `<div class="bitem"><h3>${esc(b.t)}</h3>${str(b.s) ? `<p>${esc(b.s)}</p>` : ''}` +
+    `<div class="bitem" data-e="${esc(str(b.e) || '朝刊')}"><h3>${str(b.e) ? `<span class="tag ed">${esc(b.e)}</span> ` : ''}${esc(b.t)}</h3>${str(b.s) ? `<p>${esc(b.s)}</p>` : ''}` +
     (str(b.u) ? `<a href="${esc(b.u)}" target="_blank" rel="noopener noreferrer">${esc(str(b.n) || host(b.u))}</a>` : '') + '</div>').join('') + '</div>';
 }).join('');
 
@@ -3232,7 +3275,7 @@ if (mkt) {
 function series(name) {
   const pts = arr(PAST).map(p => [dk(p && p.d), numOf(p && p.mk && p.mk[name])])
     .filter(([k, v]) => isK(k) && v !== null && k < DK);
-  const r = mrows.find(x => x.n === name), v = r ? numOf(r.v) : null;
+  const r = mrows0.find(x => x.n === name), v = r ? numOf(r.v) : null;   // 今日の点も朝刊の値（毎日同じ時点でつなぐ）
   if (v !== null) pts.push([DK, v]);
   return pts.sort((a, b) => a[0] < b[0] ? -1 : 1);
 }
@@ -3252,7 +3295,8 @@ function renderChart() {
     `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(mpick)}の${pts.length}日間の推移">` +
     `<line class="grid" x1="0" x2="${W}" y1="${y(hi).toFixed(1)}" y2="${y(hi).toFixed(1)}"/><line class="grid" x1="0" x2="${W}" y1="${y(lo).toFixed(1)}" y2="${y(lo).toFixed(1)}"/>` +
     `<polygon class="area" points="0,${H} ${line} ${W},${H}"/><polyline class="line" points="${line}"/></svg>` +
-    `<div class="ax"><span>${md(pts[0][0])}</span><span>高 ${fmt(hi)} · 安 ${fmt(lo)}</span><span>${md(pts[pts.length - 1][0])}</span></div>`;
+    `<div class="ax"><span>${md(pts[0][0])}</span><span>高 ${fmt(hi)} · 安 ${fmt(lo)}</span><span>${md(pts[pts.length - 1][0])}</span></div>` +
+    (edM ? `<p class="cnote">グラフは毎朝の値（朝刊の時点）でつないでいます。上の表は${esc(edM.e)}の値です。</p>` : '');
 }
 function renderMkt() {
   $('mkt-none').hidden = !!mkt;
