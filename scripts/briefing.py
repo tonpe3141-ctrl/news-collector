@@ -230,8 +230,11 @@ def validate(data, favs=(), edition='朝刊', base=0):
     n_main = sum(1 for s in data if not (isinstance(s, dict) and s.get('cat') == FAVCAT))
     n_fav = len(data) - n_main
     lo, hi = TOTAL if edition == '朝刊' else ED_TOTAL[edition]
-    if not lo <= n_main <= hi:
-        errs.append(f'{"お気に入り以外の記事数" if edition == "朝刊" else edition + "で足す記事数"}が {n_main} 本です（{lo}〜{hi} 本必要）')
+    # 本数の下限は目安（少なくても公開する。BRIEFING_TASK.md「更新を見送らないこと」）。上限と0本だけをエラーにする
+    if n_main > hi or n_main == 0:
+        errs.append(f'{"お気に入り以外の記事数" if edition == "朝刊" else edition + "で足す記事数"}が {n_main} 本です（1〜{hi} 本にしてください）')
+    elif n_main < lo:
+        warns.append(f'{"お気に入り以外の記事数" if edition == "朝刊" else edition + "で足す記事数"}が {n_main} 本です（目安 {lo}〜{hi} 本。少なくても公開してよい）')
     if edition != '朝刊' and n_fav:
         errs.append(f'{edition}にはお気に入り記事（cat: "お気に入り"）を入れられません。ワードの記事は分野に入れて kw にワードを書いてください')
     if n_fav > FAV_MAX:
@@ -516,9 +519,11 @@ def validate_mkt(m, is_idx, nrows=MKT_ROWS):
     check_len(errs, 'mkt.asof', m['asof'], MKT_ASOF_MAX)
     check_len(errs, 'mkt.note', m['note'], MKT_NOTE_MAX)
     rows = m['rows']
-    if not (isinstance(rows, list) and nrows[0] <= len(rows) <= nrows[1]):
-        errs.append(f'mkt.rows は {nrows[0]}〜{nrows[1]} 行の配列にしてください')
+    if not (isinstance(rows, list) and len(rows) <= nrows[1]):
+        errs.append(f'mkt.rows は {nrows[1]} 行までの配列にしてください')
         rows = rows if isinstance(rows, list) else []
+    elif len(rows) < nrows[0]:
+        warns.append(f'mkt.rows が {len(rows)} 行です（目安 {nrows[0]}〜{nrows[1]} 行）')
     last_g, names = -1, []
     for j, r in enumerate(rows):
         p = f'mkt.rows[{j}]'
@@ -625,8 +630,10 @@ def validate_deep(dp, is_idx):
 def validate_brief(br, data, rng=BRIEF_N):
     """ビジネス短信: [{c, t, s, n, u}] を rng 件。昼刊・夕刊で足した短信には、スクリプトが e（刊の名前）を付ける。"""
     errs, warns = [], []
-    if not (isinstance(br, list) and rng[0] <= len(br) <= rng[1]):
-        return [f'brief（ビジネス短信）は {rng[0]}〜{rng[1]} 件の配列にしてください'], []
+    if not (isinstance(br, list) and len(br) <= rng[1]):
+        return [f'brief（ビジネス短信）は {rng[1]} 件までの配列にしてください'], []
+    if len(br) < rng[0]:
+        warns.append(f'brief（ビジネス短信）が {len(br)} 件です（目安 {rng[0]}〜{rng[1]} 件）')
     titles = {s.get('title') for s in data if isinstance(s, dict)}
     cats = [c for c in CATS if c != FAVCAT]
     n_corp = 0
@@ -730,8 +737,8 @@ def validate_day(day, data, today=None):
     br = day['brief']
     if isinstance(br, list) and any(isinstance(b, dict) and 'e' in b for b in br):   # 昼刊・夕刊の短信が足されたページ
         n_am = sum(1 for b in br if not (isinstance(b, dict) and 'e' in b))
-        if not BRIEF_N[0] <= n_am <= BRIEF_N[1]:
-            errs.append(f'朝刊の brief（ビジネス短信）は {BRIEF_N[0]}〜{BRIEF_N[1]} 件にしてください')
+        if n_am > BRIEF_N[1]:
+            errs.append(f'朝刊の brief（ビジネス短信）は {BRIEF_N[1]} 件までにしてください')
         e, w = validate_brief(br, data, (0, BRIEF_N[1] + ED_BRIEF_N[1] * 2))
     else:
         e, w = validate_brief(br, data)
