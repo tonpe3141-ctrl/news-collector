@@ -32,7 +32,6 @@ Google Antigravity の定期タスク「日次ニュースブリーフィング�
 
 - 公開先（GitHub Pages）: https://tonpe3141-ctrl.github.io/daily-briefing/
 - 公開専用リポジトリ（Public）: `tonpe3141-ctrl/daily-briefing`
-- お気に入りワード管理（Google スプレッドシート）: https://docs.google.com/spreadsheets/d/1O3LhY__CG8DoKP2psnWHzBBWY5Cts5OOAjFJVYEDp44/edit
 - 定期タスクの実行手順: [BRIEFING_TASK.md](BRIEFING_TASK.md)
 
 ## 中身
@@ -40,16 +39,16 @@ Google Antigravity の定期タスク「日次ニュースブリーフィング�
 | パス | 役割 |
 |---|---|
 | `BRIEFING_TASK.md` | 定期タスクが毎回読む手順書（ニュースの選び方・記事の型・文章のルール・公開手順） |
-| `scripts/publish.py` | 準備（前回ページの同期・Google スプレッドシートからお気に入りワード取得・履歴/刊チェック）と公開（GitHub Pages 用リポジトリへの push） |
+| `favorites.json` | お気に入りワード（アプリ上の「編集」から GitHub API で直接更新される） |
+| `scripts/publish.py` | 準備（前回ページの同期・`favorites.json` 読み込み・履歴/刊チェック）と公開（GitHub Pages 用リポジトリへの push） |
 | `scripts/briefing.py` | 記事データ・特集データ（マーケット・深掘り・短信・論調くらべを含む）の検証と、HTML の7か所の差し替え。前回のページから過去の記録（相場の値を含む）を引き継ぐ |
 | `template/briefing.html` | ページのデザインの正本。定期タスクは毎朝これを土台に組み立てる |
 | `template/pwa/` | PWA 用ファイル（`manifest.json`・`sw.js`・アイコン各種） |
 
 ## お気に入りワード
 
-ページ上部の「★ お気に入りワード」欄の「シートで編集」から Google スプレッドシートを開き、`お気に入り` シートの `A2〜A11` に追いかけたい単語（例: 東京ガス）を最大10個登録できます。
-毎朝の定期タスクが `scripts/publish.py prepare` でスプレッドシートを読み込み、関連ニュースを探して「★ お気に入り」欄に1ワードあたり最大2本載せます。
-主要記事の中に関係する記事があれば、その記事にも ★ 印が付きます。登録・削除は次の朝の更新から反映されます。
+ページ上部の「★ お気に入りワード」欄の **「編集」** から、アプリ上で直接ワード（最大10個）を追加・削除できます。
+初回のみ、`tonpe3141-ctrl/news-collector`（`Contents: Read and write`）の GitHub Fine-grained PAT を入力すると端末の `localStorage` に保存され、以降はその端末からワンタップで `favorites.json` を更新できます。登録・削除は次の朝の更新から反映されます。
 
 ## スクリプトの使い方
 

@@ -64,7 +64,7 @@ python3 scripts/publish.py prepare --edition 朝刊
 1. JST の今日の日付を表示する。
 2. 公開専用リポジトリ `tonpe3141-ctrl/daily-briefing` を同期し、公開中の `index.html` を `work/current.html` に保存する（初回公開など未存在のときはその旨を表示する）。
 3. `template/briefing.html` から見本データ（`work/sample.json`・`work/sample_day.json`）を書き出す。
-4. お気に入りワード管理用の Google スプレッドシート（`今日のニュース｜お気に入りワード` の `お気に入り!A2:A11`）を読み込み、正規化して `work/favorites.json` に保存する（取得に失敗した場合は `[]` で続行し、手順7の報告で伝える。**スプレッドシートには書き込まない**）。
+4. リポジトリの `favorites.json`（アプリ上の「編集」から GitHub API 経由で更新される）を読み込み、正規化して `work/favorites.json` に保存する（取得に失敗した場合は `[]` で続行し、手順7の報告で伝える）。
 5. `work/current.html` がある場合は、`history`（前回と過去最大7日の見出し・深掘り・短信・前回までの相場の値）を表示する。
 
 **デザインの正本はこのリポジトリの `template/briefing.html`。** 公開中のページの CSS・HTML 構造・JavaScript は使わず、手順5で必ず `template/briefing.html` を土台にする（デザインの変更は template を直して main に push する運用）。**template の CSS・HTML 構造・JavaScript は一切変更しない。** 変更してよいのは次の7点だけで、手順5のスクリプトが自動で書き換える。

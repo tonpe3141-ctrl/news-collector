@@ -31,8 +31,7 @@ BRIEFING_PY = ROOT / 'scripts' / 'briefing.py'
 PUBLISH_REPO = os.environ.get('BRIEFING_PUBLISH_REPO', 'tonpe3141-ctrl/daily-briefing')
 PUBLISH_DIR = Path(os.environ.get('BRIEFING_PUBLISH_DIR', f'/home/antigravity/{PUBLISH_REPO}'))
 PUBLISH_URL = os.environ.get('BRIEFING_PUBLISH_URL', 'https://tonpe3141-ctrl.github.io/daily-briefing/')
-FAV_SHEET_ID = os.environ.get('BRIEFING_FAV_SHEET_ID', '1O3LhY__CG8DoKP2psnWHzBBWY5Cts5OOAjFJVYEDp44')
-FAV_SHEET_RANGE = os.environ.get('BRIEFING_FAV_SHEET_RANGE', 'お気に入り!A2:A11')
+FAV_FILE = ROOT / 'favorites.json'
 FAV_MAX = 10
 FAV_LEN = 30
 
@@ -57,13 +56,11 @@ def sync_publish_repo():
         run(['git', 'clone', f'https://github.com/{PUBLISH_REPO}.git', str(PUBLISH_DIR)], capture=True)
 
 
-def sanitize_words(rows):
+def sanitize_words(items):
     out = []
     seen = set()
-    for row in rows:
-        if not isinstance(row, list) or not row:
-            continue
-        raw = str(row[0] or '')
+    for item in items:
+        raw = str(item or '')
         w = unicodedata.normalize('NFKC', raw)
         w = re.sub(r'\s+', ' ', w).strip()
         w = re.sub(r'[\n\];]', '', w)[:FAV_LEN].strip()
@@ -76,21 +73,15 @@ def sanitize_words(rows):
 
 
 def fetch_favorites():
-    if not FAV_SHEET_ID:
-        return [], 'お気に入りシートIDが未設定のため [] で続行します'
+    if not FAV_FILE.exists():
+        return [], f'注意: {FAV_FILE.name} が見つからないため [] で続行します'
     try:
-        res = run(
-            ['gsheets', 'readonly', 'read', FAV_SHEET_ID, FAV_SHEET_RANGE, '--json'],
-            check=True,
-            capture=True,
-        )
-        rows = json.loads(res.stdout) if res.stdout.strip() else []
-        if not isinstance(rows, list):
-            rows = []
-        words = sanitize_words(rows)
-        return words, None
+        data = json.loads(FAV_FILE.read_text(encoding='utf-8'))
+        if not isinstance(data, list):
+            return [], f'注意: {FAV_FILE.name} が配列ではないため [] で続行します'
+        return sanitize_words(data), None
     except Exception as e:
-        return [], f'注意: Google スプレッドシートからお気に入りワードを取得できませんでした（{e}）。[] で続行します'
+        return [], f'注意: {FAV_FILE.name} の読み込みに失敗しました（{e}）。[] で続行します'
 
 
 def cmd_prepare(edition):

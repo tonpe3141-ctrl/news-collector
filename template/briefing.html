@@ -716,7 +716,7 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
   .ahead h2{font-size:28px;}
   .wrap{box-shadow:0 0 0 1px var(--line);}
 }
-a.favs-edit{text-decoration:none;}
+.favs-key-reset{margin-top:8px;font-size:12px;color:var(--ink-3);text-decoration:underline;}
 .stale-btn{display:inline-flex;align-items:center;margin-top:8px;min-height:34px;padding:0 12px;border-radius:var(--r-s);background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;}
 </style>
 </head>
@@ -779,11 +779,20 @@ a.favs-edit{text-decoration:none;}
     <section class="favs" id="favs" aria-label="お気に入りワード">
       <div class="favs-head">
         <span class="name"><b>★</b> お気に入りワード</span>
-        <a class="favs-edit" id="fav-edit" href="https://docs.google.com/spreadsheets/d/1O3LhY__CG8DoKP2psnWHzBBWY5Cts5OOAjFJVYEDp44/edit" target="_blank" rel="noopener noreferrer">シートで編集</a>
+        <button class="favs-edit" id="fav-edit" aria-pressed="false">編集</button>
       </div>
       <div class="favs-words" id="fav-words"></div>
       <p class="favs-none" id="fav-none" hidden></p>
+      <form class="favs-form" id="fav-form" hidden>
+        <input id="fav-input" type="text" maxlength="30" placeholder="例: 東京ガス" autocomplete="off" enterkeyhint="done" aria-label="追加するワード">
+        <button type="submit" id="fav-add">追加</button>
+      </form>
+      <form class="favs-form" id="fav-auth" hidden>
+        <input id="fav-token" type="password" placeholder="GitHub トークン（初回のみ）" autocomplete="off" enterkeyhint="done" aria-label="GitHub トークン">
+        <button type="submit" id="fav-connect">接続</button>
+      </form>
       <p class="favs-note" id="fav-note"></p>
+      <button type="button" class="favs-key-reset" id="fav-logout" hidden>この端末の編集キーを解除</button>
     </section>
     <main class="list" id="list"></main>
 
@@ -3519,31 +3528,165 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && current < S.length - 1) open(current + 1);
 });
 
-/* favorite words — managed in Google Sheets; the morning routine reads them into FAV */
-const words = FAV.slice();
+/* favorite words — stored in private repo tonpe3141-ctrl/news-collector/favorites.json via GitHub API */
+const GH_API = 'https://api.github.com/repos/tonpe3141-ctrl/news-collector/contents/favorites.json';
+const GH_TOK_KEY = 'brief-gh-token';
+let words = FAV.slice(), favSha = null, ghToken = store.raw(GH_TOK_KEY), editing = false, saving = false, favMsg = '', favErr = false;
+const clean = w => String(w).normalize('NFKC').replace(/\s+/g, ' ').replace(/[\n\];]/g, '').trim().slice(0, FAV_LEN);
+const sanitize = a => Array.isArray(a)
+  ? [...new Set(a.filter(w => typeof w === 'string').map(clean).filter(Boolean))].slice(0, FAV_MAX) : [];
 const hits = w => S.filter(s => kw(s).includes(w)).length;
 
+function b64DecodeUtf8(b64) {
+  const bin = atob(b64.replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function b64EncodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
 function renderFavs() {
+  const authed = Boolean(ghToken);
   $('favs').hidden = !(filter === 'すべて' || filter === FAVCAT || filter.startsWith('★'));
-  const none = words.filter(w => !hits(w));
+  $('fav-edit').setAttribute('aria-pressed', editing);
+  $('fav-edit').textContent = editing ? '完了' : '編集';
+  $('fav-form').hidden = !(editing && authed);
+  $('fav-auth').hidden = !(editing && !authed);
+  $('fav-logout').hidden = !(editing && authed);
+  $('fav-add').disabled = saving || words.length >= FAV_MAX;
+  $('fav-input').disabled = saving || words.length >= FAV_MAX;
+  $('fav-connect').disabled = saving;
+  $('fav-token').disabled = saving;
+  const none = editing ? [] : words.filter(w => FAV.includes(w) && !hits(w));
   $('fav-none').hidden = none.length === 0;
   $('fav-none').textContent = none.length ? `今日は該当なし: ${none.join('・')}` : '';
   $('fav-words').innerHTML = words.filter(w => !none.includes(w)).map(w => {
     const n = hits(w);
-    const st = n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
+    const st = !FAV.includes(w) ? '<span class="st">次回から</span>'
+      : n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
     return `<span class="wchip" data-on="${filter === '★' + w ? 1 : 0}">` +
-      `<button class="w" data-w="${esc(w)}"${n ? '' : ' disabled'}>${esc(w)}${st}</button></span>`;
+      `<button class="w" data-w="${esc(w)}"${n && !editing ? '' : ' disabled'}>${esc(w)}${st}</button>` +
+      (editing && authed ? `<button class="x" data-x="${esc(w)}" aria-label="${esc(w)}を外す"${saving ? ' disabled' : ''}>` +
+        '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' : '') +
+      '</span>';
   }).join('');
-  $('fav-note').textContent = words.length === 0
-    ? '「シートで編集」から会社名や人名などを登録すると、毎朝7時の更新で関連ニュースを探して「お気に入り」に載せます。'
-    : none.length < words.length ? '数字は今日の本数。押すとそのワードの記事だけに絞ります。'
-    : '追加・削除は「シートで編集」から（次の朝刊から反映）。';
+  const note = $('fav-note');
+  note.dataset.err = favErr ? '1' : '0';
+  note.textContent = favMsg || (editing && !authed
+    ? '初回のみ、news-collector（Contents: Read and write）の GitHub トークンを入力すると、この端末から直接追加・削除できます。'
+    : editing ? `最大${FAV_MAX}個まで。追加・削除したワードは次の朝7時の更新から反映されます。`
+    : words.length === 0 ? '「編集」から会社名や人名などを登録すると、毎朝7時の更新で関連ニュースを探して「お気に入り」に載せます。'
+    : none.length < words.length ? '数字は今日の本数。押すとそのワードの記事だけに絞ります。' : '');
 }
 
+async function fetchRemoteFavs(token) {
+  const res = await fetch(GH_API, {
+    cache: 'no-store',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+  });
+  if (res.status === 404) { favSha = null; return []; }
+  if (res.status === 401 || res.status === 403) throw new Error('AUTH');
+  if (!res.ok) throw new Error('HTTP_' + res.status);
+  const meta = await res.json();
+  favSha = meta.sha || null;
+  return sanitize(JSON.parse(b64DecodeUtf8(meta.content || '')));
+}
+
+async function putRemoteFavs(next, token) {
+  const body = {
+    message: `お気に入りワード更新 (${next.length}件)`,
+    content: b64EncodeUtf8(JSON.stringify(next, null, 2) + '\n')
+  };
+  if (favSha) body.sha = favSha;
+  const res = await fetch(GH_API, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+  if (res.status === 401 || res.status === 403) throw new Error('AUTH');
+  if (res.status === 409) throw new Error('CONFLICT');
+  if (!res.ok) throw new Error('HTTP_' + res.status);
+  const meta = await res.json();
+  favSha = (meta.content && meta.content.sha) || favSha;
+}
+
+async function saveWords(next) {
+  if (!ghToken || saving) return;
+  saving = true; favMsg = '保存中…'; favErr = false; renderFavs();
+  try {
+    if (!favSha) await fetchRemoteFavs(ghToken).catch(() => {});
+    try { await putRemoteFavs(next, ghToken); }
+    catch (e) {
+      if (e && e.message === 'CONFLICT') {
+        await fetchRemoteFavs(ghToken);
+        await putRemoteFavs(next, ghToken);
+      } else throw e;
+    }
+    words = next; favMsg = '保存しました（次の朝刊から反映）。';
+  } catch (e) {
+    favErr = true;
+    favMsg = (e && e.message === 'AUTH')
+      ? 'トークンが無効か権限が不足しています。下の「編集キーを解除」から再設定してください。'
+      : '保存できませんでした。通信状態を確認してもう一度お試しください。';
+  }
+  saving = false; renderFavs();
+}
+
+$('fav-edit').addEventListener('click', () => {
+  editing = !editing; favMsg = ''; favErr = false; renderFavs();
+  if (editing) $(ghToken ? 'fav-input' : 'fav-token').focus();
+});
+$('fav-auth').addEventListener('submit', async e => {
+  e.preventDefault();
+  const tok = $('fav-token').value.trim();
+  if (!tok || saving) return;
+  saving = true; favMsg = '接続を確認中…'; favErr = false; renderFavs();
+  try {
+    words = await fetchRemoteFavs(tok);
+    ghToken = tok; store.set(GH_TOK_KEY, tok);
+    $('fav-token').value = '';
+    favMsg = '接続しました。ここからワードを追加・削除できます。';
+  } catch (err) {
+    favErr = true;
+    favMsg = (err && err.message === 'AUTH')
+      ? '接続できませんでした。トークンと news-collector の Contents 権限を確認してください。'
+      : '接続に失敗しました。時間をおいてもう一度お試しください。';
+  }
+  saving = false; renderFavs();
+  if (ghToken) $('fav-input').focus();
+});
+$('fav-logout').addEventListener('click', () => {
+  ghToken = ''; favSha = null; try { localStorage.removeItem(GH_TOK_KEY); } catch (e) {}
+  favMsg = 'この端末の編集キーを解除しました。'; favErr = false; renderFavs();
+});
+$('fav-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = clean($('fav-input').value);
+  if (!w) return;
+  if (words.includes(w)) { favMsg = `「${w}」はすでに登録されています。`; favErr = true; renderFavs(); return; }
+  if (words.length >= FAV_MAX) return;
+  $('fav-input').value = '';
+  saveWords([...words, w]);
+});
 $('fav-words').addEventListener('click', e => {
+  const x = e.target.closest('.x');
+  if (x) { saveWords(words.filter(w => w !== x.dataset.x)); return; }
   const b = e.target.closest('.w');
   if (b && !b.disabled) setFilter(filter === '★' + b.dataset.w ? FAVCAT : '★' + b.dataset.w);
 });
+
+if (ghToken) {
+  fetchRemoteFavs(ghToken).then(w => { words = w; renderFavs(); }).catch(() => {});
+}
 
 applyTheme();
 $('article').dataset.scale = scale;
