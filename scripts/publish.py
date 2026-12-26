@@ -98,14 +98,14 @@ def cmd_prepare(edition):
         sync_publish_repo()
         prev_src = PUBLISH_DIR / 'index.html'
         cur_dst = WORK / 'current.html'
-        if prev_src.exists():
+        if prev_src.exists() and '<!-- INITIAL_PLACEHOLDER -->' not in prev_src.read_text(encoding='utf-8'):
             shutil.copy2(prev_src, cur_dst)
             prev_ok = True
             print(f'前回ページを {cur_dst} に保存しました')
         else:
             if cur_dst.exists():
                 cur_dst.unlink()
-            print('注意: 公開リポジトリに前回の index.html がありません（初回公開扱い）。build 時は --prev を付けないでください')
+            print('注意: 公開リポジトリに前回の本公開ページがありません（初回公開扱い）。build 時は --prev を付けないでください')
     except Exception as e:
         print(f'注意: 公開リポジトリの同期に失敗しました（{e}）。--prev なしで続行してください')
 
