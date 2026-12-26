@@ -1,3 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181D" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="今日のニュース">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>今日のニュース</title>
 
 <style>
@@ -703,7 +716,11 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
   .ahead h2{font-size:28px;}
   .wrap{box-shadow:0 0 0 1px var(--line);}
 }
+a.favs-edit{text-decoration:none;}
+.stale-btn{display:inline-flex;align-items:center;margin-top:8px;min-height:34px;padding:0 12px;border-radius:var(--r-s);background:var(--ink);color:var(--surface);font-size:13px;font-weight:700;}
 </style>
+</head>
+<body>
 
 <div class="wrap" lang="ja">
   <header class="mast">
@@ -762,14 +779,10 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
     <section class="favs" id="favs" aria-label="お気に入りワード">
       <div class="favs-head">
         <span class="name"><b>★</b> お気に入りワード</span>
-        <button class="favs-edit" id="fav-edit" aria-pressed="false" hidden>編集</button>
+        <a class="favs-edit" id="fav-edit" href="https://docs.google.com/spreadsheets/d/1O3LhY__CG8DoKP2psnWHzBBWY5Cts5OOAjFJVYEDp44/edit" target="_blank" rel="noopener noreferrer">シートで編集</a>
       </div>
       <div class="favs-words" id="fav-words"></div>
       <p class="favs-none" id="fav-none" hidden></p>
-      <form class="favs-form" id="fav-form" hidden>
-        <input id="fav-input" type="text" maxlength="30" placeholder="例: 東京ガス" autocomplete="off" enterkeyhint="done" aria-label="追加するワード">
-        <button type="submit" id="fav-add">追加</button>
-      </form>
       <p class="favs-note" id="fav-note"></p>
     </section>
     <main class="list" id="list"></main>
@@ -2985,7 +2998,9 @@ function stale() {
   const age = dayDiff(k, DK), late = now.getUTCHours() * 60 + now.getUTCMinutes() >= 7 * 60 + 45;
   const old = age >= 2 || (age === 1 && late);
   $('stale').hidden = !old;
-  if (old) $('stale').textContent = `この号は${md(DK)}（${wd(DK)}）の版です。新しい号が出ていれば、ページを読み込み直すと表示されます。`;
+  if (old) {
+    $('stale').innerHTML = `この号は${md(DK)}（${wd(DK)}）の版です。新しい号が出ていれば、ページを読み込み直すと表示されます。<br><button class="stale-btn" type="button" onclick="location.reload()">最新を読み込む</button>`;
+  }
 }
 stale();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) stale(); });
@@ -3504,100 +3519,31 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && current < S.length - 1) open(current + 1);
 });
 
-/* favorite words — kept in the artifact's db (settings/favorites); the morning routine reads them */
-let words = FAV.slice(), favRef = null, editable = false, editing = false, saving = false, favMsg = '', favErr = false;
-const clean = w => String(w).normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, FAV_LEN);
-const sanitize = a => Array.isArray(a)
-  ? [...new Set(a.filter(w => typeof w === 'string').map(clean).filter(Boolean))].slice(0, FAV_MAX) : [];
+/* favorite words — managed in Google Sheets; the morning routine reads them into FAV */
+const words = FAV.slice();
 const hits = w => S.filter(s => kw(s).includes(w)).length;
 
 function renderFavs() {
   $('favs').hidden = !(filter === 'すべて' || filter === FAVCAT || filter.startsWith('★'));
-  $('fav-edit').hidden = !editable;
-  $('fav-edit').setAttribute('aria-pressed', editing);
-  $('fav-edit').textContent = editing ? '完了' : '編集';
-  $('fav-form').hidden = !(editable && editing);
-  $('fav-add').disabled = saving || words.length >= FAV_MAX;
-  $('fav-input').disabled = saving || words.length >= FAV_MAX;
-  const none = editing ? [] : words.filter(w => FAV.includes(w) && !hits(w));
+  const none = words.filter(w => !hits(w));
   $('fav-none').hidden = none.length === 0;
   $('fav-none').textContent = none.length ? `今日は該当なし: ${none.join('・')}` : '';
   $('fav-words').innerHTML = words.filter(w => !none.includes(w)).map(w => {
     const n = hits(w);
-    const st = !FAV.includes(w) ? '<span class="st">次回から</span>'
-      : n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
+    const st = n ? `<span class="st hit">${n}</span>` : '<span class="st">該当なし</span>';
     return `<span class="wchip" data-on="${filter === '★' + w ? 1 : 0}">` +
-      `<button class="w" data-w="${esc(w)}"${n && !editing ? '' : ' disabled'}>${esc(w)}${st}</button>` +
-      (editing ? `<button class="x" data-x="${esc(w)}" aria-label="${esc(w)}を外す"${saving ? ' disabled' : ''}>` +
-        '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' : '') +
-      '</span>';
+      `<button class="w" data-w="${esc(w)}"${n ? '' : ' disabled'}>${esc(w)}${st}</button></span>`;
   }).join('');
-  const note = $('fav-note');
-  note.dataset.err = favErr ? '1' : '0';
-  note.textContent = favMsg || (words.length === 0
-    ? (editable ? '「編集」から会社名や人名などを登録すると、毎朝7時の更新でそのワードに関するニュースを探して「お気に入り」に載せます。'
-                : 'お気に入りワードはまだ登録されていません。')
-    : editing ? `最大${FAV_MAX}個まで。追加・削除したワードは次の朝7時の更新から反映されます。`
-    : none.length < words.length ? '数字は今日の本数。押すとそのワードの記事だけに絞ります。' : '');
+  $('fav-note').textContent = words.length === 0
+    ? '「シートで編集」から会社名や人名などを登録すると、毎朝7時の更新で関連ニュースを探して「お気に入り」に載せます。'
+    : none.length < words.length ? '数字は今日の本数。押すとそのワードの記事だけに絞ります。'
+    : '追加・削除は「シートで編集」から（次の朝刊から反映）。';
 }
 
-async function saveWords(next) {
-  if (!favRef || saving) return;
-  saving = true; favMsg = ''; favErr = false; renderFavs();
-  const body = { words: next, updatedAt: new Date().toISOString() };
-  try {
-    try { await favRef.set(body); }
-    catch (e) {
-      if (e && e.code === 'unavailable') { await new Promise(r => setTimeout(r, 800 + Math.random() * 800)); await favRef.set(body); }
-      else throw e;
-    }
-    words = next;
-  } catch (e) {
-    favErr = true;
-    if (e && (e.code === 'invalid_argument' || e.code === 'not_granted')) {
-      editable = false; editing = false; favMsg = 'このページではワードを変更できません。';
-    } else favMsg = '保存できませんでした。時間をおいてもう一度お試しください。';
-  }
-  saving = false; renderFavs();
-}
-
-$('fav-edit').addEventListener('click', () => {
-  editing = !editing; favMsg = ''; favErr = false; renderFavs();
-  if (editing) $('fav-input').focus();
-});
-$('fav-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const w = clean($('fav-input').value);
-  if (!w) return;
-  if (words.includes(w)) { favMsg = `「${w}」はすでに登録されています。`; favErr = true; renderFavs(); return; }
-  if (words.length >= FAV_MAX) return;
-  $('fav-input').value = '';
-  saveWords([...words, w]);
-});
 $('fav-words').addEventListener('click', e => {
-  const x = e.target.closest('.x');
-  if (x) { saveWords(words.filter(w => w !== x.dataset.x)); return; }
   const b = e.target.closest('.w');
   if (b && !b.disabled) setFilter(filter === '★' + b.dataset.w ? FAVCAT : '★' + b.dataset.w);
 });
-
-(async () => {
-  try {
-    const use = window.claude && window.claude.use;
-    if (!use) return;
-    const db = await window.claude.use('db');
-    if (!db) return;
-    favRef = db.doc('settings/favorites');
-    favRef.onSnapshot(snap => {
-      if (saving) return;
-      words = sanitize(snap.exists ? snap.data().words : []);
-      renderFavs();
-    }, () => { favRef = null; editable = false; editing = false; renderFavs(); });
-    const user = await window.claude.use('user');
-    editable = user ? await user.canEdit() : true;
-    renderFavs();
-  } catch (e) { favRef = null; editable = false; renderFavs(); }
-})();
 
 applyTheme();
 $('article').dataset.scale = scale;
@@ -3605,4 +3551,12 @@ $('deep').dataset.scale = scale;
 paintSettings();
 paint();
 renderFavs();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
+</body>
+</html>
