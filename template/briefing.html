@@ -778,7 +778,7 @@ h1,h2,h3,.pick .t,.dcard .t,.rel .t,.anav .t,.ed .topic,.zf b{font-feature-setti
     <nav class="rail" id="rail" aria-label="分野で絞り込む"></nav>
     <section class="favs" id="favs" aria-label="お気に入りワード">
       <div class="favs-head">
-        <span class="name"><b>★</b> お気に入りワード</span>
+        <span class="name"><b>★</b> お気に入りワード <small id="fav-count" style="font-size:12px;font-weight:600;color:var(--ink-3);margin-left:4px;"></small></span>
         <button class="favs-edit" id="fav-edit" aria-pressed="false">編集</button>
       </div>
       <div class="favs-words" id="fav-words"></div>
@@ -3553,6 +3553,7 @@ function b64EncodeUtf8(str) {
 function renderFavs() {
   const authed = Boolean(ghToken);
   $('favs').hidden = !(filter === 'すべて' || filter === FAVCAT || filter.startsWith('★'));
+  $('fav-count').textContent = `${words.length} / ${FAV_MAX}件`;
   $('fav-edit').setAttribute('aria-pressed', editing);
   $('fav-edit').textContent = editing ? '完了' : '編集';
   $('fav-form').hidden = !(editing && authed);
@@ -3579,8 +3580,9 @@ function renderFavs() {
   note.dataset.err = favErr ? '1' : '0';
   note.textContent = favMsg || (editing && !authed
     ? '初回のみ、news-collector（Contents: Read and write）の GitHub トークンを入力すると、この端末から直接追加・削除できます。'
+    : editing && words.length === 0 ? '現在、登録されているワードはありません（0件）。上の入力欄から追加するとここに一覧が表示されます。'
     : editing ? `最大${FAV_MAX}個まで。追加・削除したワードは次の朝7時の更新から反映されます。`
-    : words.length === 0 ? '「編集」から会社名や人名などを登録すると、毎朝7時の更新で関連ニュースを探して「お気に入り」に載せます。'
+    : words.length === 0 ? 'まだ登録されていません。「編集」から会社名や人名などを登録すると、毎朝7時の更新で関連ニュースを探して「お気に入り」に載せます。'
     : none.length < words.length ? '数字は今日の本数。押すとそのワードの記事だけに絞ります。' : '');
 }
 
